@@ -89,8 +89,27 @@ public class DetectionStateMachineTests
     public void EscMenu_CanCorrectTheMap()
     {
         _machine.Process(Intro("COAL TOWER", "THE MACMILLAN ESTATE"));
-        var e = _machine.Process(new Observation { EscMenu = _matcher.Match("THE MACMILLAN ESTATE - SHELTER WOODS") });
+        var e = _machine.Process(new Observation
+        {
+            EscMenu = _matcher.Match("THE MACMILLAN ESTATE - SHELTER WOODS"),
+            Screen = ScreenKind.InGameMenu,
+        });
         Assert.Equal("shelter-woods", e!.Map!.Id);
+    }
+
+    [Theory]
+    [InlineData(ScreenKind.Unknown)]
+    [InlineData(ScreenKind.EndGame)]
+    public void EscMenuZone_WithoutQuitButton_IsIgnored(ScreenKind screen)
+    {
+        // Écran de fin de partie : « ROYAUME - MAP » est au même endroit, mais ce n'est pas le menu Échap.
+        var e = _machine.Process(new Observation
+        {
+            EscMenu = _matcher.Match("SLEEPLESS DISTRICT - TRICKSTERS DELUSION"),
+            Screen = screen,
+        });
+        Assert.Null(e);
+        Assert.Equal(DetectionState.Searching, _machine.State);
     }
 
     [Fact]

@@ -168,6 +168,12 @@ public sealed class FrameAnalyzer
         }
         if (readEscMenu) esc = matcher.Match(await Read(Zones.EscMenu, Certain, NearlyAName));
 
+        // Un nom lu dans la zone du menu Échap ne vaut que si le menu est ouvert (QUIT en bas à droite) :
+        // on vérifie le bouton, même quand il n'était pas prévu de le lire.
+        if (!readBottomRight && esc is { Accepted: true })
+            screen = ScreenClassifier.Classify(await Read(Zones.BottomRight, l => ScreenClassifier.Classify(l) != ScreenKind.Unknown,
+                l => l.Count == 0));
+
         var killerCue = false;
         if (readRoleCue || intro is { Accepted: true })
             killerCue = RoleClassifier.IsKillerCue(await Read(Zones.RoleCue, RoleClassifier.IsKillerCue));
