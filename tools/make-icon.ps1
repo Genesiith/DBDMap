@@ -1,61 +1,66 @@
-# Génère le logo de DBDMap : Assets\DBDMap.ico (16 à 256 px) et un aperçu PNG.
-# Dessin volontairement simple et plat : une carte pliée en trois, rouge, sur un carré noir arrondi.
-# Pas de dégradé, pas d'effet : lisible même en 16 px.
+﻿# Génère le logo de DBDMap : Assets\DBDMap.ico (16 à 256 px) et un aperçu PNG.
+# Dessin : une horloge (cadran sombre, anneau rouge) avec les lettres D (blanc) et M (rouge) devant,
+# et deux aiguilles à 10 h 10. Formes géométriques simples, sans police, sans dégradé.
+# En petit (moins de 32 px), les aiguilles et les graduations sont retirées pour rester lisible.
 # Usage : powershell -File tools\make-icon.ps1
 param([string]$Out = (Join-Path $PSScriptRoot "..\src\DbdCallouts.App\Assets"))
 
 Add-Type -AssemblyName System.Drawing
 New-Item -ItemType Directory -Force $Out | Out-Null
 
+function Color([string]$hex) { [Drawing.ColorTranslator]::FromHtml($hex) }
+
 function New-Logo([int]$size) {
     $bmp = New-Object Drawing.Bitmap $size, $size, ([Drawing.Imaging.PixelFormat]::Format32bppArgb)
     $g = [Drawing.Graphics]::FromImage($bmp)
     $g.SmoothingMode = 'AntiAlias'; $g.PixelOffsetMode = 'HighQuality'; $g.Clear([Drawing.Color]::Transparent)
-    $k = $size / 256.0
+    # Tout est dessiné sur une grille de 100 x 100.
+    $k = $size / 100.0
     $g.ScaleTransform($k, $k)
+    $detailed = $size -ge 32
 
-    # Fond : carré arrondi noir
-    $r = 52; $pad = 4; $w = 256 - 2 * $pad
-    $bg = New-Object Drawing.Drawing2D.GraphicsPath
-    $bg.AddArc($pad, $pad, 2*$r, 2*$r, 180, 90); $bg.AddArc($pad+$w-2*$r, $pad, 2*$r, 2*$r, 270, 90)
-    $bg.AddArc($pad+$w-2*$r, $pad+$w-2*$r, 2*$r, 2*$r, 0, 90); $bg.AddArc($pad, $pad+$w-2*$r, 2*$r, 2*$r, 90, 90); $bg.CloseFigure()
-    $g.FillPath((New-Object Drawing.SolidBrush ([Drawing.Color]::FromArgb(255, 0x16, 0x16, 0x19))), $bg)
+    $face  = Color '#141417'
+    $red   = Color '#D7202C'
+    $white = Color '#F2EEE9'
 
-    # Carte pliée : trois volets en zigzag, celui du milieu plus sombre (le pli).
-    $red  = New-Object Drawing.SolidBrush ([Drawing.Color]::FromArgb(255, 0xD7, 0x20, 0x2C))
-    $dark = New-Object Drawing.SolidBrush ([Drawing.Color]::FromArgb(255, 0x8E, 0x10, 0x1A))
-    $top = 62; $bottom = 194; $step = 18
-    $x0 = 50; $x1 = 102; $x2 = 154; $x3 = 206
-    $panels = @(
-        @($red,  @(($x0, ($top+$step)), ($x1, $top), ($x1, $bottom), ($x0, ($bottom+$step)))),
-        @($dark, @(($x1, $top), ($x2, ($top+$step)), ($x2, ($bottom+$step)), ($x1, $bottom))),
-        @($red,  @(($x2, ($top+$step)), ($x3, $top), ($x3, $bottom), ($x2, ($bottom+$step))))
-    )
-    foreach ($p in $panels) {
-        $pts = [Drawing.PointF[]]($p[1] | ForEach-Object { [Drawing.PointF]::new($_[0], $_[1]) })
-        $g.FillPolygon($p[0], $pts)
+    # Cadran : disque sombre et anneau rouge (un peu plus épais en petit).
+    $ring = if ($detailed) { 6 } else { 8 }
+    $g.FillEllipse((New-Object Drawing.SolidBrush $face), 6, 6, 88, 88)
+    $g.DrawEllipse((New-Object Drawing.Pen $red, $ring), 6, 6, 88, 88)
+
+    # Graduations à 12 h et 6 h.
+    if ($detailed) {
+        $tick = New-Object Drawing.Pen $white, 3
+        $g.DrawLine($tick, 50, 10, 50, 17)
+        $g.DrawLine($tick, 50, 83, 50, 90)
     }
 
-    # Quatre griffures (dessin original, pas l'emblème du jeu) : traits effilés, légèrement penchés et courbés.
-    # Trop fines pour être lisibles en très petit : seulement à partir de 24 px.
-    if ($size -ge 24) {
-        $claw = New-Object Drawing.SolidBrush ([Drawing.Color]::FromArgb(255, 0xF4, 0xF0, 0xEA))
-        # (x du haut, y du haut, x du bas, y du bas, demi-épaisseur)
-        $strokes = @(
-            @(96, 92, 80, 182, 6.5),
-            @(119, 80, 101, 196, 7.5),
-            @(142, 80, 124, 196, 7.5),
-            @(165, 92, 149, 182, 6.5)
-        )
-        foreach ($s in $strokes) {
-            $x1 = $s[0]; $y1 = $s[1]; $x2 = $s[2]; $y2 = $s[3]; $t = $s[4]
-            $mx = ($x1 + $x2) / 2 + 3; $my = ($y1 + $y2) / 2   # milieu décalé : petite courbe
-            $path = New-Object Drawing.Drawing2D.GraphicsPath
-            $path.AddBezier([float]$x1, [float]$y1, [float]($mx + $t), [float]($my - 30), [float]($mx + $t), [float]($my + 30), [float]$x2, [float]$y2)
-            $path.AddBezier([float]$x2, [float]$y2, [float]($mx - $t), [float]($my + 30), [float]($mx - $t), [float]($my - 30), [float]$x1, [float]$y1)
-            $path.CloseFigure()
-            $g.FillPath($claw, $path)
+    # D : jambage + panse en demi-cercle, avec son trou.
+    $d = New-Object Drawing.Drawing2D.GraphicsPath
+    $d.FillMode = 'Alternate'
+    $d.AddLine(20, 30, 33, 30); $d.AddArc(13, 30, 40, 40, -90, 180); $d.AddLine(33, 70, 20, 70); $d.CloseFigure()
+    $d.AddLine(28.5, 38.5, 33, 38.5); $d.AddArc(21.5, 38.5, 23, 23, -90, 180); $d.AddLine(33, 61.5, 28.5, 61.5); $d.CloseFigure()
+    $g.FillPath((New-Object Drawing.SolidBrush $white), $d)
+
+    # M rouge, détouré de la couleur du cadran pour le séparer proprement du D.
+    $m = New-Object Drawing.Drawing2D.GraphicsPath
+    $pts = @(50,70, 50,30, 58.5,30, 65,43.5, 71.5,30, 80,30, 80,70, 71.5,70, 71.5,47, 67.6,55, 62.4,55, 58.5,47, 58.5,70)
+    $points = for ($i = 0; $i -lt $pts.Count; $i += 2) { [Drawing.PointF]::new($pts[$i], $pts[$i + 1]) }
+    $m.AddPolygon([Drawing.PointF[]]$points)
+    $knock = New-Object Drawing.Pen $face, 5
+    $knock.LineJoin = 'Round'
+    $g.DrawPath($knock, $m)
+    $g.FillPath((New-Object Drawing.SolidBrush $red), $m)
+
+    # Aiguilles à 10 h 10 : contour sombre puis trait clair, bouts arrondis.
+    if ($detailed) {
+        foreach ($pass in @(@($face, 7), @($white, 3.6))) {
+            $pen = New-Object Drawing.Pen $pass[0], $pass[1]
+            $pen.StartCap = 'Round'; $pen.EndCap = 'Round'
+            $g.DrawLine($pen, 50, 50, 35, 41)
+            $g.DrawLine($pen, 50, 50, 69, 33)
         }
+        $g.FillEllipse((New-Object Drawing.SolidBrush $white), 46.6, 46.6, 6.8, 6.8)
     }
     $g.Dispose()
     return $bmp
