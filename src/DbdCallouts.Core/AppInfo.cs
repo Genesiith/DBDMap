@@ -5,6 +5,10 @@ public static class AppInfo
 {
     public const string Name = "DBDMap";
 
+    public const string RepositoryOwner = "Genesiith";
+    public const string RepositoryName = "DBDMap";
+    public const string RepositoryUrl = "https://github.com/" + RepositoryOwner + "/" + RepositoryName;
+
     /// <summary>Anciens noms de l'appli : leurs réglages et leur cache sont repris une fois.</summary>
     public static readonly string[] LegacyNames = { "Fogwise", "DbdCallouts" };
 

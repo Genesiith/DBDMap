@@ -43,6 +43,9 @@ public sealed class AppController : IDisposable
     public IReadOnlyList<string> HotkeyErrors { get; private set; } = Array.Empty<string>();
     public string DetectionStatus => _detection?.Status ?? "arrêtée";
     public ThumbnailCache Thumbnails { get; } = new();
+    private UpdateChecker? _updates;
+    /// <summary>Nouvelle version disponible sur GitHub (null si à jour, pas vérifié ou vérification désactivée).</summary>
+    public UpdateChecker.Release? AvailableUpdate => _updates?.Available;
 
     /// <summary>Image principale d'une map dans le pack choisi (ou le plus complet), null si aucune.</summary>
     public string? ImagePathFor(MapEntry map) => Packs.Resolve(map.Id, Settings.PreferredPack).FirstOrDefault()?.Path;
@@ -82,8 +85,27 @@ public sealed class AppController : IDisposable
                     $"{AppInfo.Name} est prêt. La map s'affichera toute seule en partie ({HotkeyText(Settings.Hotkeys.Search)} pour chercher)."), 3.5);
         if (HotkeyErrors.Count > 0)
             _tray.ShowBalloon(Loc.T("Shortcuts unavailable", "Raccourcis indisponibles"), string.Join("\n", HotkeyErrors));
+        if (startDetection && Settings.CheckForUpdates) _ = CheckForUpdatesAsync(TimeSpan.FromSeconds(8));
         return true;
     }
+
+    // ================================================================ mises à jour
+
+    /// <summary>Demande à GitHub la dernière version ; si elle est plus récente, le signale (notification cliquable).</summary>
+    public async Task CheckForUpdatesAsync(TimeSpan delay)
+    {
+        await Task.Delay(delay); // laisse l'appli démarrer tranquillement
+        _updates ??= new UpdateChecker();
+        var release = await _updates.CheckAsync();
+        if (release is null) return;
+
+        _tray?.ShowBalloon(
+            Loc.T($"DBDMap {release.Version} is available", $"DBDMap {release.Version} est disponible"),
+            Loc.T("Click here to open the download page.", "Clique ici pour ouvrir la page de téléchargement."),
+            () => OpenUrl(release.Url));
+    }
+
+    public static void OpenUrl(string url) => Process.Start(new ProcessStartInfo(url) { UseShellExecute = true });
 
     // ================================================================ maps et packs
 
@@ -193,6 +215,16 @@ public sealed class AppController : IDisposable
                 }
                 ShowMap(e.Map, auto: true, $"détection auto ({e.Score:0.00})");
                 if (Settings.DebugMode) Toast($"{Loc.T("Detected", "Détecté")} : {e.Map.DisplayName(Settings.MapNameLanguage)} ({e.Score:0.00})");
+                break;
+
+            case DetectionEventKind.UnknownMap:
+                // Nouveau chapitre sorti après cette version : on le dit plutôt que de ne rien afficher.
+                Log.Info("Map inconnue lue à l'écran : " + e.Detail);
+                var update = _updates?.Available is { } available
+                    ? Loc.T($" DBDMap {available.Version} is available.", $" DBDMap {available.Version} est disponible.")
+                    : "";
+                Toast(Loc.T($"Unknown map: {e.Detail}. DBDMap needs an update for this map.{update} Meanwhile, use the search ({HotkeyText(Settings.Hotkeys.Search)}).",
+                            $"Map inconnue : {e.Detail}. DBDMap doit être mis à jour pour cette map.{update} En attendant, utilise la recherche ({HotkeyText(Settings.Hotkeys.Search)})."), 8);
                 break;
 
             case DetectionEventKind.KillerDetected:

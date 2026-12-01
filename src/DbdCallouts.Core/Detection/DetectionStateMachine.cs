@@ -23,11 +23,15 @@ public sealed class Observation
     public bool KillerCue { get; init; }
     /// <summary>Un menu est affiché (bouton « BACK [ESC] ») : pas d'intro de partie à l'écran.</summary>
     public bool MenuVisible { get; init; }
+    /// <summary>Nom de map lu à l'écran mais absent de maps.json (voir <see cref="UnknownMapDetector"/>).</summary>
+    public string? UnknownMapName { get; init; }
 }
 
 public enum DetectionEventKind
 {
     MapDetected,
+    /// <summary>Une map inconnue (nouveau chapitre ?) a été lue 2 fois : DBDMap doit être mis à jour.</summary>
+    UnknownMap,
     /// <summary>L'indice Tueur est apparu après l'affichage de la map, dans la même partie.</summary>
     KillerDetected,
     MatchEnded,
@@ -52,6 +56,9 @@ public sealed class DetectionStateMachine
     private MapEntry? _pendingMap;
     private int _pendingCount;
     private int _endCount;
+    private string? _unknownName;
+    private int _unknownCount;
+    private bool _unknownReported;
 
     public DetectionState State { get; private set; } = DetectionState.GameNotRunning;
     public MapEntry? CurrentMap { get; private set; }
@@ -95,6 +102,8 @@ public sealed class DetectionStateMachine
             if (State != DetectionState.InMatch)
             {
                 KillerCue = false; // une nouvelle partie se prépare : le rôle sera relu
+                _unknownReported = false;
+                _unknownCount = 0;
                 return null;
             }
 
@@ -121,7 +130,7 @@ public sealed class DetectionStateMachine
         // « ROYAUME - MAP » au même endroit.
         var escMenu = observation.Screen == ScreenKind.InGameMenu ? observation.EscMenu : null;
         var match = Best(observation.Intro, escMenu);
-        if (match?.Map is null) return null;
+        if (match?.Map is null) return UnknownMap(observation.UnknownMapName);
 
         if (State == DetectionState.InMatch && match.Map == CurrentMap)
         {
@@ -148,6 +157,20 @@ public sealed class DetectionStateMachine
         return null;
     }
 
+    /// <summary>Map inconnue lue 2 fois de suite (même nom à peu près) pendant la recherche : signalée une seule fois.</summary>
+    private DetectionEvent? UnknownMap(string? name)
+    {
+        if (name is null || State != DetectionState.Searching || _unknownReported) return null;
+
+        var same = _unknownName is not null && Fuzzy.Ratio(TextNormalizer.Fold(name), TextNormalizer.Fold(_unknownName)) >= 0.8;
+        _unknownCount = same ? _unknownCount + 1 : 1;
+        _unknownName = name;
+        if (_unknownCount < ConfirmationsNeeded) return null;
+
+        _unknownReported = true;
+        return new DetectionEvent(DetectionEventKind.UnknownMap, null, 0, name);
+    }
+
     private static MatchResult? Best(MatchResult? a, MatchResult? b)
     {
         var accepted = new[] { a, b }.Where(r => r is { Accepted: true, Map: not null }).ToList();
@@ -159,6 +182,9 @@ public sealed class DetectionStateMachine
         State = state;
         CurrentMap = null;
         KillerCue = false;
+        _unknownName = null;
+        _unknownCount = 0;
+        _unknownReported = false;
         _pendingMap = null;
         _pendingCount = 0;
         _endCount = 0;

@@ -35,8 +35,8 @@ public partial class WelcomeWindow : Window
 
         WindowTitle.Text = Loc.T("DBDMap setup", "Configuration de DBDMap");
         Heading.Text = Loc.T("Welcome to DBDMap", "Bienvenue dans DBDMap");
-        Intro.Text = Loc.T("Shows the callout map of your current Dead by Daylight match, for competitive play and experienced squads.",
-                           "Affiche la carte de callouts de ta partie de Dead by Daylight, pour la compétition et les squads expérimentés.");
+        Intro.Text = Loc.T("Shows the callout / clock map of your current Dead by Daylight match, for competitive play and experienced squads.",
+                           "Affiche la callout / clock map de ta partie de Dead by Daylight, pour la compétition et les squads expérimentés.");
         LanguageLabel.Text = Loc.T("Language", "Langue");
         GameLabel.Text = Loc.T("Game language", "Langue du jeu");
         GameOther.Content = Loc.T("Other", "Autre");

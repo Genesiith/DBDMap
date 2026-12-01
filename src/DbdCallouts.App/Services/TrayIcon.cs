@@ -69,6 +69,8 @@ public sealed class TrayIcon : IDisposable
         };
         _icon.MouseClick += (_, e) => { if (e.Button == Forms.MouseButtons.Left) app.OpenSearch(); };
         _icon.MouseDoubleClick += (_, e) => { if (e.Button == Forms.MouseButtons.Left) app.OpenSettings(); };
+        _icon.BalloonTipClicked += (_, _) => _balloonClick?.Invoke();
+        _icon.BalloonTipClosed += (_, _) => _balloonClick = null;
 
         void Item(string text, string? hotkey, Action action)
         {
@@ -92,7 +94,14 @@ public sealed class TrayIcon : IDisposable
         static string? Shortcut(string? hotkey) => string.IsNullOrWhiteSpace(hotkey) ? null : hotkey;
     }
 
-    public void ShowBalloon(string title, string text) => _icon.ShowBalloonTip(4000, title, text, Forms.ToolTipIcon.None);
+    private Action? _balloonClick;
+
+    /// <summary>Notification Windows ; <paramref name="onClick"/> est appelé si l'utilisateur clique dessus.</summary>
+    public void ShowBalloon(string title, string text, Action? onClick = null)
+    {
+        _balloonClick = onClick;
+        _icon.ShowBalloonTip(6000, title, text, Forms.ToolTipIcon.None);
+    }
 
     /// <summary>Le logo DBDMap (Assets\DBDMap.ico, intégré à l'exe), à la taille voulue.</summary>
     public static Icon LoadIcon(Size size)

@@ -67,6 +67,8 @@ public sealed class AppSettings
     /// <summary>Rend l'overlay invisible aux captures d'écran (nécessaire pour l'OCR ; le cache aussi d'OBS/Discord).</summary>
     public bool ExcludeOverlayFromCapture { get; set; } = true;
     public bool StartWithWindows { get; set; }
+    /// <summary>Au lancement, demander à GitHub s'il existe une version plus récente.</summary>
+    public bool CheckForUpdates { get; set; } = true;
     public bool DebugMode { get; set; }
     public bool FirstRunCompleted { get; set; }
 

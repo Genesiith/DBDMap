@@ -160,19 +160,29 @@ public sealed class FrameAnalyzer
         bool Certain(IReadOnlyList<string> l) => matcher.Match(l) is { Accepted: true, Score: >= 0.95 };
         bool NearlyAName(IReadOnlyList<string> l) => matcher.Match(l).Top.FirstOrDefault()?.Score >= 0.6;
         var menuVisible = false;
+        string? unknownMap = null;
         if (readIntro)
         {
             var lines = await Read(Zones.Intro, Certain, NearlyAName);
             intro = matcher.Match(lines);
             menuVisible = ScreenClassifier.HasBackButton(lines);
+            if (!menuVisible) unknownMap = UnknownMapDetector.FromIntro(lines, intro);
         }
-        if (readEscMenu) esc = matcher.Match(await Read(Zones.EscMenu, Certain, NearlyAName));
+        IReadOnlyList<string> escLines = Array.Empty<string>();
+        if (readEscMenu)
+        {
+            escLines = await Read(Zones.EscMenu, Certain, NearlyAName);
+            esc = matcher.Match(escLines);
+        }
 
         // Un nom lu dans la zone du menu Échap ne vaut que si le menu est ouvert (QUIT en bas à droite) :
         // on vérifie le bouton, même quand il n'était pas prévu de le lire.
-        if (!readBottomRight && esc is { Accepted: true })
+        var escTitle = esc is { Accepted: true } || UnknownMapDetector.LooksLikeEscMenuTitle(escLines);
+        if (!readBottomRight && escTitle)
             screen = ScreenClassifier.Classify(await Read(Zones.BottomRight, l => ScreenClassifier.Classify(l) != ScreenKind.Unknown,
                 l => l.Count == 0));
+        if (screen == ScreenKind.InGameMenu && esc is not null)
+            unknownMap ??= UnknownMapDetector.FromEscMenu(escLines, esc);
 
         var killerCue = false;
         if (readRoleCue || intro is { Accepted: true })
@@ -183,6 +193,7 @@ public sealed class FrameAnalyzer
             Observation = new Observation
             {
                 Intro = intro, EscMenu = esc, Screen = screen, KillerCue = killerCue, MenuVisible = menuVisible,
+                UnknownMapName = unknownMap,
             },
             Readings = readings,
             Duration = DateTime.UtcNow - started,

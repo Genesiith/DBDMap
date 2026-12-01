@@ -46,6 +46,8 @@ public partial class SettingsWindow : Window
         }).IsChecked = true;
         UpdateRoleHint();
         StartWithWindowsBox.IsChecked = StartupRegistration.IsEnabled();
+        CheckUpdatesBox.IsChecked = _settings.CheckForUpdates;
+        UpdateUpdateStatus();
         BuildHotkeyRows();
         ShowHotkeyErrors(_app.HotkeyErrors);
 
@@ -458,6 +460,36 @@ public partial class SettingsWindow : Window
     }
 
     // ------------------------------------------------------------ général
+
+    private void UpdateUpdateStatus()
+    {
+        var current = UpdateChecker.CurrentVersion.ToString(3);
+        var update = _app.AvailableUpdate;
+        UpdateStatusText.Text = update is null
+            ? Loc.T($"Installed version: {current}.", $"Version installée : {current}.")
+            : Loc.T($"Installed version: {current}. Version {update.Version} is available.",
+                    $"Version installée : {current}. La version {update.Version} est disponible.");
+        DownloadUpdateButton.Visibility = update is null ? Visibility.Collapsed : Visibility.Visible;
+    }
+
+    private void OnCheckUpdatesChanged(object sender, RoutedEventArgs e)
+    {
+        _settings.CheckForUpdates = CheckUpdatesBox.IsChecked == true;
+        _app.SettingsChanged();
+    }
+
+    private async void OnCheckNow(object sender, RoutedEventArgs e)
+    {
+        UpdateStatusText.Text = Loc.T("Checking...", "Vérification...");
+        await _app.CheckForUpdatesAsync(TimeSpan.Zero);
+        UpdateUpdateStatus();
+        if (_app.AvailableUpdate is null) UpdateStatusText.Text += Loc.T(" You're up to date.", " Tu as la dernière version.");
+    }
+
+    private void OnDownloadUpdate(object sender, RoutedEventArgs e)
+    {
+        if (_app.AvailableUpdate is { } update) AppController.OpenUrl(update.Url);
+    }
 
     private void OnStartWithWindowsChanged(object sender, RoutedEventArgs e)
     {

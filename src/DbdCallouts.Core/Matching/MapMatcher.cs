@@ -127,7 +127,10 @@ public sealed class MapMatcher
         var top = ranked.FirstOrDefault();
 
         // 3) Royaume lu mais nom de map illisible : si le royaume n'a qu'une seule map, on la déduit.
-        if ((top is null || top.Score < _options.MinScore) && realm is { Maps.Count: 1 })
+        //    Pas si un autre nom est bien lisible mais inconnu : c'est sans doute une nouvelle map de ce royaume.
+        var legibleUnknownName = mapLines.Any(text =>
+            text.Count(char.IsLetter) >= 6 && _mapNames.Max(n => NameScore(text, n.Folded)) < 0.55);
+        if ((top is null || top.Score < _options.MinScore) && realm is { Maps.Count: 1 } && !legibleUnknownName)
         {
             var only = realm.Maps[0];
             return new MatchResult

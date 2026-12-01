@@ -5,7 +5,7 @@
 <h1 align="center">DBDMap</h1>
 
 <p align="center">
-  Callout maps for Dead by Daylight, made for competitive play and experienced squads.<br>
+  Callout / clock maps for Dead by Daylight, made for competitive play and experienced squads.<br>
   The map of your current match shows up on screen automatically.
 </p>
 
@@ -22,6 +22,8 @@
   Plain backgrounds are removed so only the map is shown.
 - Manual search for any map (Alt+S), floors and variants (Alt+V), adjustable size, position and opacity.
 - English and French interface.
+- New chapter not supported yet? DBDMap tells you which map it doesn't know instead of staying silent,
+  and lets you know when a new version is available.
 - Lightweight: nothing runs while the game is closed or in the background.
 
 ## Supported game languages
@@ -67,8 +69,9 @@ It only uses its own always-on-top window, Windows global hotkeys, a capture of 
 
 ## Privacy
 
-DBDMap does not send any data anywhere: no account, no telemetry, no update check. Screen captures stay in memory
-and are only saved to disk when you turn on Debug mode.
+DBDMap does not collect or send any personal data: no account, no telemetry. At startup it asks GitHub for the
+latest version number (a single request to api.github.com, which you can turn off in Settings > General).
+Screen captures stay in memory and are only saved to disk when you turn on Debug mode.
 
 ## Code signing
 
