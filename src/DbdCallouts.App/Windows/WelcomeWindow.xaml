@@ -3,63 +3,90 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="DBDMap" Icon="pack://application:,,,/Assets/DBDMap.ico"
         WindowStyle="None" AllowsTransparency="True" Background="Transparent"
-        ResizeMode="NoResize" Width="560" SizeToContent="Height" WindowStartupLocation="CenterScreen"
+        ResizeMode="NoResize" Width="640" SizeToContent="Height" WindowStartupLocation="CenterScreen"
         Topmost="True" FontFamily="{StaticResource UiFont}" Foreground="{StaticResource TextBrush}">
     <Window.Resources>
         <Style x:Key="FieldLabel" TargetType="TextBlock">
-            <Setter Property="FontSize" Value="13"/>
-            <Setter Property="FontWeight" Value="SemiBold"/>
-            <Setter Property="Margin" Value="0,0,0,8"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Foreground" Value="{StaticResource MutedBrush}"/>
+            <Setter Property="Margin" Value="0,0,0,5"/>
         </Style>
     </Window.Resources>
 
-    <Border Margin="16" CornerRadius="10" Background="{StaticResource SurfaceBrush}"
+    <Border Margin="16" CornerRadius="8" Background="{StaticResource SurfaceBrush}"
             BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" Effect="{StaticResource SoftShadow}">
-        <StackPanel>
-            <!-- Barre de titre classique -->
-            <Grid Background="Transparent" Margin="16,12,8,0" MouseLeftButtonDown="OnDrag">
-                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                    <Image Source="{StaticResource LogoImage}" Width="18" Height="18" Margin="0,0,9,0"
-                           RenderOptions.BitmapScalingMode="HighQuality"/>
-                    <TextBlock x:Name="WindowTitle" FontSize="12.5" Foreground="{StaticResource MutedBrush}" VerticalAlignment="Center"/>
-                </StackPanel>
-                <Button Style="{StaticResource IconButton}" HorizontalAlignment="Right" Click="OnCancel">
-                    <Path Data="M 0,0 L 10,10 M 10,0 L 0,10" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
-                          StrokeThickness="1.4"/>
-                </Button>
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <!-- Barre de titre -->
+            <Grid Background="Transparent" MouseLeftButtonDown="OnDrag">
+                <Border BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,0,0,1" Padding="12,0,6,0" Height="36">
+                    <Grid>
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <Image Source="{StaticResource LogoImage}" Width="16" Height="16" Margin="0,0,8,0"
+                                   RenderOptions.BitmapScalingMode="HighQuality"/>
+                            <TextBlock x:Name="WindowTitle" FontSize="12" Foreground="{StaticResource MutedBrush}" VerticalAlignment="Center"/>
+                        </StackPanel>
+                        <Button Style="{StaticResource IconButton}" HorizontalAlignment="Right" Click="OnCancel">
+                            <Path Data="M 0,0 L 10,10 M 10,0 L 0,10" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                  StrokeThickness="1.4"/>
+                        </Button>
+                    </Grid>
+                </Border>
             </Grid>
 
-            <StackPanel Margin="28,18,28,22">
-                <TextBlock x:Name="Heading" Style="{StaticResource TitleText}" FontSize="20"/>
-                <TextBlock x:Name="Intro" Style="{StaticResource MutedText}" FontSize="13" Margin="0,6,0,22"/>
+            <!-- Corps : colonne produit à gauche, réglages à droite -->
+            <Grid Grid.Row="1">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="170"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
 
-                <TextBlock x:Name="LanguageLabel" Style="{StaticResource FieldLabel}"/>
-                <WrapPanel Margin="0,0,0,14">
-                    <RadioButton x:Name="UiEnglish" Style="{StaticResource PillRadio}" GroupName="Ui" Content="English" Checked="OnUiLanguage"/>
-                    <RadioButton x:Name="UiFrench" Style="{StaticResource PillRadio}" GroupName="Ui" Content="Français" Checked="OnUiLanguage"/>
-                </WrapPanel>
-
-                <TextBlock x:Name="GameLabel" Style="{StaticResource FieldLabel}"/>
-                <WrapPanel>
-                    <RadioButton x:Name="GameEnglish" Style="{StaticResource PillRadio}" GroupName="Game" Content="English" Checked="OnGameLanguage"/>
-                    <RadioButton x:Name="GameFrench" Style="{StaticResource PillRadio}" GroupName="Game" Content="Français" Checked="OnGameLanguage"/>
-                    <RadioButton x:Name="GameOther" Style="{StaticResource PillRadio}" GroupName="Game" Checked="OnGameLanguage"/>
-                </WrapPanel>
-                <TextBlock x:Name="GameHint" Style="{StaticResource MutedText}" Margin="0,0,0,18"/>
-
-                <Border Background="{StaticResource Surface2Brush}" CornerRadius="6" Padding="12,9">
-                    <TextBlock x:Name="Tip" Style="{StaticResource MutedText}"/>
+                <Border Background="#0F0F12" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,0,1,0" Padding="18,22,14,18">
+                    <StackPanel>
+                        <Image Source="{StaticResource LogoImage}" Width="44" Height="44" HorizontalAlignment="Left"
+                               RenderOptions.BitmapScalingMode="HighQuality"/>
+                        <TextBlock Text="DBDMap" FontFamily="{StaticResource TitleFont}" FontWeight="SemiBold" FontSize="17" Margin="0,12,0,0"/>
+                        <TextBlock x:Name="VersionText" Style="{StaticResource MutedText}"/>
+                        <TextBlock x:Name="SideText" Style="{StaticResource MutedText}" Margin="0,18,0,0" LineHeight="17"/>
+                    </StackPanel>
                 </Border>
-            </StackPanel>
 
-            <!-- Pied : boutons alignés à droite -->
-            <Border BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,1,0,0" Background="#111114"
-                    CornerRadius="0,0,10,10" Padding="20,12">
+                <StackPanel Grid.Column="1" Margin="24,20,24,20">
+                    <TextBlock x:Name="Heading" FontFamily="{StaticResource TitleFont}" FontWeight="SemiBold" FontSize="16" Margin="0,0,0,16"/>
+
+                    <TextBlock x:Name="LanguageLabel" Style="{StaticResource FieldLabel}"/>
+                    <ComboBox x:Name="UiLanguageBox" Style="{StaticResource DarkComboBox}" Margin="0,0,0,14" SelectionChanged="OnUiLanguage">
+                        <ComboBoxItem Content="English"/>
+                        <ComboBoxItem Content="Français"/>
+                    </ComboBox>
+
+                    <TextBlock x:Name="GameLabel" Style="{StaticResource FieldLabel}"/>
+                    <ComboBox x:Name="GameLanguageBox" Style="{StaticResource DarkComboBox}" SelectionChanged="OnGameLanguage">
+                        <ComboBoxItem Content="English"/>
+                        <ComboBoxItem Content="Français"/>
+                        <ComboBoxItem x:Name="GameOtherItem"/>
+                    </ComboBox>
+                    <TextBlock x:Name="GameHint" Style="{StaticResource MutedText}" Margin="0,6,0,16"/>
+
+                    <CheckBox x:Name="StartWithWindowsBox" Style="{StaticResource DarkCheckBox}"/>
+
+                    <TextBlock x:Name="Tip" Style="{StaticResource MutedText}" Margin="0,18,0,0"/>
+                </StackPanel>
+            </Grid>
+
+            <!-- Pied -->
+            <Border Grid.Row="2" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,1,0,0" Background="#111114"
+                    CornerRadius="0,0,8,8" Padding="16,11">
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                    <Button x:Name="QuitButton" Style="{StaticResource GhostButton}" Margin="0,0,8,0" MinWidth="90" Click="OnCancel"/>
-                    <Button x:Name="ContinueButton" Style="{StaticResource PrimaryButton}" MinWidth="110" IsDefault="True" Click="OnContinue"/>
+                    <Button x:Name="QuitButton" Style="{StaticResource GhostButton}" Margin="0,0,8,0" MinWidth="88" Click="OnCancel"/>
+                    <Button x:Name="ContinueButton" Style="{StaticResource PrimaryButton}" MinWidth="104" IsDefault="True" Click="OnContinue"/>
                 </StackPanel>
             </Border>
-        </StackPanel>
+        </Grid>
     </Border>
 </Window>
