@@ -12,9 +12,9 @@ public sealed record MapImage(string Pack, string MapId, string Path, string Var
 }
 
 /// <summary>
-/// Index des packs d'images. Un pack = un sous-dossier de maps/packs (Hens333, KaiserAleex…),
+/// Index des packs d'images. Un pack = un sous-dossier de maps/packs (Hens333, KaiserAleex...),
 /// rangé librement (Royaume/Map.ext en général). Les fichiers sont reconnus par leur nom,
-/// avec la même tolérance aux fautes que l'OCR ("Rancid Abbatoir", "Badham Preeschool"…).
+/// avec la même tolérance aux fautes que l'OCR ("Rancid Abbatoir", "Badham Preeschool"...).
 /// </summary>
 public sealed class PackIndex
 {
@@ -108,7 +108,7 @@ public sealed class PackIndex
 
     public bool HasAnyImage(string mapId) => Packs.Any(p => Get(p, mapId).Count > 0);
 
-    /// <summary>Nom de variante affiché dans la langue de l'interface ("Upper floor" → "Étage haut").</summary>
+    /// <summary>Nom de variante affiché dans la langue de l'interface ("Upper floor" -> "Étage haut").</summary>
     public static string VariantLabel(string variant) => !Loc.IsFrench ? variant : variant switch
     {
         "Upper floor" => "Étage haut",
@@ -135,10 +135,10 @@ public sealed class PackIndex
                 var variants = images.Count == 1 && images[0].IsBase
                     ? ""
                     : "  [" + string.Join(" | ", images.Select(i => i.IsBase ? Loc.T("main", "principale") : VariantLabel(i.Variant))) + "]";
-                sb.AppendLine($"  ✔ {map.En}{variants}");
+                sb.AppendLine($"  OK  {map.En}{variants}");
             }
             var missing = catalog.Maps.Where(m => Get(pack, m.Id).Count == 0).Select(m => m.En).ToList();
-            if (missing.Count > 0) sb.AppendLine($"  ✘ {Loc.T("missing", "manquantes")} : " + string.Join(", ", missing));
+            if (missing.Count > 0) sb.AppendLine($"  {Loc.T("Missing", "Manquantes")} : " + string.Join(", ", missing));
             sb.AppendLine();
         }
 
@@ -206,7 +206,7 @@ public sealed class PackIndex
             var key = string.Join(' ', words);
 
             var variant = parenthesized.Count > 0
-                ? string.Join(" · ", parenthesized.Select(Translate))
+                ? string.Join(" / ", parenthesized.Select(Translate))
                 : string.Join(" ", suffixes.Select(Translate));
 
             if (_fileAliases.TryGetValue(key, out var aliased)) return (aliased, variant);

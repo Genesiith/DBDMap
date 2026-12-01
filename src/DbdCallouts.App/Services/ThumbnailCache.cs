@@ -36,7 +36,7 @@ public sealed class ThumbnailCache
         }
         catch
         {
-            return null; // WebP non pris en charge, fichier abîmé… : pas de vignette, sans gêner le reste
+            return null; // WebP non pris en charge, fichier abîmé... : pas de vignette, sans gêner le reste
         }
     }
 }

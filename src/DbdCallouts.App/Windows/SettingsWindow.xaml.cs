@@ -22,7 +22,7 @@ public partial class SettingsWindow : Window
         _settings = app.Settings;
 
         NavMaps.IsChecked = true;
-        VersionText.Text = $"v{typeof(SettingsWindow).Assembly.GetName().Version?.ToString(3)} · " + Loc.T("Settings", "Réglages");
+        VersionText.Text = $"Version {typeof(SettingsWindow).Assembly.GetName().Version?.ToString(3)}";
         BuildPackPills();
         MapsFolderText.Text = _app.MapsFolderPath ?? Loc.T("No folder chosen.", "Aucun dossier choisi.");
         EditHintText.Text = Loc.T(
@@ -116,7 +116,7 @@ public partial class SettingsWindow : Window
                 Loc.T("Nothing is captured until Dead by Daylight is running.", "Rien n'est capturé tant que Dead by Daylight n'est pas lancé.")),
             _ when status.StartsWith("erreur") => ("#D7202C", Loc.T("Detection error", "Erreur de détection"), status),
             "arrêtée" => ("#6E6C73", Loc.T("Stopped", "Arrêtée"), ""),
-            _ => ("#6E6C73", Loc.T("Starting…", "Démarrage…"), ""),
+            _ => ("#6E6C73", Loc.T("Starting...", "Démarrage..."), ""),
         };
         var brush = (System.Windows.Media.SolidColorBrush)new System.Windows.Media.BrushConverter().ConvertFromString(color)!;
         StatusDot.Fill = brush;
@@ -139,7 +139,7 @@ public partial class SettingsWindow : Window
             {
                 Style = (Style)FindResource("PillRadio"),
                 GroupName = "Monitor",
-                Content = $"{Loc.T("Screen", "Écran")} {i + 1} · {monitor.Width}×{monitor.Height}{(monitor.IsPrimary ? Loc.T(" · main", " · principal") : "")}",
+                Content = $"{Loc.T("Screen", "Écran")} {i + 1} ({monitor.Width}x{monitor.Height}{(monitor.IsPrimary ? Loc.T(", main", ", principal") : "")})",
                 IsChecked = monitor.DeviceName == current.DeviceName,
             };
             pill.Checked += (_, _) =>
@@ -202,7 +202,7 @@ public partial class SettingsWindow : Window
             card.Children.Add(new TextBlock { Text = pack, FontSize = 13, FontWeight = FontWeights.SemiBold, Margin = new Thickness(4, 8, 4, 0) });
             card.Children.Add(new TextBlock
             {
-                Text = count == total ? Loc.T($"Complete · {count} maps", $"Complet · {count} maps") : $"{count}/{total} maps",
+                Text = $"{count}/{total} maps",
                 FontSize = 11.5,
                 Foreground = (System.Windows.Media.Brush)FindResource(count == total ? "TextBrush" : "MutedBrush"),
                 Margin = new Thickness(4, 1, 4, 4),
@@ -381,7 +381,7 @@ public partial class SettingsWindow : Window
                 Tag = key,
                 HorizontalContentAlignment = HorizontalAlignment.Center,
             };
-            box.GotKeyboardFocus += (_, _) => { _app.Hotkeys.Suspend(); box.Text = Loc.T("Press the keys…", "Appuie sur les touches…"); };
+            box.GotKeyboardFocus += (_, _) => { _app.Hotkeys.Suspend(); box.Text = Loc.T("Press the keys...", "Appuie sur les touches..."); };
             box.LostKeyboardFocus += (_, _) => { box.Text = Display(GetHotkey(key)); ApplyHotkeys(); };
             box.PreviewKeyDown += OnHotkeyKeyDown;
             Grid.SetRow(box, i);
@@ -410,7 +410,7 @@ public partial class SettingsWindow : Window
         }
         if (HotkeyGesture.IsModifierKey(key))
         {
-            box.Text = new HotkeyGesture(Keyboard.Modifiers, Key.None).ToString().Replace("None", "…");
+            box.Text = new HotkeyGesture(Keyboard.Modifiers, Key.None).ToString().Replace("None", "...");
             return;
         }
 

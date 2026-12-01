@@ -20,7 +20,7 @@ public sealed class OverlaySettings
     public double Height { get; set; } = 500;
     /// <summary>Opacité de l'image (0.2 à 1).</summary>
     public double Opacity { get; set; } = 0.92;
-    /// <summary>Retire le fond uni autour des cartes (fond bleu à croix de Hens333, gris de KaiserAleex…).</summary>
+    /// <summary>Retire le fond uni autour des cartes (fond bleu à croix de Hens333, gris de KaiserAleex...).</summary>
     public bool RemoveImageBackground { get; set; } = true;
     /// <summary>À l'apparition, la map arrive au centre de l'écran puis glisse jusqu'à sa place.</summary>
     public bool AnimateReveal { get; set; } = true;
@@ -35,7 +35,7 @@ public sealed class DetectionSettings
     public int SearchIntervalMs { get; set; } = 500;
     /// <summary>Intervalle entre deux lectures pendant la partie (ms).</summary>
     public int InMatchIntervalMs { get; set; } = 1000;
-    /// <summary>Intervalle quand un menu est affiché (lobby, boutique…) : l'intro ne peut pas y apparaître (ms).</summary>
+    /// <summary>Intervalle quand un menu est affiché (lobby, boutique...) : l'intro ne peut pas y apparaître (ms).</summary>
     public int MenuIntervalMs { get; set; } = 1500;
     /// <summary>Zones lues (coordonnées relatives). Vide = valeurs par défaut.</summary>
     public Dictionary<string, Imaging.RelativeRect> Zones { get; set; } = new();

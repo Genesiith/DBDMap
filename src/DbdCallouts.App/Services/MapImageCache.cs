@@ -84,7 +84,7 @@ public sealed class MapImageCache
 
         var started = DateTime.UtcNow;
         var result = BackgroundRemover.Process(image);
-        Log.Info($"Fond : {Path.GetFileName(path)} → {result.Reason} ({result.RemovedFraction:P0}, {(DateTime.UtcNow - started).TotalMilliseconds:0} ms)");
+        Log.Info($"Fond : {Path.GetFileName(path)} -> {result.Reason} ({result.RemovedFraction:P0}, {(DateTime.UtcNow - started).TotalMilliseconds:0} ms)");
 
         var final = result.Applied ? image.Crop(result.CropX, result.CropY, result.CropWidth, result.CropHeight) : image;
         var bitmap = BitmapSource.Create(final.Width, final.Height, 96, 96, PixelFormats.Bgra32, null, final.Pixels, final.Width * 4);

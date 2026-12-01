@@ -5,8 +5,8 @@ namespace DbdCallouts.Core.Matching;
 public sealed record SearchHit(MapEntry Map, double Score, string MatchedName);
 
 /// <summary>
-/// Recherche manuelle instantanée : 2-3 lettres suffisent ("coa" → Coal Tower, "rpd" → les deux ailes,
-/// "ct" → initiales de Coal Tower, "macm" → toutes les maps du domaine MacMillan).
+/// Recherche manuelle instantanée : 2-3 lettres suffisent ("coa" -> Coal Tower, "rpd" -> les deux ailes,
+/// "ct" -> initiales de Coal Tower, "macm" -> toutes les maps du domaine MacMillan).
 /// </summary>
 public sealed class MapSearch
 {
@@ -61,7 +61,7 @@ public sealed class MapSearch
         if (norm == q) return 100;
         if (norm.StartsWith(q, StringComparison.Ordinal)) return 95 - Math.Min(10, (norm.Length - q.Length) * 0.2);
 
-        // Début d'un mot : "tow" → Coal TOWer ; mots consécutifs : "coal to".
+        // Début d'un mot : "tow" -> Coal TOWer ; mots consécutifs : "coal to".
         for (var i = 0; i < words.Length; i++)
         {
             var rest = string.Join(' ', words.Skip(i));

@@ -107,7 +107,7 @@ public sealed class DetectionService : IDisposable
             return 2000;
         }
 
-        // Jeu en arrière-plan (bureau, navigateur, réglages…) : l'écran ne montre pas le jeu, on ne lit rien.
+        // Jeu en arrière-plan (bureau, navigateur, réglages...) : l'écran ne montre pas le jeu, on ne lit rien.
         if (!GameProcess.IsForeground(_game))
         {
             SetStatus("jeu en arrière-plan");
@@ -168,7 +168,7 @@ public sealed class DetectionService : IDisposable
 
         Emit(detectionEvent);
         if (_machine.State == DetectionState.InMatch) return _settings.Detection.InMatchIntervalMs;
-        // Dans les menus (lobby, boutique…), l'intro ne peut pas apparaître d'un coup : on lit moins souvent.
+        // Dans les menus (lobby, boutique...), l'intro ne peut pas apparaître d'un coup : on lit moins souvent.
         // Entre le lobby et l'intro, il y a toujours l'écran de chargement, lu au rythme normal.
         return analysis.Observation.MenuVisible ? _settings.Detection.MenuIntervalMs : _settings.Detection.SearchIntervalMs;
     }
@@ -189,7 +189,7 @@ public sealed class DetectionService : IDisposable
     private void Emit(DetectionEvent? detectionEvent)
     {
         if (detectionEvent is null) return;
-        Log.Info($"Détection : {detectionEvent.Kind} {detectionEvent.Map?.En} ({detectionEvent.Score:0.000}) — {detectionEvent.Detail}{(detectionEvent.Killer ? " [Tueur]" : "")}");
+        Log.Info($"Détection : {detectionEvent.Kind} {detectionEvent.Map?.En} ({detectionEvent.Score:0.000}) : {detectionEvent.Detail}{(detectionEvent.Killer ? " [Tueur]" : "")}");
         DetectionEvent?.Invoke(detectionEvent);
     }
 

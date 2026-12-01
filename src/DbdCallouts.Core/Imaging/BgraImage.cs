@@ -122,8 +122,8 @@ public sealed class BgraImage
     }
 
     /// <summary>
-    /// Isole le texte blanc/gris clair du jeu : pixels clairs et peu colorés → noir, tout le reste → blanc.
-    /// Aide l'OCR quand le texte est posé sur un décor chargé (herbe, bouton rouge…).
+    /// Isole le texte blanc/gris clair du jeu : pixels clairs et peu colorés -> noir, tout le reste -> blanc.
+    /// Aide l'OCR quand le texte est posé sur un décor chargé (herbe, bouton rouge...).
     /// </summary>
     public BgraImage ToWhiteTextMask(int minLuminance = 165, int maxSaturation = 70)
     {
@@ -146,7 +146,7 @@ public sealed class BgraImage
 
     /// <summary>
     /// Part de pixels "texte blanc du jeu" (clairs et peu colorés), sur un échantillon.
-    /// Quasi nulle → aucun texte possible, inutile de lancer l'OCR.
+    /// Quasi nulle -> aucun texte possible, inutile de lancer l'OCR.
     /// </summary>
     public double WhiteTextRatio(int minLuminance = 165, int maxSaturation = 70)
     {

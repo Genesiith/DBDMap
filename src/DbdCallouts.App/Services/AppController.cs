@@ -78,8 +78,8 @@ public sealed class AppController : IDisposable
         }
 
         Log.Info($"Démarrage : {Catalog.Maps.Count} maps, packs = {string.Join(", ", Packs.Packs)}, dossier = {MapsFolderPath}");
-        Toast(Loc.T($"{AppInfo.Name} is ready — the map will show up by itself in a match ({HotkeyText(Settings.Hotkeys.Search)} to search)",
-                    $"{AppInfo.Name} est prêt — la map s'affichera toute seule en partie ({HotkeyText(Settings.Hotkeys.Search)} pour chercher)"), 3.5);
+        Toast(Loc.T($"{AppInfo.Name} is ready. The map will show up by itself in a match ({HotkeyText(Settings.Hotkeys.Search)} to search).",
+                    $"{AppInfo.Name} est prêt. La map s'affichera toute seule en partie ({HotkeyText(Settings.Hotkeys.Search)} pour chercher)."), 3.5);
         if (HotkeyErrors.Count > 0)
             _tray.ShowBalloon(Loc.T("Shortcuts unavailable", "Raccourcis indisponibles"), string.Join("\n", HotkeyErrors));
         return true;
@@ -102,7 +102,7 @@ public sealed class AppController : IDisposable
                 catch (Exception ex)
                 {
                     Log.Error("Chargement des maps impossible", ex);
-                    MessageBox.Show(ex.Message, $"{AppInfo.Name} — maps.json", MessageBoxButton.OK, MessageBoxImage.Error);
+                    MessageBox.Show(ex.Message, $"{AppInfo.Name}: maps.json", MessageBoxButton.OK, MessageBoxImage.Error);
                 }
             }
 
@@ -225,7 +225,7 @@ public sealed class AppController : IDisposable
         }
         _detection.Redetect();
         if (_currentIsAuto && _overlay.IsShown) _overlay.FadeOut();
-        Toast(Loc.T("Detecting again…", "Nouvelle détection…"));
+        Toast(Loc.T("Detecting again...", "Nouvelle détection..."));
     }
 
     /// <summary>Raccourci : forcer "Tueur" (jamais de map auto), ou revenir à la détection automatique du rôle.</summary>
@@ -236,11 +236,11 @@ public sealed class AppController : IDisposable
         if (Settings.Role == PlayerRole.Killer)
         {
             if (_currentIsAuto && _overlay.IsShown) _overlay.FadeOut();
-            Toast(Loc.T("Killer mode — the map won't show up by itself", "Mode Tueur — la map ne s'affichera pas toute seule"));
+            Toast(Loc.T("Killer mode: the map won't show up by itself", "Mode Tueur : la map ne s'affichera pas toute seule"));
         }
         else
         {
-            Toast(Loc.T("Automatic role — map as Survivor, nothing as Killer", "Rôle automatique — map en Survivant, rien en Tueur"));
+            Toast(Loc.T("Automatic role: map as Survivor, nothing as Killer", "Rôle automatique : map en Survivant, rien en Tueur"));
         }
     }
 
@@ -283,8 +283,8 @@ public sealed class AppController : IDisposable
         Log.Info($"Map affichée : {map.En} ({source}), {_mapImages.Count} image(s)");
 
         if (!sameMap && _mapImages.Count > 1)
-            Toast(Loc.T($"{CurrentVariantLabel()} — {HotkeyText(Settings.Hotkeys.NextVariant)} to switch floor/version",
-                        $"{CurrentVariantLabel()} — {HotkeyText(Settings.Hotkeys.NextVariant)} pour changer d'étage/version"), 3);
+            Toast(Loc.T($"{CurrentVariantLabel()}. {HotkeyText(Settings.Hotkeys.NextVariant)} to switch floor/version",
+                        $"{CurrentVariantLabel()}. {HotkeyText(Settings.Hotkeys.NextVariant)} pour changer d'étage/version"), 3);
 
         if (NativeMethods.IsExclusiveFullscreenRunning())
             Toast(Loc.T("The game seems to be in exclusive fullscreen: switch it to \"Borderless windowed\" to see the overlay.",
@@ -355,8 +355,8 @@ public sealed class AppController : IDisposable
         }
         else
         {
-            Toast(Loc.T($"No map yet — {HotkeyText(Settings.Hotkeys.Search)} to search one",
-                        $"Aucune map pour l'instant — {HotkeyText(Settings.Hotkeys.Search)} pour en chercher une"));
+            Toast(Loc.T($"No map yet. {HotkeyText(Settings.Hotkeys.Search)} to search one",
+                        $"Aucune map pour l'instant. {HotkeyText(Settings.Hotkeys.Search)} pour en chercher une"));
         }
     }
 
@@ -390,8 +390,8 @@ public sealed class AppController : IDisposable
                                               "Place et dimensionne ce cadre :\nla map s'affichera ici."));
             _overlay.SetEditMode(true);
             _overlay.FadeIn();
-            Toast(Loc.T($"Edit mode — {HotkeyText(Settings.Hotkeys.EditMode)} when done",
-                        $"Mode édition — {HotkeyText(Settings.Hotkeys.EditMode)} pour terminer"), 3);
+            Toast(Loc.T($"Edit mode: {HotkeyText(Settings.Hotkeys.EditMode)} when done",
+                        $"Mode édition : {HotkeyText(Settings.Hotkeys.EditMode)} pour terminer"), 3);
         }
         else
         {
@@ -571,7 +571,7 @@ public sealed class AppController : IDisposable
         welcome.Close();
         Loc.Language = language;
 
-        _toast.ShowMessage(Loc.T("Edit mode — Alt+E when done", "Mode édition — Alt+E pour terminer"), 5);
+        _toast.ShowMessage(Loc.T("Edit mode: Alt+E when done", "Mode édition : Alt+E pour terminer"), 5);
         _toast.Left = -8000;
         await Task.Delay(400);
         Snapshot((FrameworkElement)_toast.Content, Path.Combine(folder, "message.png"));

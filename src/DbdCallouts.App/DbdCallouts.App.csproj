@@ -15,10 +15,10 @@
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>Assets\DBDMap.ico</ApplicationIcon>
     <Product>DBDMap</Product>
-    <Description>Callout maps overlay for Dead by Daylight (screen-only, never touches the game).</Description>
+    <Description>Callout maps for Dead by Daylight, for competitive play and experienced squads.</Description>
     <Company>DBDMap</Company>
-    <Copyright>DBDMap — personal project</Copyright>
-    <Version>1.0.0</Version>
+    <Copyright>Copyright (c) 2026 Genesiith</Copyright>
+    <Version>1.0.1</Version>
     <!-- WFAC010 concerne les applis WinForms ; ici c'est WPF, le manifeste DPI est voulu. -->
     <NoWarn>$(NoWarn);WFAC010</NoWarn>
   </PropertyGroup>

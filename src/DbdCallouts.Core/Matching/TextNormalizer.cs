@@ -9,7 +9,7 @@ namespace DbdCallouts.Core.Matching;
 /// </summary>
 public static class TextNormalizer
 {
-    /// <summary>"Léry's  Memorial-Institute" → "LERYS MEMORIAL INSTITUTE"</summary>
+    /// <summary>"Léry's  Memorial-Institute" -> "LERYS MEMORIAL INSTITUTE"</summary>
     public static string Normalize(string? text)
     {
         if (string.IsNullOrWhiteSpace(text)) return string.Empty;

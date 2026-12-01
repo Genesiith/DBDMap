@@ -4,7 +4,7 @@ namespace DbdCallouts.Core.Imaging;
 /// Retire le fond uni (ou à motif simple) autour d'une carte de callouts : on part des bords de l'image
 /// et on efface tout ce qui ressemble aux couleurs du bord, jusqu'au contour de la carte.
 /// Les textes posés sur le fond (titre, signature) restent. Puis on recadre sur ce qui reste.
-/// Par sécurité, si le bord n'est pas un fond net (rendu 3D qui touche le bord…), on ne touche à rien.
+/// Par sécurité, si le bord n'est pas un fond net (rendu 3D qui touche le bord...), on ne touche à rien.
 /// </summary>
 public static class BackgroundRemover
 {
@@ -97,11 +97,11 @@ public static class BackgroundRemover
         if (fraction > 0.92) return full with { RemovedFraction = fraction, Reason = "le fond couvrirait toute l'image : ignoré" };
 
         // 2 bis) Îlots restés sur le fond : la carte (le plus grand) est gardée, les textes contrastés
-        // (titre, signature) aussi, mais les motifs peu contrastés (croix de Hens333…) partent avec le fond.
+        // (titre, signature) aussi, mais les motifs peu contrastés (croix de Hens333...) partent avec le fond.
         var largestIsland = RemoveLowContrastIslands();
         fraction = (double)removed.Count(r => r) / (w * h);
 
-        // Garde-fous : si le "fond" a débordé dans la carte (fond et contour de la même couleur, rendu 3D…),
+        // Garde-fous : si le "fond" a débordé dans la carte (fond et contour de la même couleur, rendu 3D...),
         // il ne reste qu'un petit morceau. Dans ce cas on laisse l'image intacte.
         if (fraction > 0.85 || largestIsland < MinMapFraction * w * h)
             return full with { RemovedFraction = fraction, Reason = $"détourage peu sûr (il resterait {1 - fraction:P0}) : image laissée intacte" };

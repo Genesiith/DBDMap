@@ -85,7 +85,7 @@ public partial class SearchWindow : Window
             // Le nom dans l'autre langue n'aide que les francophones (jeu en anglais, ou l'inverse).
             var showOther = Core.Loc.IsFrench || language == "fr";
             var subtitle = map.RealmEntry.DisplayName(language)
-                           + (showOther && otherName != map.DisplayName(language) ? $"  ·  {otherName}" : "");
+                           + (showOther && otherName != map.DisplayName(language) ? $" / {otherName}" : "");
             var path = _imagePath(map);
             var item = new ResultItem
             {

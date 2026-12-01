@@ -244,8 +244,8 @@ public partial class OverlayWindow : Window
     }
 
     private void UpdateEditHint() =>
-        EditHint.Text = Loc.T($"Drag to move · corner to resize\nMouse wheel: opacity {Math.Round(_settings.Opacity * 100)} %",
-                             $"Glisse pour déplacer · coin pour redimensionner\nMolette : opacité {Math.Round(_settings.Opacity * 100)} %");
+        EditHint.Text = Loc.T($"Drag to move, corner to resize\nMouse wheel: opacity {Math.Round(_settings.Opacity * 100)} %",
+                             $"Glisse pour déplacer, coin pour redimensionner\nMolette : opacité {Math.Round(_settings.Opacity * 100)} %");
 
     private void OnDragStart(object sender, MouseButtonEventArgs e)
     {
@@ -306,7 +306,7 @@ public partial class OverlayWindow : Window
         var left = _settings.Left ?? work.Right - Width - 24;
         var top = _settings.Top ?? work.Top + 90;
 
-        // Position sauvegardée hors écran (écran débranché…) : on revient à la position par défaut.
+        // Position sauvegardée hors écran (écran débranché...) : on revient à la position par défaut.
         if (!screen.IntersectsWith(new Rect(left, top, Width, Height)) || left + 60 > screen.Right || top + 40 > screen.Bottom)
         {
             left = work.Right - Width - 24;

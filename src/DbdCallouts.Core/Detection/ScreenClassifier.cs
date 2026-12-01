@@ -5,7 +5,7 @@ namespace DbdCallouts.Core.Detection;
 public enum ScreenKind
 {
     Unknown,
-    /// <summary>Lobby / menu principal : PLAY, READY, CANCEL…</summary>
+    /// <summary>Lobby / menu principal : PLAY, READY, CANCEL...</summary>
     Lobby,
     /// <summary>Fin de partie : CONTINUE.</summary>
     EndGame,
@@ -27,7 +27,7 @@ public static class ScreenClassifier
     };
 
     /// <summary>
-    /// Bouton « BACK [ESC] » en bas à gauche : présent dans tous les menus (lobby, boutique, menu Échap…),
+    /// Bouton « BACK [ESC] » en bas à gauche : présent dans tous les menus (lobby, boutique, menu Échap...),
     /// jamais pendant l'intro de partie. Sert à ralentir la détection quand on est dans les menus.
     /// </summary>
     public static bool HasBackButton(IEnumerable<string> lines)

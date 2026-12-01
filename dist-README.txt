@@ -1,11 +1,14 @@
-DBDMap — callout maps for Dead by Daylight
-==========================================
+DBDMap: callout maps for Dead by Daylight
+=========================================
 
 [EN]
 1. Keep DBDMap.exe and the "maps" folder together (same folder).
 2. Double-click DBDMap.exe. The first time, pick your language and the language of your game.
 3. In Dead by Daylight, set the display mode to "Borderless windowed".
 4. Play: the map shows up by itself during the match intro (Survivor only) and goes away at the end.
+
+Game language: automatic detection works when the game is in English or French. With another language
+(Russian, German...), pick "Other" at the first launch and use the search (Alt+S) to show a map.
 
 Shortcuts (changeable in Settings): Alt+M show/hide, Alt+S search, Alt+V next floor/version,
 Alt+E move/resize, Alt+D detect again, Alt+K Killer mode.
@@ -25,6 +28,9 @@ StanleyWav). DBDMap is a fan-made tool, not affiliated with Behaviour Interactiv
 2. Double-clique sur DBDMap.exe. La première fois, choisis ta langue et celle de ton jeu.
 3. Dans Dead by Daylight, mets le mode d'affichage en « Fenêtré sans bordure ».
 4. Joue : la map s'affiche toute seule à l'intro de la partie (en Survivant) et disparaît à la fin.
+
+Langue du jeu : la détection automatique marche si le jeu est en anglais ou en français. Avec une autre langue
+(russe, allemand...), choisis « Autre » au premier lancement et utilise la recherche (Alt+S) pour afficher une map.
 
 Raccourcis (modifiables dans les Réglages) : Alt+M afficher/cacher, Alt+S rechercher,
 Alt+V étage/version suivant, Alt+E déplacer/redimensionner, Alt+D relancer la détection, Alt+K mode Tueur.

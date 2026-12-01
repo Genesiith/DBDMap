@@ -1,12 +1,12 @@
-# DBDMap — notes de développement
+# DBDMap : notes de développement
 
 Overlay Windows pour Dead by Daylight : affiche la carte de callouts de la map en cours par-dessus le jeu.
-Interface en anglais ou en français (choix au premier lancement, puis Réglages → Général).
+Interface en anglais ou en français (choix au premier lancement, puis Réglages > Général).
 
 ## Version à distribuer
 
 ```
-powershell -File tools\publish.ps1     # → dist\DBDMap\DBDMap.exe (autonome, un seul fichier) + maps\ + README.txt
+powershell -File tools\publish.ps1     # crée dist\DBDMap\DBDMap.exe (autonome, un seul fichier) + maps\ + README.txt
 powershell -File tools\make-icon.ps1   # régénère le logo (src\DbdCallouts.App\Assets\DBDMap.ico / .png)
 ```
 
@@ -56,7 +56,7 @@ Modifiables dans Réglages (clic gauche sur l'icône près de l'horloge = recher
 
 1. Dans `maps/maps.json`, ajouter le royaume s'il est nouveau, puis la map (`id`, `realm`, `en`, `fr`).
 2. Déposer l'image dans `maps/packs/<Pack>/<Royaume>/<Nom de la map>.png` (ou .jpg/.webp).
-3. Réglages → **Rescanner**, puis **Rapport des packs** pour vérifier qu'elle est reconnue.
+3. Réglages > **Rescanner**, puis **Rapport des packs** pour vérifier qu'elle est reconnue.
 
 Variantes : `Nom (Upper Floor).png`, `Nom (Lower Floor).png`, `Nom 1.png` / `Nom 2.png`, `Nom EU.png` / `Nom NA.png`.
 
@@ -90,14 +90,14 @@ Réglages et logs : `%AppData%\DBDMap\` (settings.json, logs\app.log).
   Rythme : 0,5 s en chargement/intro, 1,5 s dans les menus (bouton « BACK [ESC] » visible), 1 s en partie.
 - La 2e lecture (texte blanc isolé) n'est faite à chaque fois que si la 1re est prometteuse, sinon une fois sur deux.
   Mesure : `dotnet run -c Release --project tools/DbdCallouts.Cli -- bench <captures...>`.
-- Zones (`settings.json` → `detection.zones`, coordonnées relatives) :
+- Zones (`settings.json`, clé `detection.zones`, coordonnées relatives) :
   - `intro` : nom de la map en bas à gauche au début de la partie ;
   - `escMenu` : « ROYAUME - MAP » dans le menu Échap (onglet Joueurs) ;
-  - `bottomRight` : PLAY / READY / CANCEL (lobby), CONTINUE (fin de partie) → l'overlay se cache.
+  - `bottomRight` : PLAY / READY / CANCEL (lobby), CONTINUE (fin de partie) : l'overlay se cache.
 - Une map est retenue après 2 lectures concordantes (ou 1 lecture quasi parfaite) ; la fin de partie doit être vue 2 fois.
 - Une zone sans pixel de texte blanc n'est pas lue (économie de CPU) ; une zone inchangée n'est pas relue.
 - Mode debug (Réglages ou menu de l'icône) : `%AppData%\DBDMap\logs\debug\<date>\` contient les zones lues (PNG),
   le texte reconnu, la map choisie et son score.
 - Rôle (zone `roleCue`, en haut à droite) : pendant l'intro, le Tueur voit « TAB MATCH DETAILS », pas le Survivant.
   En rôle **Automatique** (par défaut), la map n'est pas affichée quand cet indice est vu (lu avec le nom de map,
-  puis pendant ~30 s). Alt+K force le mode Tueur (jamais de map) ; Réglages → Survivant affiche toujours la map.
+  puis pendant ~30 s). Alt+K force le mode Tueur (jamais de map) ; Réglages > Survivant affiche toujours la map.

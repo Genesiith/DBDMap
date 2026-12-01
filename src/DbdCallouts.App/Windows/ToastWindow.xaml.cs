@@ -6,7 +6,7 @@ using DbdCallouts.App.Native;
 
 namespace DbdCallouts.App.Windows;
 
-/// <summary>Petit message éphémère en haut de l'écran ("Mode édition activé"…), traversable et sans focus.</summary>
+/// <summary>Petit message éphémère en haut de l'écran ("Mode édition activé"...), traversable et sans focus.</summary>
 public partial class ToastWindow : Window
 {
     private readonly DispatcherTimer _hideTimer = new();

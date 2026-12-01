@@ -1,4 +1,4 @@
-﻿using DbdCallouts.Core;
+using DbdCallouts.Core;
 using DbdCallouts.Core.Catalog;
 using DbdCallouts.Core.Matching;
 using DbdCallouts.Core.Packs;
@@ -7,9 +7,9 @@ using DbdCallouts.Core.Imaging;
 using DbdCallouts.Detection;
 
 // Outil de test en ligne de commande (sans jeu, sans interface).
-//   dbdcallouts-cli scan   [dossier maps]          → rapport des packs d'images
-//   dbdcallouts-cli match  "ligne 1" "ligne 2" ... → teste le matching sur du texte
-//   dbdcallouts-cli search "coa"                   → teste la recherche manuelle
+//   dbdcallouts-cli scan   [dossier maps]          -> rapport des packs d'images
+//   dbdcallouts-cli match  "ligne 1" "ligne 2" ... -> teste le matching sur du texte
+//   dbdcallouts-cli search "coa"                   -> teste la recherche manuelle
 // L'étape (b) ajoutera : detect <dossier de captures>
 
 Console.OutputEncoding = System.Text.Encoding.UTF8;
@@ -43,7 +43,7 @@ switch (args[0])
         var result = new MapMatcher(catalog).Match(args.Skip(1));
         Console.WriteLine(result);
         if (result.Realm is not null) Console.WriteLine($"royaume : {result.Realm.En} ({result.RealmScore:0.000})");
-        foreach (var c in result.Top) Console.WriteLine($"  {c.Score:0.000}  {c.Map.En}  ← « {c.MatchedText} »");
+        foreach (var c in result.Top) Console.WriteLine($"  {c.Score:0.000}  {c.Map.En}  <- « {c.MatchedText} »");
         return result.Accepted ? 0 : 3;
     }
     case "detect":
@@ -188,10 +188,10 @@ static async Task<int> Detect(MapCatalog catalog, string[] args)
         Console.WriteLine($"\n## {Path.GetFileName(file)}  ({image.Width}x{image.Height}, {analysis.Duration.TotalMilliseconds:0} ms)");
         foreach (var r in analysis.Readings)
             Console.WriteLine($"   {r.Zone,-12} : {(r.Lines.Count == 0 ? "(rien)" : string.Join(" | ", r.Lines))}");
-        Console.WriteLine($"   écran        → {o.Screen}");
-        Console.WriteLine($"   intro        → {o.Intro}");
-        Console.WriteLine($"   menu Échap   → {o.EscMenu}");
-        Console.WriteLine($"   rôle         → {(o.KillerCue ? "Tueur" : "-")}");
+        Console.WriteLine($"   écran        -> {o.Screen}");
+        Console.WriteLine($"   intro        -> {o.Intro}");
+        Console.WriteLine($"   menu Échap   -> {o.EscMenu}");
+        Console.WriteLine($"   rôle         -> {(o.KillerCue ? "Tueur" : "-")}");
 
         if (cropsFolder is not null)
             foreach (var r in analysis.Readings)

@@ -49,8 +49,8 @@ public sealed class DebugRecorder
             }
         }
 
-        if (analysis.Observation.Intro is { } intro) sb.AppendLine("  intro → " + intro);
-        if (analysis.Observation.EscMenu is { } esc) sb.AppendLine("  échap → " + esc);
+        if (analysis.Observation.Intro is { } intro) sb.AppendLine("  intro -> " + intro);
+        if (analysis.Observation.EscMenu is { } esc) sb.AppendLine("  échap -> " + esc);
         if (decision is not null) sb.AppendLine("  >>> " + decision);
 
         try { await File.AppendAllTextAsync(_logPath, sb.ToString()); }

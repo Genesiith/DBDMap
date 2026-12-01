@@ -1,8 +1,8 @@
 # Third-party notices
 
-## DBD Map Overlay — LucaFontanot
+## DBD Map Overlay by LucaFontanot
 
-https://github.com/LucaFontanot/dbd-map-overlay — licensed under the Apache License, Version 2.0
+https://github.com/LucaFontanot/dbd-map-overlay, licensed under the Apache License, Version 2.0
 (https://www.apache.org/licenses/LICENSE-2.0).
 
 DBDMap reuses from this project:

@@ -3,96 +3,63 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="DBDMap" Icon="pack://application:,,,/Assets/DBDMap.ico"
         WindowStyle="None" AllowsTransparency="True" Background="Transparent"
-        ResizeMode="NoResize" Width="600" SizeToContent="Height" WindowStartupLocation="CenterScreen"
+        ResizeMode="NoResize" Width="560" SizeToContent="Height" WindowStartupLocation="CenterScreen"
         Topmost="True" FontFamily="{StaticResource UiFont}" Foreground="{StaticResource TextBrush}">
     <Window.Resources>
-        <!-- Grande carte de langue -->
-        <Style x:Key="LanguageCard" TargetType="RadioButton">
-            <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
-            <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="RadioButton">
-                        <Border x:Name="Bd" Background="{StaticResource Surface2Brush}" BorderBrush="{StaticResource BorderBrush}"
-                                BorderThickness="1.5" CornerRadius="12" Padding="18,16">
-                            <ContentPresenter/>
-                        </Border>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource AccentBrush}"/>
-                            </Trigger>
-                            <Trigger Property="IsChecked" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="{StaticResource AccentSoftBrush}"/>
-                                <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource AccentHotBrush}"/>
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
+        <Style x:Key="FieldLabel" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Margin" Value="0,0,0,8"/>
         </Style>
     </Window.Resources>
 
-    <Border Margin="20" CornerRadius="16" Background="{StaticResource PanelBrush}"
+    <Border Margin="16" CornerRadius="10" Background="{StaticResource SurfaceBrush}"
             BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" Effect="{StaticResource SoftShadow}">
-        <Grid>
-            <!-- Lueur rouge en haut, discrète -->
-            <Border CornerRadius="16,16,0,0" Height="160" VerticalAlignment="Top" IsHitTestVisible="False">
-                <Border.Background>
-                    <RadialGradientBrush Center="0.5,0" GradientOrigin="0.5,0" RadiusX="0.7" RadiusY="1">
-                        <GradientStop Color="#33D7202C" Offset="0"/>
-                        <GradientStop Color="#00D7202C" Offset="1"/>
-                    </RadialGradientBrush>
-                </Border.Background>
-            </Border>
+        <StackPanel>
+            <!-- Barre de titre classique -->
+            <Grid Background="Transparent" Margin="16,12,8,0" MouseLeftButtonDown="OnDrag">
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <Image Source="{StaticResource LogoImage}" Width="18" Height="18" Margin="0,0,9,0"
+                           RenderOptions.BitmapScalingMode="HighQuality"/>
+                    <TextBlock x:Name="WindowTitle" FontSize="12.5" Foreground="{StaticResource MutedBrush}" VerticalAlignment="Center"/>
+                </StackPanel>
+                <Button Style="{StaticResource IconButton}" HorizontalAlignment="Right" Click="OnCancel">
+                    <Path Data="M 0,0 L 10,10 M 10,0 L 0,10" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                          StrokeThickness="1.4"/>
+                </Button>
+            </Grid>
 
-            <Button Style="{StaticResource IconButton}" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,12,12,0"
-                    Click="OnCancel" ToolTip="Quit / Quitter">
-                <Path Data="M 0,0 L 10,10 M 10,0 L 0,10" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
-                      StrokeThickness="1.6"/>
-            </Button>
+            <StackPanel Margin="28,18,28,22">
+                <TextBlock x:Name="Heading" Style="{StaticResource TitleText}" FontSize="20"/>
+                <TextBlock x:Name="Intro" Style="{StaticResource MutedText}" FontSize="13" Margin="0,6,0,22"/>
 
-            <StackPanel Margin="36,34,36,28" Background="Transparent" MouseLeftButtonDown="OnDrag">
-                <Image Source="{StaticResource LogoImage}" Width="68" Height="68" HorizontalAlignment="Center"
-                       RenderOptions.BitmapScalingMode="HighQuality"/>
-                <TextBlock Text="DBDMap" FontFamily="{StaticResource TitleFont}" FontWeight="SemiBold" FontSize="30"
-                           HorizontalAlignment="Center" Margin="0,12,0,2"/>
-                <TextBlock x:Name="Tagline" Style="{StaticResource MutedText}" FontSize="13.5" TextAlignment="Center"
-                           HorizontalAlignment="Center"/>
-
-                <TextBlock x:Name="LanguageTitle" Style="{StaticResource CardTitle}" Margin="0,28,0,10"/>
-                <UniformGrid Columns="2">
-                    <RadioButton x:Name="UiEnglish" Style="{StaticResource LanguageCard}" GroupName="Ui" Margin="0,0,6,0" Checked="OnUiLanguage">
-                        <StackPanel>
-                            <TextBlock Text="EN" Foreground="{StaticResource AccentHotBrush}" FontWeight="SemiBold" FontSize="12"/>
-                            <TextBlock Text="English" FontSize="17" FontWeight="SemiBold" Margin="0,2,0,0"/>
-                        </StackPanel>
-                    </RadioButton>
-                    <RadioButton x:Name="UiFrench" Style="{StaticResource LanguageCard}" GroupName="Ui" Margin="6,0,0,0" Checked="OnUiLanguage">
-                        <StackPanel>
-                            <TextBlock Text="FR" Foreground="{StaticResource AccentHotBrush}" FontWeight="SemiBold" FontSize="12"/>
-                            <TextBlock Text="Français" FontSize="17" FontWeight="SemiBold" Margin="0,2,0,0"/>
-                        </StackPanel>
-                    </RadioButton>
-                </UniformGrid>
-
-                <TextBlock x:Name="GameTitle" Style="{StaticResource CardTitle}" Margin="0,22,0,4"/>
-                <TextBlock x:Name="GameHint" Style="{StaticResource MutedText}" Margin="0,0,0,10"/>
-                <WrapPanel>
-                    <RadioButton x:Name="GameEnglish" Style="{StaticResource PillRadio}" GroupName="Game" Content="English"/>
-                    <RadioButton x:Name="GameFrench" Style="{StaticResource PillRadio}" GroupName="Game" Content="Français"/>
+                <TextBlock x:Name="LanguageLabel" Style="{StaticResource FieldLabel}"/>
+                <WrapPanel Margin="0,0,0,14">
+                    <RadioButton x:Name="UiEnglish" Style="{StaticResource PillRadio}" GroupName="Ui" Content="English" Checked="OnUiLanguage"/>
+                    <RadioButton x:Name="UiFrench" Style="{StaticResource PillRadio}" GroupName="Ui" Content="Français" Checked="OnUiLanguage"/>
                 </WrapPanel>
 
-                <Border Style="{StaticResource Card}" Margin="0,14,0,0" Padding="14,10">
-                    <StackPanel Orientation="Horizontal">
-                        <TextBlock Text="i" Foreground="{StaticResource AccentHotBrush}" FontWeight="Bold" FontSize="14" Margin="2,0,12,0"
-                                   VerticalAlignment="Top"/>
-                        <TextBlock x:Name="Tip" Style="{StaticResource MutedText}" MaxWidth="440"/>
-                    </StackPanel>
-                </Border>
+                <TextBlock x:Name="GameLabel" Style="{StaticResource FieldLabel}"/>
+                <WrapPanel>
+                    <RadioButton x:Name="GameEnglish" Style="{StaticResource PillRadio}" GroupName="Game" Content="English" Checked="OnGameLanguage"/>
+                    <RadioButton x:Name="GameFrench" Style="{StaticResource PillRadio}" GroupName="Game" Content="Français" Checked="OnGameLanguage"/>
+                    <RadioButton x:Name="GameOther" Style="{StaticResource PillRadio}" GroupName="Game" Checked="OnGameLanguage"/>
+                </WrapPanel>
+                <TextBlock x:Name="GameHint" Style="{StaticResource MutedText}" Margin="0,0,0,18"/>
 
-                <Button x:Name="ContinueButton" Style="{StaticResource PrimaryButton}" Margin="0,20,0,0" Padding="16,10" FontSize="14"
-                        Click="OnContinue"/>
+                <Border Background="{StaticResource Surface2Brush}" CornerRadius="6" Padding="12,9">
+                    <TextBlock x:Name="Tip" Style="{StaticResource MutedText}"/>
+                </Border>
             </StackPanel>
-        </Grid>
+
+            <!-- Pied : boutons alignés à droite -->
+            <Border BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,1,0,0" Background="#111114"
+                    CornerRadius="0,0,10,10" Padding="20,12">
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Button x:Name="QuitButton" Style="{StaticResource GhostButton}" Margin="0,0,8,0" MinWidth="90" Click="OnCancel"/>
+                    <Button x:Name="ContinueButton" Style="{StaticResource PrimaryButton}" MinWidth="110" IsDefault="True" Click="OnContinue"/>
+                </StackPanel>
+            </Border>
+        </StackPanel>
     </Border>
 </Window>
