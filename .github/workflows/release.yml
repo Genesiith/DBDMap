@@ -1,0 +1,117 @@
+# Builds DBDMap on GitHub's servers, signs the exe with SignPath (once the project is approved),
+# and prepares the release zip.
+#
+# - Push a tag like v1.0.2: builds, signs, and creates a DRAFT release with the zip (you publish it by hand).
+# - "Run workflow" from the Actions tab: same build, the zip is only kept as a downloadable artifact.
+#
+# Signing is skipped until these are set in the repository settings (Settings > Secrets and variables > Actions):
+#   secret   SIGNPATH_API_TOKEN
+#   variable SIGNPATH_ORGANIZATION_ID
+#   variable SIGNPATH_PROJECT_SLUG          (for example "DBDMap")
+#   variable SIGNPATH_SIGNING_POLICY_SLUG   (for example "release-signing")
+
+name: Build and release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    env:
+      SIGNING_ENABLED: ${{ vars.SIGNPATH_ORGANIZATION_ID != '' }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+
+      - name: Version
+        id: version
+        shell: pwsh
+        run: |
+          if ($env:GITHUB_REF_TYPE -eq 'tag') { $v = $env:GITHUB_REF_NAME.TrimStart('v') }
+          else { $v = ([xml](Get-Content src/DbdCallouts.App/DbdCallouts.App.csproj)).Project.PropertyGroup.Version | Where-Object { $_ } | Select-Object -First 1 }
+          "version=$v" >> $env:GITHUB_OUTPUT
+          "Version: $v"
+
+      - name: Test
+        run: dotnet test tests/DbdCallouts.Tests -c Release
+
+      - name: Build exe (self-contained, single file, no obfuscation)
+        run: >
+          dotnet publish src/DbdCallouts.App -c Release -r win-x64 --self-contained true
+          -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true
+          -p:DebugType=none -p:Version=${{ steps.version.outputs.version }} -o out/exe
+
+      - name: Upload unsigned exe
+        id: unsigned
+        uses: actions/upload-artifact@v4
+        with:
+          name: DBDMap-unsigned
+          path: out/exe/DBDMap.exe
+          if-no-files-found: error
+
+      - name: Sign with SignPath
+        if: env.SIGNING_ENABLED == 'true'
+        uses: signpath/github-action-submit-signing-request@v1
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG }}
+          signing-policy-slug: ${{ vars.SIGNPATH_SIGNING_POLICY_SLUG }}
+          github-artifact-id: ${{ steps.unsigned.outputs.artifact-id }}
+          wait-for-completion: true
+          output-artifact-directory: out/signed
+
+      - name: Use signed exe
+        if: env.SIGNING_ENABLED == 'true'
+        shell: pwsh
+        run: Copy-Item out/signed/DBDMap.exe out/exe/DBDMap.exe -Force
+
+      # The callout images are not stored in the repository: they are taken from the latest published release.
+      - name: Assemble the release folder
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $dir = "out/DBDMap"
+          New-Item -ItemType Directory -Force "$dir/maps" | Out-Null
+          Copy-Item out/exe/DBDMap.exe $dir
+          Copy-Item maps/maps.json "$dir/maps"
+          New-Item -ItemType Directory -Force "$dir/maps/packs" | Out-Null
+          Copy-Item maps/packs/CREDITS-upstream.md "$dir/maps/packs"
+
+          gh release download --repo $env:GITHUB_REPOSITORY --pattern "DBDMap-*-win-x64.zip" --dir out/previous
+          Expand-Archive (Get-ChildItem out/previous/*.zip | Select-Object -First 1).FullName out/previous/extracted
+          $packs = Get-ChildItem out/previous/extracted -Recurse -Directory -Filter packs | Select-Object -First 1
+          Get-ChildItem $packs.FullName -Directory | ForEach-Object { Copy-Item $_.FullName "$dir/maps/packs" -Recurse }
+          "Packs: " + ((Get-ChildItem "$dir/maps/packs" -Directory).Name -join ", ")
+
+          Copy-Item dist-README.txt "$dir/README.txt"
+          Copy-Item LICENSE "$dir/LICENSE.txt"
+          Copy-Item THIRD-PARTY-NOTICES.md $dir
+          Compress-Archive -Path $dir -DestinationPath "out/DBDMap-v${{ steps.version.outputs.version }}-win-x64.zip"
+
+      - name: Upload release zip
+        uses: actions/upload-artifact@v4
+        with:
+          name: DBDMap-v${{ steps.version.outputs.version }}-win-x64
+          path: out/DBDMap-v${{ steps.version.outputs.version }}-win-x64.zip
+          compression-level: 0
+
+      - name: Create draft release
+        if: github.ref_type == 'tag'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >
+          gh release create $env:GITHUB_REF_NAME "out/DBDMap-v${{ steps.version.outputs.version }}-win-x64.zip"
+          --repo $env:GITHUB_REPOSITORY --draft --title "DBDMap ${{ steps.version.outputs.version }}" --generate-notes

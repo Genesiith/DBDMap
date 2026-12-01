@@ -65,6 +65,17 @@ hook DirectX, draw inside the game window, send keys or clicks, or read the game
 It only uses its own always-on-top window, Windows global hotkeys, a capture of small areas of the screen
 (like OBS does) with the OCR built into Windows, and the name of the game process.
 
+## Privacy
+
+DBDMap does not send any data anywhere: no account, no telemetry, no update check. Screen captures stay in memory
+and are only saved to disk when you turn on Debug mode.
+
+## Code signing
+
+Release builds are made by GitHub Actions from this repository. Code signing is being set up with SignPath
+(free code signing provided by SignPath.io, certificate by SignPath Foundation); see the
+[code signing policy](docs/CODE_SIGNING.md).
+
 ## Français
 
 DBDMap affiche la carte de callouts de ta partie de Dead by Daylight, pour la compétition et les squads
