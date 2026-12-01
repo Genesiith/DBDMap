@@ -1,0 +1,307 @@
+<Window x:Class="DbdCallouts.App.Windows.SettingsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:app="clr-namespace:DbdCallouts.App"
+        Title="{app:T 'DBDMap — Settings', 'DBDMap — Réglages'}" Icon="pack://application:,,,/Assets/DBDMap.ico"
+        WindowStyle="None" AllowsTransparency="True" Background="Transparent"
+        ResizeMode="NoResize" Width="880" Height="660" WindowStartupLocation="CenterScreen"
+        FontFamily="{StaticResource UiFont}" Foreground="{StaticResource TextBrush}">
+    <Window.Resources>
+        <!-- Icône + texte d'un élément de navigation (l'icône prend la couleur du texte) -->
+        <Style x:Key="NavIcon" TargetType="Path">
+            <Setter Property="Width" Value="16"/>
+            <Setter Property="Height" Value="16"/>
+            <Setter Property="Margin" Value="0,0,12,0"/>
+            <Setter Property="StrokeThickness" Value="1.4"/>
+            <Setter Property="StrokeStartLineCap" Value="Round"/>
+            <Setter Property="StrokeEndLineCap" Value="Round"/>
+            <Setter Property="StrokeLineJoin" Value="Round"/>
+            <Setter Property="Stretch" Value="None"/>
+            <Setter Property="Stroke" Value="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}"/>
+        </Style>
+    </Window.Resources>
+
+    <Border Margin="16" CornerRadius="14" Background="{StaticResource PanelBrush}"
+            BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" Effect="{StaticResource SoftShadow}">
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="220"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- ============ Barre latérale ============ -->
+            <Border CornerRadius="14,0,0,14" Background="#0C0C0E" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,0,1,0">
+                <DockPanel Margin="14,18,14,16">
+                    <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="6,0,0,24" Background="Transparent"
+                                MouseLeftButtonDown="OnTitleBarDrag">
+                        <Image Source="{StaticResource LogoImage}" Width="34" Height="34" Margin="0,0,11,0"
+                               RenderOptions.BitmapScalingMode="HighQuality"/>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="DBDMap" FontFamily="{StaticResource TitleFont}" FontWeight="SemiBold" FontSize="17"/>
+                            <TextBlock x:Name="VersionText" Foreground="{StaticResource MutedBrush}" FontSize="11"/>
+                        </StackPanel>
+                    </StackPanel>
+
+                    <Button DockPanel.Dock="Bottom" Style="{StaticResource PrimaryButton}" Content="{app:T Done, Terminé}" Click="OnClose"
+                            HorizontalAlignment="Stretch" Margin="0,10,0,0"/>
+                    <TextBlock DockPanel.Dock="Bottom" Style="{StaticResource MutedText}" FontSize="11" Margin="6,0,0,0"
+                               Text="{app:T 'Saved automatically.', 'Enregistré automatiquement.'}"/>
+
+                    <StackPanel>
+                        <RadioButton x:Name="NavMaps" Style="{StaticResource NavItem}" GroupName="Nav" Tag="PanelMaps" Checked="OnNav">
+                            <StackPanel Orientation="Horizontal">
+                                <Path Style="{StaticResource NavIcon}" Data="M 1,3.5 L 5.5,2 L 10.5,3.5 L 15,2 L 15,13 L 10.5,14.5 L 5.5,13 L 1,14.5 Z M 5.5,2 L 5.5,13 M 10.5,3.5 L 10.5,14.5"/>
+                                <TextBlock Text="{app:T 'Maps &amp; packs', 'Maps et packs'}"/>
+                            </StackPanel>
+                        </RadioButton>
+                        <RadioButton x:Name="NavDisplay" Style="{StaticResource NavItem}" GroupName="Nav" Tag="PanelDisplay" Checked="OnNav">
+                            <StackPanel Orientation="Horizontal">
+                                <Path Style="{StaticResource NavIcon}" Data="M 1.5,2.5 L 14.5,2.5 L 14.5,11 L 1.5,11 Z M 5.5,14 L 10.5,14 M 8,11 L 8,14"/>
+                                <TextBlock Text="{app:T Display, Affichage}"/>
+                            </StackPanel>
+                        </RadioButton>
+                        <RadioButton x:Name="NavDetection" Style="{StaticResource NavItem}" GroupName="Nav" Tag="PanelDetection" Checked="OnNav">
+                            <StackPanel Orientation="Horizontal">
+                                <Path Style="{StaticResource NavIcon}" Data="M 1,8 C 3,4.3 5.5,3 8,3 C 10.5,3 13,4.3 15,8 C 13,11.7 10.5,13 8,13 C 5.5,13 3,11.7 1,8 Z M 8,5.8 A 2.2,2.2 0 1 1 7.99,5.8 Z"/>
+                                <TextBlock Text="{app:T Detection, Détection}"/>
+                            </StackPanel>
+                        </RadioButton>
+                        <RadioButton x:Name="NavHotkeys" Style="{StaticResource NavItem}" GroupName="Nav" Tag="PanelHotkeys" Checked="OnNav">
+                            <StackPanel Orientation="Horizontal">
+                                <Path Style="{StaticResource NavIcon}" Data="M 1,3.5 L 15,3.5 L 15,12.5 L 1,12.5 Z M 4.5,9.8 L 11.5,9.8 M 4,6.6 L 4.2,6.6 M 6.6,6.6 L 6.8,6.6 M 9.2,6.6 L 9.4,6.6 M 11.8,6.6 L 12,6.6"/>
+                                <TextBlock Text="{app:T Shortcuts, Raccourcis}"/>
+                            </StackPanel>
+                        </RadioButton>
+                        <RadioButton x:Name="NavGeneral" Style="{StaticResource NavItem}" GroupName="Nav" Tag="PanelGeneral" Checked="OnNav">
+                            <StackPanel Orientation="Horizontal">
+                                <Path Style="{StaticResource NavIcon}" Data="M 2,4 L 14,4 M 2,8 L 14,8 M 2,12 L 14,12 M 5,2.3 L 5,5.7 M 11,6.3 L 11,9.7 M 7,10.3 L 7,13.7"/>
+                                <TextBlock Text="{app:T General, Général}"/>
+                            </StackPanel>
+                        </RadioButton>
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+
+            <!-- ============ Contenu ============ -->
+            <Grid Grid.Column="1">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <Grid x:Name="TitleBar" Background="Transparent" Margin="28,20,12,10" MouseLeftButtonDown="OnTitleBarDrag">
+                    <StackPanel>
+                        <TextBlock x:Name="SectionTitle" Style="{StaticResource TitleText}" FontSize="22"/>
+                        <TextBlock x:Name="SectionDescription" Style="{StaticResource MutedText}" FontSize="12.5" Margin="0,3,40,0"/>
+                    </StackPanel>
+                    <Button Style="{StaticResource IconButton}" HorizontalAlignment="Right" VerticalAlignment="Top" Click="OnClose"
+                            ToolTip="{app:T Close, Fermer}">
+                        <Path Data="M 0,0 L 10,10 M 10,0 L 0,10" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                              StrokeThickness="1.6"/>
+                    </Button>
+                </Grid>
+
+                <ScrollViewer x:Name="ContentScroll" Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="28,4,22,20">
+                    <Grid>
+
+                        <!-- Maps et packs -->
+                        <StackPanel x:Name="PanelMaps">
+                            <Border Style="{StaticResource Card}">
+                                <StackPanel>
+                                    <TextBlock Style="{StaticResource CardTitle}" Text="{app:T 'Image pack', 'Pack d\'images'}"/>
+                                    <WrapPanel x:Name="PackPanel"/>
+                                    <TextBlock Style="{StaticResource MutedText}" x:Name="PackInfo" Margin="0,2,0,0"/>
+                                </StackPanel>
+                            </Border>
+                            <Border Style="{StaticResource Card}">
+                                <StackPanel>
+                                    <TextBlock Style="{StaticResource CardTitle}" Text="{app:T 'Game language', 'Langue du jeu'}"/>
+                                    <WrapPanel>
+                                        <RadioButton x:Name="LangEn" Style="{StaticResource PillRadio}" GroupName="Lang" Content="English" Checked="OnLanguageChanged"/>
+                                        <RadioButton x:Name="LangFr" Style="{StaticResource PillRadio}" GroupName="Lang" Content="Français" Checked="OnLanguageChanged"/>
+                                    </WrapPanel>
+                                    <TextBlock Style="{StaticResource MutedText}"
+                                               Text="{app:T 'Pick the language your game is in: detection reads the map names on screen in that language.', 'Mets la langue de ton jeu : la détection lit les noms de maps à l\'écran dans cette langue.'}"/>
+                                </StackPanel>
+                            </Border>
+                            <Border Style="{StaticResource Card}">
+                                <StackPanel>
+                                    <TextBlock Style="{StaticResource CardTitle}" Text="{app:T 'Maps folder', 'Dossier des maps'}" Margin="0,0,0,4"/>
+                                    <TextBlock x:Name="MapsFolderText" Style="{StaticResource MutedText}" Margin="0,0,0,12"/>
+                                    <WrapPanel>
+                                        <Button Style="{StaticResource GhostButton}" Content="{app:T 'Open folder', 'Ouvrir le dossier'}" Click="OnOpenMapsFolder" Margin="0,0,8,0"/>
+                                        <Button Style="{StaticResource GhostButton}" Content="{app:T 'Change…', 'Changer…'}" Click="OnChangeMapsFolder" Margin="0,0,8,0"/>
+                                        <Button Style="{StaticResource GhostButton}" Content="{app:T Rescan, Rescanner}" Click="OnRescan" Margin="0,0,8,0"/>
+                                        <Button Style="{StaticResource GhostButton}" Content="{app:T 'Pack report', 'Rapport des packs'}" Click="OnPackReport"/>
+                                    </WrapPanel>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+
+                        <!-- Affichage -->
+                        <StackPanel x:Name="PanelDisplay" Visibility="Collapsed">
+                            <Border Style="{StaticResource Card}">
+                                <StackPanel>
+                                    <Grid>
+                                        <TextBlock Style="{StaticResource CardTitle}" Text="{app:T 'Map opacity', 'Opacité de la map'}"/>
+                                        <TextBlock x:Name="OpacityValue" HorizontalAlignment="Right" Foreground="{StaticResource MutedBrush}"/>
+                                    </Grid>
+                                    <Slider x:Name="OpacitySlider" Style="{StaticResource DarkSlider}" Minimum="0.2" Maximum="1"
+                                            ValueChanged="OnOpacityChanged"/>
+                                </StackPanel>
+                            </Border>
+                            <Border Style="{StaticResource Card}">
+                                <StackPanel>
+                                    <CheckBox x:Name="AnimateRevealBox" Style="{StaticResource ToggleSwitch}" Margin="0,0,0,14" Click="OnAnimateRevealChanged">
+                                        <StackPanel>
+                                            <TextBlock Text="{app:T 'Entrance animation', 'Animation d\'apparition'}" FontSize="13"/>
+                                            <TextBlock Style="{StaticResource MutedText}" Margin="0,2,0,0"
+                                                       Text="{app:T 'The map pops up large in the middle of the screen, then slides to its place.', 'La map arrive en grand au centre de l\'écran, puis glisse jusqu\'à sa place.'}"/>
+                                        </StackPanel>
+                                    </CheckBox>
+                                    <CheckBox x:Name="RemoveBackgroundBox" Style="{StaticResource ToggleSwitch}" Margin="0,0,0,14" Click="OnRemoveBackgroundChanged">
+                                        <StackPanel>
+                                            <TextBlock Text="{app:T 'Remove image backgrounds', 'Retirer le fond des images'}" FontSize="13"/>
+                                            <TextBlock Style="{StaticResource MutedText}" Margin="0,2,0,0"
+                                                       Text="{app:T 'Erases the plain background around the map (blue with crosses, gray…) and crops it. 3D renders are left untouched.', 'Efface le fond uni autour de la carte (bleu à croix, gris…) et recadre. Les rendus 3D ne sont pas touchés.'}"/>
+                                        </StackPanel>
+                                    </CheckBox>
+                                    <CheckBox x:Name="ExcludeCaptureBox" Style="{StaticResource ToggleSwitch}" Click="OnExcludeCaptureChanged">
+                                        <StackPanel>
+                                            <TextBlock Text="{app:T 'Hide the overlay from screen captures', 'Cacher l\'overlay des captures d\'écran'}" FontSize="13"/>
+                                            <TextBlock Style="{StaticResource MutedText}" Margin="0,2,0,0"
+                                                       Text="{app:T 'Needed so detection does not read the overlay. It will also be invisible on OBS and Discord.', 'Nécessaire pour que la détection ne lise pas l\'overlay. Il sera aussi invisible sur OBS et Discord.'}"/>
+                                        </StackPanel>
+                                    </CheckBox>
+                                </StackPanel>
+                            </Border>
+                            <Border Style="{StaticResource Card}">
+                                <StackPanel>
+                                    <TextBlock Style="{StaticResource CardTitle}" Text="{app:T 'Position and size', 'Position et taille'}" Margin="0,0,0,4"/>
+                                    <TextBlock x:Name="EditHintText" Style="{StaticResource MutedText}" Margin="0,0,0,12"/>
+                                    <WrapPanel>
+                                        <Button Style="{StaticResource GhostButton}" Content="{app:T 'Place the map now', 'Placer la map maintenant'}" Click="OnEditPosition" Margin="0,0,8,0"/>
+                                        <Button Style="{StaticResource GhostButton}" Content="{app:T Reset, Réinitialiser}" Click="OnResetGeometry"/>
+                                    </WrapPanel>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+
+                        <!-- Détection -->
+                        <StackPanel x:Name="PanelDetection" Visibility="Collapsed">
+                            <Border Style="{StaticResource Card}">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Grid Width="14" Height="14" Margin="2,0,14,0" VerticalAlignment="Center">
+                                        <Ellipse x:Name="StatusHalo" Width="14" Height="14" Opacity="0.25"/>
+                                        <Ellipse x:Name="StatusDot" Width="8" Height="8"/>
+                                    </Grid>
+                                    <StackPanel Grid.Column="1">
+                                        <TextBlock x:Name="DetectionStatusText" FontSize="14" FontWeight="SemiBold"/>
+                                        <TextBlock x:Name="DetectionStatusDetail" Style="{StaticResource MutedText}" Margin="0,2,0,0"/>
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+                            <Border Style="{StaticResource Card}">
+                                <StackPanel>
+                                    <CheckBox x:Name="DetectionBox" Style="{StaticResource ToggleSwitch}" Click="OnDetectionChanged">
+                                        <StackPanel>
+                                            <TextBlock Text="{app:T 'Show the map automatically in matches', 'Afficher la map toute seule en partie'}" FontSize="13"/>
+                                            <TextBlock Style="{StaticResource MutedText}" Margin="0,2,0,0"
+                                                       Text="{app:T 'Reads the map name on screen (match intro, Esc menu) and hides the overlay at the end. Never touches the game.', 'Lit le nom de la map à l\'écran (intro de partie, menu Échap) et cache l\'overlay à la fin. Ne touche jamais au jeu.'}"/>
+                                        </StackPanel>
+                                    </CheckBox>
+                                    <StackPanel x:Name="MonitorSection" Margin="0,14,0,0">
+                                        <TextBlock Text="{app:T 'Game screen', 'Écran du jeu'}" FontSize="13" Margin="0,0,0,8"/>
+                                        <WrapPanel x:Name="MonitorPanel"/>
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+                            <Border Style="{StaticResource Card}">
+                                <StackPanel>
+                                    <TextBlock Style="{StaticResource CardTitle}" Text="{app:T Role, Rôle}"/>
+                                    <WrapPanel>
+                                        <RadioButton x:Name="RoleAuto" Style="{StaticResource PillRadio}" GroupName="Role" Content="{app:T Automatic, Automatique}" Checked="OnRoleChanged"/>
+                                        <RadioButton x:Name="RoleSurvivor" Style="{StaticResource PillRadio}" GroupName="Role" Content="{app:T Survivor, Survivant}" Checked="OnRoleChanged"/>
+                                        <RadioButton x:Name="RoleKiller" Style="{StaticResource PillRadio}" GroupName="Role" Content="{app:T Killer, Tueur}" Checked="OnRoleChanged"/>
+                                    </WrapPanel>
+                                    <TextBlock Style="{StaticResource MutedText}" x:Name="RoleHint"/>
+                                </StackPanel>
+                            </Border>
+                            <Border Style="{StaticResource Card}">
+                                <StackPanel>
+                                    <CheckBox x:Name="DebugBox" Style="{StaticResource ToggleSwitch}" Margin="0,0,0,12" Click="OnDebugChanged">
+                                        <StackPanel>
+                                            <TextBlock Text="{app:T 'Debug mode', 'Mode debug'}" FontSize="13"/>
+                                            <TextBlock Style="{StaticResource MutedText}" Margin="0,2,0,0"
+                                                       Text="{app:T 'Saves the areas read, the recognized text, the chosen map and its score. Turn it on if a map is not recognized.', 'Enregistre les zones lues, le texte reconnu, la map choisie et son score. À activer si une map n\'est pas reconnue.'}"/>
+                                        </StackPanel>
+                                    </CheckBox>
+                                    <Button Style="{StaticResource GhostButton}" Content="{app:T 'Open logs folder', 'Ouvrir le dossier des logs'}" HorizontalAlignment="Left"
+                                            Click="OnOpenLogs"/>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+
+                        <!-- Raccourcis -->
+                        <StackPanel x:Name="PanelHotkeys" Visibility="Collapsed">
+                            <Border Style="{StaticResource Card}" Padding="16,8">
+                                <Grid x:Name="HotkeyGrid">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="150"/>
+                                    </Grid.ColumnDefinitions>
+                                </Grid>
+                            </Border>
+                            <TextBlock x:Name="HotkeyErrors" Foreground="{StaticResource AccentHotBrush}" FontSize="12" TextWrapping="Wrap"
+                                       Margin="0,0,0,10" Visibility="Collapsed"/>
+                            <Button Style="{StaticResource GhostButton}" Content="{app:T 'Default shortcuts', 'Raccourcis par défaut'}" HorizontalAlignment="Left"
+                                    Click="OnResetHotkeys"/>
+                        </StackPanel>
+
+                        <!-- Général -->
+                        <StackPanel x:Name="PanelGeneral" Visibility="Collapsed">
+                            <Border Style="{StaticResource Card}">
+                                <StackPanel>
+                                    <TextBlock Style="{StaticResource CardTitle}" Text="Language / Langue"/>
+                                    <WrapPanel>
+                                        <RadioButton x:Name="UiLangEn" Style="{StaticResource PillRadio}" GroupName="UiLang" Content="English" Checked="OnUiLanguageChanged"/>
+                                        <RadioButton x:Name="UiLangFr" Style="{StaticResource PillRadio}" GroupName="UiLang" Content="Français" Checked="OnUiLanguageChanged"/>
+                                    </WrapPanel>
+                                    <TextBlock Style="{StaticResource MutedText}"
+                                               Text="{app:T 'Language of DBDMap itself. DBDMap restarts to apply it.', 'Langue de DBDMap. DBDMap redémarre pour l\'appliquer.'}"/>
+                                </StackPanel>
+                            </Border>
+                            <Border Style="{StaticResource Card}">
+                                <CheckBox x:Name="StartWithWindowsBox" Style="{StaticResource ToggleSwitch}" Click="OnStartWithWindowsChanged">
+                                    <StackPanel>
+                                        <TextBlock Text="{app:T 'Start with Windows', 'Lancer avec Windows'}" FontSize="13"/>
+                                        <TextBlock Style="{StaticResource MutedText}" Margin="0,2,0,0"
+                                                   Text="{app:T 'DBDMap starts quietly in the notification area. It does nothing until the game is running.', 'DBDMap démarre discrètement dans la zone de notification. Il ne fait rien tant que le jeu n\'est pas lancé.'}"/>
+                                    </StackPanel>
+                                </CheckBox>
+                            </Border>
+                            <Border Style="{StaticResource Card}">
+                                <StackPanel>
+                                    <TextBlock Style="{StaticResource CardTitle}" Text="Anti-cheat" Margin="0,0,0,4"/>
+                                    <TextBlock Style="{StaticResource MutedText}"
+                                               Text="{app:T 'DBDMap never touches the game: no memory reading, no file reading, no injection, no keys sent. It only reads small areas of the screen (like OBS) and checks the name of the game process.', 'DBDMap ne touche jamais au jeu : pas de lecture de sa mémoire ni de ses fichiers, pas d\'injection, pas de touches envoyées. Il lit seulement de petites zones de l\'écran (comme OBS) et vérifie le nom du processus du jeu.'}"/>
+                                </StackPanel>
+                            </Border>
+                            <Border Style="{StaticResource Card}">
+                                <StackPanel>
+                                    <TextBlock Style="{StaticResource CardTitle}" Text="{app:T Credits, Crédits}" Margin="0,0,0,4"/>
+                                    <TextBlock Style="{StaticResource MutedText}"
+                                               Text="{app:T 'Callout images by DbD League, SamoelColt, Hens333, EagerFace, KaiserAleex and StanleyWav. DBDMap is a fan-made tool, not affiliated with Behaviour Interactive.', 'Images de callouts : DbD League, SamoelColt, Hens333, EagerFace, KaiserAleex et StanleyWav. DBDMap est un outil de fan, sans lien avec Behaviour Interactive.'}"/>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </Grid>
+                </ScrollViewer>
+            </Grid>
+        </Grid>
+    </Border>
+</Window>

@@ -1,0 +1,102 @@
+{
+  // Base des maps de Dead by Daylight.
+  // - en / fr : noms exacts affichés par le jeu (écran d'intro et menu Échap).
+  // - aliases : autres écritures que l'OCR peut rencontrer.
+  // - fileAliases : noms de fichiers d'images utilisés par certains packs (jamais utilisés pour l'OCR).
+  // Nouveau chapitre : ajouter le royaume (si nouveau) et la map ici, puis déposer l'image dans maps/packs/<Pack>/.
+  "version": 1,
+  "updated": "2026-12-01",
+  "realms": [
+    { "id": "macmillan", "en": "The MacMillan Estate", "fr": "La propriété MacMillan", "aliases": ["MacMillan Estate"] },
+    { "id": "autohaven", "en": "Autohaven Wreckers", "fr": "Casse Autohaven", "aliases": [] },
+    { "id": "coldwind", "en": "Coldwind Farm", "fr": "Coldwind Farm", "aliases": [] },
+    { "id": "crotus-prenn", "en": "Crotus Prenn Asylum", "fr": "Asile de Crotus Prenn", "aliases": [] },
+    { "id": "haddonfield", "en": "Haddonfield", "fr": "Haddonfield", "aliases": [] },
+    { "id": "backwater", "en": "Backwater Swamp", "fr": "Marais de Backwater", "aliases": [] },
+    { "id": "lery", "en": "Léry's Memorial Institute", "fr": "Institut de la mémoire de Léry", "aliases": [] },
+    { "id": "red-forest", "en": "Red Forest", "fr": "Forêt rouge", "aliases": [] },
+    { "id": "springwood", "en": "Springwood", "fr": "Springwood", "aliases": [] },
+    { "id": "gideon", "en": "Gideon Meat Plant", "fr": "Usine de conditionnement de viande Gideon", "aliases": [] },
+    { "id": "yamaoka", "en": "Yamaoka Estate", "fr": "Propriété Yamaoka", "aliases": [] },
+    { "id": "ormond", "en": "Ormond", "fr": "Ormond", "aliases": [] },
+    { "id": "hawkins", "en": "Hawkins National Laboratory", "fr": "Laboratoire national d'Hawkins", "aliases": [] },
+    { "id": "glenvale", "en": "Grave of Glenvale", "fr": "Tombe de Glenvale", "aliases": [] },
+    { "id": "silent-hill", "en": "Silent Hill", "fr": "Silent Hill", "aliases": [] },
+    { "id": "raccoon-city", "en": "Raccoon City", "fr": "Raccoon City", "aliases": [] },
+    { "id": "boneyard", "en": "Forsaken Boneyard", "fr": "Cimetière abandonné", "aliases": [] },
+    { "id": "withered-isle", "en": "Withered Isle", "fr": "Île flétrie", "aliases": [] },
+    { "id": "borgo", "en": "The Decimated Borgo", "fr": "Le Borgo décimé", "aliases": ["Decimated Borgo"] },
+    { "id": "dvarka", "en": "Dvarka Deepwood", "fr": "Forêt profonde de Dvarka", "aliases": [] },
+    { "id": "sleepless", "en": "Sleepless District", "fr": "Quartier qui jamais ne dort", "aliases": [] }
+  ],
+  "maps": [
+    { "id": "coal-tower", "realm": "macmillan", "en": "Coal Tower", "fr": "Entrepôt de charbon", "aliases": [], "fileAliases": [] },
+    { "id": "groaning-storehouse", "realm": "macmillan", "en": "Groaning Storehouse", "fr": "Entrepôt grondant", "aliases": [], "fileAliases": [] },
+    { "id": "ironworks-of-misery", "realm": "macmillan", "en": "Ironworks of Misery", "fr": "Fonderie de souffrance", "aliases": [], "fileAliases": [] },
+    { "id": "shelter-woods", "realm": "macmillan", "en": "Shelter Woods", "fr": "Forêt profonde", "aliases": [], "fileAliases": [] },
+    { "id": "suffocation-pit", "realm": "macmillan", "en": "Suffocation Pit", "fr": "Puits d'asphyxie", "aliases": [], "fileAliases": [] },
+
+    { "id": "azarovs-resting-place", "realm": "autohaven", "en": "Azarov's Resting Place", "fr": "Dernière demeure d'Azarov", "aliases": [], "fileAliases": [] },
+    { "id": "blood-lodge", "realm": "autohaven", "en": "Blood Lodge", "fr": "Cabane du sang", "aliases": [], "fileAliases": [] },
+    { "id": "gas-heaven", "realm": "autohaven", "en": "Gas Heaven", "fr": "Gas Heaven", "aliases": [], "fileAliases": [] },
+    { "id": "wreckers-yard", "realm": "autohaven", "en": "Wreckers' Yard", "fr": "Terrain de la casse", "aliases": [], "fileAliases": [] },
+    { "id": "wretched-shop", "realm": "autohaven", "en": "Wretched Shop", "fr": "Atelier misérable", "aliases": [], "fileAliases": [] },
+
+    { "id": "fractured-cowshed", "realm": "coldwind", "en": "Fractured Cowshed", "fr": "Étable en ruine", "aliases": [], "fileAliases": [] },
+    { "id": "rancid-abattoir", "realm": "coldwind", "en": "Rancid Abattoir", "fr": "Abattoir putride", "aliases": [], "fileAliases": [] },
+    { "id": "rotten-fields", "realm": "coldwind", "en": "Rotten Fields", "fr": "Champs pourris", "aliases": [], "fileAliases": [] },
+    { "id": "thompson-house", "realm": "coldwind", "en": "The Thompson House", "fr": "La ferme Thompson", "aliases": [], "fileAliases": [] },
+    { "id": "torment-creek", "realm": "coldwind", "en": "Torment Creek", "fr": "Vallon des Tourments", "aliases": [], "fileAliases": [] },
+
+    { "id": "disturbed-ward", "realm": "crotus-prenn", "en": "Disturbed Ward", "fr": "Salle des aliénés", "aliases": [], "fileAliases": ["Crotus Prenn Asylum"] },
+    { "id": "father-campbells-chapel", "realm": "crotus-prenn", "en": "Father Campbell's Chapel", "fr": "Chapelle du père Campbell", "aliases": [], "fileAliases": [] },
+
+    { "id": "lampkin-lane", "realm": "haddonfield", "en": "Lampkin Lane", "fr": "Lampkin Lane", "aliases": [], "fileAliases": [] },
+
+    { "id": "pale-rose", "realm": "backwater", "en": "The Pale Rose", "fr": "Le Pale Rose", "aliases": [], "fileAliases": [] },
+    { "id": "grim-pantry", "realm": "backwater", "en": "Grim Pantry", "fr": "Cellier sinistre", "aliases": [], "fileAliases": [] },
+
+    { "id": "treatment-theatre", "realm": "lery", "en": "Treatment Theatre", "fr": "Théâtre de traitement", "aliases": ["Treatment Theater"], "fileAliases": [] },
+
+    { "id": "mothers-dwelling", "realm": "red-forest", "en": "Mother's Dwelling", "fr": "La maison maternelle", "aliases": [], "fileAliases": [] },
+    { "id": "temple-of-purgation", "realm": "red-forest", "en": "The Temple of Purgation", "fr": "Le Temple de purgation", "aliases": [], "fileAliases": [] },
+
+    { "id": "badham-preschool", "realm": "springwood", "en": "Badham Preschool", "fr": "École maternelle de Badham",
+      "aliases": ["Badham Preschool I", "Badham Preschool II", "Badham Preschool III", "Badham Preschool IV", "Badham Preschool V"], "fileAliases": [] },
+
+    { "id": "the-game", "realm": "gideon", "en": "The Game", "fr": "Le jeu", "aliases": [], "fileAliases": ["Gideon Meat Plant"] },
+
+    { "id": "family-residence", "realm": "yamaoka", "en": "Family Residence", "fr": "Résidence familiale", "aliases": [], "fileAliases": [] },
+    { "id": "sanctum-of-wrath", "realm": "yamaoka", "en": "Sanctum of Wrath", "fr": "Sanctuaire du courroux", "aliases": [], "fileAliases": [] },
+
+    { "id": "mount-ormond-resort", "realm": "ormond", "en": "Mount Ormond Resort", "fr": "Station du mont Ormond", "aliases": [], "fileAliases": [] },
+    { "id": "ormond-lake-mine", "realm": "ormond", "en": "Ormond Lake Mine", "fr": "Mine du lac d'Ormond", "aliases": [], "fileAliases": ["Lake Mine"] },
+
+    { "id": "underground-complex", "realm": "hawkins", "en": "The Underground Complex", "fr": "Le complexe souterrain", "aliases": [], "fileAliases": [] },
+
+    { "id": "dead-dawg-saloon", "realm": "glenvale", "en": "Dead Dawg Saloon", "fr": "Saloon de Dead Dawg", "aliases": [], "fileAliases": [] },
+
+    { "id": "midwich", "realm": "silent-hill", "en": "Midwich Elementary School", "fr": "École primaire Midwich", "aliases": [], "fileAliases": ["Midwich"] },
+
+    { "id": "rpd-east", "realm": "raccoon-city", "en": "Raccoon City Police Station East Wing", "fr": "Aile est du Commissariat de Raccoon City",
+      "aliases": ["RPD East Wing"], "fileAliases": ["Raccoon City East", "Raccoon City Police Station"] },
+    { "id": "rpd-west", "realm": "raccoon-city", "en": "Raccoon City Police Station West Wing", "fr": "Aile ouest du Commissariat de Raccoon City",
+      "aliases": ["RPD West Wing"], "fileAliases": ["Raccoon City West", "Raccoon City Police Station"] },
+
+    { "id": "eyrie-of-crows", "realm": "boneyard", "en": "Eyrie of Crows", "fr": "Aire de corbeaux", "aliases": [], "fileAliases": [] },
+    { "id": "dead-sands", "realm": "boneyard", "en": "Dead Sands", "fr": "Sables morts", "aliases": [], "fileAliases": [] },
+
+    { "id": "garden-of-joy", "realm": "withered-isle", "en": "Garden of Joy", "fr": "Jardin de la joie", "aliases": [], "fileAliases": [] },
+    { "id": "greenville-square", "realm": "withered-isle", "en": "Greenville Square", "fr": "Place de Greenville", "aliases": [], "fileAliases": [] },
+    { "id": "freddy-fazbears-pizza", "realm": "withered-isle", "en": "Freddy Fazbear's Pizza", "fr": "Freddy Fazbear's Pizza", "aliases": [], "fileAliases": [] },
+    { "id": "fallen-refuge", "realm": "withered-isle", "en": "Fallen Refuge", "fr": "Refuge perdu", "aliases": [], "fileAliases": [] },
+
+    { "id": "shattered-square", "realm": "borgo", "en": "The Shattered Square", "fr": "La place dévastée", "aliases": [], "fileAliases": [] },
+    { "id": "forgotten-ruins", "realm": "borgo", "en": "Forgotten Ruins", "fr": "Ruines oubliées", "aliases": [], "fileAliases": [] },
+
+    { "id": "toba-landing", "realm": "dvarka", "en": "Toba Landing", "fr": "Site d'atterrissage de Toba", "aliases": [], "fileAliases": [] },
+    { "id": "nostromo-wreckage", "realm": "dvarka", "en": "Nostromo Wreckage", "fr": "Épave du Nostromo", "aliases": [], "fileAliases": [] },
+
+    { "id": "tricksters-delusion", "realm": "sleepless", "en": "Trickster's Delusion", "fr": "Illusion du Farceur", "aliases": [], "fileAliases": [] }
+  ]
+}

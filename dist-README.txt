@@ -1,0 +1,39 @@
+DBDMap — callout maps for Dead by Daylight
+==========================================
+
+[EN]
+1. Keep DBDMap.exe and the "maps" folder together (same folder).
+2. Double-click DBDMap.exe. The first time, pick your language and the language of your game.
+3. In Dead by Daylight, set the display mode to "Borderless windowed".
+4. Play: the map shows up by itself during the match intro (Survivor only) and goes away at the end.
+
+Shortcuts (changeable in Settings): Alt+M show/hide, Alt+S search, Alt+V next floor/version,
+Alt+E move/resize, Alt+D detect again, Alt+K Killer mode.
+DBDMap lives in the notification area (near the clock): left click = search, double click = settings.
+
+Anti-cheat: DBDMap never touches the game (no memory or file reading, no injection, no keys sent).
+It only reads small areas of the screen, like OBS, and checks the game process name.
+
+Settings and logs: %AppData%\DBDMap
+Uninstall: turn off "Start with Windows" in Settings, then delete this folder and %AppData%\DBDMap.
+
+Callout images belong to their authors (DbD League, SamoelColt, Hens333, EagerFace, KaiserAleex,
+StanleyWav). DBDMap is a fan-made tool, not affiliated with Behaviour Interactive.
+
+[FR]
+1. Garde DBDMap.exe et le dossier « maps » ensemble (même dossier).
+2. Double-clique sur DBDMap.exe. La première fois, choisis ta langue et celle de ton jeu.
+3. Dans Dead by Daylight, mets le mode d'affichage en « Fenêtré sans bordure ».
+4. Joue : la map s'affiche toute seule à l'intro de la partie (en Survivant) et disparaît à la fin.
+
+Raccourcis (modifiables dans les Réglages) : Alt+M afficher/cacher, Alt+S rechercher,
+Alt+V étage/version suivant, Alt+E déplacer/redimensionner, Alt+D relancer la détection, Alt+K mode Tueur.
+DBDMap est dans la zone de notification (près de l'horloge) : clic = recherche, double-clic = réglages.
+
+Anti-cheat : DBDMap ne touche jamais au jeu (pas de lecture de mémoire ni de fichiers, pas d'injection,
+pas de touches envoyées). Il lit seulement de petites zones de l'écran, comme OBS, et vérifie le nom du processus.
+
+Réglages et logs : %AppData%\DBDMap
+Désinstaller : désactive « Lancer avec Windows » dans les Réglages, puis supprime ce dossier et %AppData%\DBDMap.
+
+Les images de callouts appartiennent à leurs auteurs. DBDMap est un outil de fan, sans lien avec Behaviour Interactive.

@@ -1,0 +1,16 @@
+# Build
+bin/
+obj/
+dist/
+*.user
+.vs/
+.vscode/
+.idea/
+TestResults/
+
+# Images de callouts : fournies dans le zip de la release, pas dans le dépôt
+maps/packs/*/
+!maps/packs/CREDITS-upstream.md
+
+# Captures d'écran personnelles utilisées pour les tests de détection
+samples/
