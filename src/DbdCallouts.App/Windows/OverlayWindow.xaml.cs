@@ -95,6 +95,13 @@ public partial class OverlayWindow : Window
     {
         IsShown = true;
         _fadeVersion++; // annule un fondu de disparition en cours
+        if (_suppressed)
+        {
+            // Jeu en arrière-plan : la map est "affichée" mais reste cachée jusqu'au retour dans le jeu.
+            Root.BeginAnimation(OpacityProperty, null);
+            Root.Opacity = 1;
+            return;
+        }
         if (!IsVisible) Show();
         if (_hwnd != IntPtr.Zero) NativeMethods.BringToTopNoActivate(_hwnd);
         _topmostTimer.Start();
@@ -108,7 +115,7 @@ public partial class OverlayWindow : Window
     /// </summary>
     public void Reveal()
     {
-        if (_editMode || _hwnd == IntPtr.Zero || MapImage.Source is null)
+        if (_editMode || _suppressed || _hwnd == IntPtr.Zero || MapImage.Source is null)
         {
             FadeIn();
             return;
@@ -183,6 +190,38 @@ public partial class OverlayWindow : Window
     }
 
     private EventHandler? _revealFrame;
+    private bool _suppressed;
+
+    /// <summary>
+    /// Cache la map tant que le jeu n'est pas la fenêtre au premier plan (navigateur, Discord...),
+    /// sans oublier qu'elle est affichée : elle revient dès qu'on retourne dans le jeu.
+    /// </summary>
+    public void SetSuppressed(bool suppressed)
+    {
+        if (suppressed == _suppressed) return;
+        _suppressed = suppressed;
+        if (!IsShown) return;
+
+        if (suppressed)
+        {
+            _fadeVersion++; // interrompt une animation d'apparition en cours
+            StopReveal();
+            ApplyGeometry();
+            Root.BeginAnimation(OpacityProperty, null);
+            Root.Opacity = 1;
+            _topmostTimer.Stop();
+            Hide();
+        }
+        else
+        {
+            Root.BeginAnimation(OpacityProperty, null);
+            Root.Opacity = 0;
+            if (!IsVisible) Show();
+            if (_hwnd != IntPtr.Zero) NativeMethods.BringToTopNoActivate(_hwnd);
+            _topmostTimer.Start();
+            Animate(1, 120, () => { });
+        }
+    }
 
     private void StopReveal()
     {

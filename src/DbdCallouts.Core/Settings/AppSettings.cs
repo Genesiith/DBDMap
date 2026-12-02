@@ -24,6 +24,8 @@ public sealed class OverlaySettings
     public bool RemoveImageBackground { get; set; } = true;
     /// <summary>À l'apparition, la map arrive au centre de l'écran puis glisse jusqu'à sa place.</summary>
     public bool AnimateReveal { get; set; } = true;
+    /// <summary>Cacher la map quand une autre fenêtre que le jeu est au premier plan (navigateur, Discord...).</summary>
+    public bool HideWhenGameInBackground { get; set; } = true;
 }
 
 public sealed class DetectionSettings

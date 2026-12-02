@@ -27,6 +27,9 @@ public partial class App : Application
             catch (AbandonedMutexException) { isFirst = true; }
         }
 
+        // Outils de dev (captures, démo, auto-test) : ils peuvent tourner à côté de l'appli déjà lancée.
+        if (e.Args.Any(a => a is "--render-ui" or "--demo-reveal" or "--selftest")) isFirst = true;
+
         Log.Init(Path.Combine(SettingsStore.DefaultDirectory, "logs"));
         _controller = new AppController();
         Loc.Language = _controller.Settings.UiLanguage ?? Loc.English;

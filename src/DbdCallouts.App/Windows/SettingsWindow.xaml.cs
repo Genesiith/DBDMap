@@ -33,6 +33,7 @@ public partial class SettingsWindow : Window
         OpacitySlider.Value = _settings.Overlay.Opacity;
         OpacityValue.Text = $"{Math.Round(_settings.Overlay.Opacity * 100)} %";
         AnimateRevealBox.IsChecked = _settings.Overlay.AnimateReveal;
+        HideInBackgroundBox.IsChecked = _settings.Overlay.HideWhenGameInBackground;
         RemoveBackgroundBox.IsChecked = _settings.Overlay.RemoveImageBackground;
         ExcludeCaptureBox.IsChecked = _settings.ExcludeOverlayFromCapture;
         DetectionBox.IsChecked = _settings.Detection.Enabled;
@@ -327,6 +328,12 @@ public partial class SettingsWindow : Window
     {
         Close(); // laisse la place pour déplacer la map
         _app.ToggleEditMode();
+    }
+
+    private void OnHideInBackgroundChanged(object sender, RoutedEventArgs e)
+    {
+        _settings.Overlay.HideWhenGameInBackground = HideInBackgroundBox.IsChecked == true;
+        _app.SettingsChanged();
     }
 
     private void OnAnimateRevealChanged(object sender, RoutedEventArgs e)

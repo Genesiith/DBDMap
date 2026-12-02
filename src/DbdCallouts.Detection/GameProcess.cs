@@ -50,6 +50,15 @@ public static class GameProcess
         return game.ProcessIds.Contains((int)pid);
     }
 
+    /// <summary>PID de la fenêtre au premier plan (0 si aucune), sans toucher au processus en question.</summary>
+    public static int ForegroundProcessId()
+    {
+        var window = GetForegroundWindow();
+        if (window == IntPtr.Zero) return 0;
+        GetWindowThreadProcessId(window, out var pid);
+        return (int)pid;
+    }
+
     [DllImport("user32.dll")]
     private static extern IntPtr GetForegroundWindow();
 

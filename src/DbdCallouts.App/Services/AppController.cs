@@ -71,6 +71,7 @@ public sealed class AppController : IDisposable
 
         ApplyHotkeys();
         _tray = new TrayIcon(this);
+        StartFocusWatcher();
         PrewarmImages();
 
         if (startDetection)
@@ -87,6 +88,42 @@ public sealed class AppController : IDisposable
             _tray.ShowBalloon(Loc.T("Shortcuts unavailable", "Raccourcis indisponibles"), string.Join("\n", HotkeyErrors));
         if (startDetection && Settings.CheckForUpdates) _ = CheckForUpdatesAsync(TimeSpan.FromSeconds(8));
         return true;
+    }
+
+    // ================================================================ jeu au premier plan
+
+    private DispatcherTimer? _focusTimer;
+    private DbdCallouts.Detection.GameProcess.RunningGame? _game;
+    private DateTime _lastGameLookup = DateTime.MinValue;
+
+    /// <summary>
+    /// 4 fois par seconde : quelle fenêtre est devant ? Si ce n'est ni le jeu ni DBDMap (navigateur, Discord...),
+    /// la map est cachée, puis réaffichée au retour dans le jeu. Seulement quand le jeu tourne : sans le jeu,
+    /// une map choisie à la main reste affichée normalement.
+    /// </summary>
+    private void StartFocusWatcher()
+    {
+        _focusTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(250) };
+        _focusTimer.Tick += (_, _) => UpdateOverlayFocus();
+        _focusTimer.Start();
+    }
+
+    private void UpdateOverlayFocus()
+    {
+        if (DateTime.UtcNow - _lastGameLookup > TimeSpan.FromSeconds(2))
+        {
+            _lastGameLookup = DateTime.UtcNow;
+            _game = DbdCallouts.Detection.GameProcess.Find();
+        }
+
+        var hide = false;
+        if (Settings.Overlay.HideWhenGameInBackground && _game is not null && !_overlay.IsEditMode)
+        {
+            var foreground = DbdCallouts.Detection.GameProcess.ForegroundProcessId();
+            var gameOrUs = foreground == 0 || foreground == Environment.ProcessId || _game.ProcessIds.Contains(foreground);
+            hide = !gameOrUs;
+        }
+        _overlay.SetSuppressed(hide);
     }
 
     // ================================================================ mises à jour
@@ -622,7 +659,10 @@ public sealed class AppController : IDisposable
         Settings.Overlay.AnimateReveal = true;
         await Task.Delay(1500);
         ShowMap(map, auto: true, "démo");
-        await Task.Delay(4000);
+        await Task.Delay(3000);
+        var foreground = DbdCallouts.Detection.GameProcess.ForegroundProcessId();
+        Log.Info($"Démo : jeu lancé={_game is not null}, fenêtre devant=PID {foreground}, map affichée={_overlay.IsShown}, fenêtre visible={_overlay.IsVisible}");
+        await Task.Delay(1000);
     }
 
     private static T? FindChild<T>(DependencyObject parent) where T : DependencyObject

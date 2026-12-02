@@ -159,6 +159,13 @@
                                                        Text="{app:T 'The map pops up large in the middle of the screen, then slides to its place.', 'La map arrive en grand au centre de l\'écran, puis glisse jusqu\'à sa place.'}"/>
                                         </StackPanel>
                                     </CheckBox>
+                                    <CheckBox x:Name="HideInBackgroundBox" Style="{StaticResource ToggleSwitch}" Margin="0,0,0,14" Click="OnHideInBackgroundChanged">
+                                        <StackPanel>
+                                            <TextBlock Text="{app:T 'Only show the map over the game', 'Afficher la map seulement sur le jeu'}" FontSize="13"/>
+                                            <TextBlock Style="{StaticResource MutedText}" Margin="0,2,0,0"
+                                                       Text="{app:T 'The map hides when you switch to another window (browser, Discord...) and comes back when you return to the game.', 'La map se cache quand tu passes sur une autre fenêtre (navigateur, Discord...) et revient quand tu retournes dans le jeu.'}"/>
+                                        </StackPanel>
+                                    </CheckBox>
                                     <CheckBox x:Name="RemoveBackgroundBox" Style="{StaticResource ToggleSwitch}" Margin="0,0,0,14" Click="OnRemoveBackgroundChanged">
                                         <StackPanel>
                                             <TextBlock Text="{app:T 'Remove image backgrounds', 'Retirer le fond des images'}" FontSize="13"/>
