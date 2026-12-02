@@ -92,8 +92,8 @@ public sealed class FrameAnalyzer
     private long _frame;
 
     /// <param name="readRoleCue">
-    /// Lire l'indice Tueur en haut à droite. Il est de toute façon lu quand le nom de map de l'intro
-    /// vient d'être reconnu (les deux s'affichent en même temps), ce qui évite de le lire en continu.
+    /// Lire l'indice « TAB MATCH DETAILS » en haut à droite (outil en ligne de commande seulement) :
+    /// le Survivant l'a aussi désormais, l'appli ne s'en sert donc plus pour deviner le rôle.
     /// </param>
     public async Task<FrameAnalysis> AnalyzeAsync(IFrameSource source, bool readIntro, bool readEscMenu, bool readBottomRight,
         bool readRoleCue = false)
@@ -185,7 +185,7 @@ public sealed class FrameAnalyzer
             unknownMap ??= UnknownMapDetector.FromEscMenu(escLines, esc);
 
         var killerCue = false;
-        if (readRoleCue || intro is { Accepted: true })
+        if (readRoleCue)
             killerCue = RoleClassifier.IsKillerCue(await Read(Zones.RoleCue, RoleClassifier.IsKillerCue));
 
         return new FrameAnalysis

@@ -17,7 +17,7 @@
 
 - Automatic map detection: DBDMap reads the map name shown during the match intro (or in the Esc menu)
   and displays the matching callout map in a corner of your screen. It hides at the end of the match.
-- Survivor only: when you play Killer the map stays hidden. This is detected automatically, and Alt+K forces it.
+- Playing Killer? Alt+K turns on Killer mode and the map stops showing up by itself (Alt+K again to switch back).
 - 6 callout styles to choose from: Hens333, KaiserAleex, EagerFace, SamoelColt, StanleyWav and DbD League.
   Plain backgrounds are removed so only the map is shown.
 - Manual search for any map (Alt+S), floors and variants (Alt+V), adjustable size, position and opacity.
@@ -55,7 +55,7 @@ Works with the Steam, Epic Games and Microsoft Store / Xbox versions of the game
 | Next floor / version | `Alt+V` |
 | Move / resize the map (mouse wheel for opacity) | `Alt+E` |
 | Detect again | `Alt+D` |
-| Killer mode (no map) / automatic | `Alt+K` |
+| Killer mode (no map) on / off | `Alt+K` |
 
 Shortcuts can be changed in Settings > Shortcuts. DBDMap runs in the notification area next to the clock:
 left click opens the search, double click opens the settings, right click opens the menu.

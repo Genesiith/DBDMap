@@ -236,15 +236,16 @@ public sealed class AppController : IDisposable
         switch (e.Kind)
         {
             case DetectionEventKind.MapDetected when e.Map is not null:
-                var killerByDetection = Settings.Role == PlayerRole.Auto && e.Killer;
-                if (Settings.Role == PlayerRole.Killer || killerByDetection)
+                // Le rôle n'est plus deviné à l'écran : depuis que le Survivant a aussi « TAB MATCH DETAILS »,
+                // cet indice cachait la map à tort. Seul le mode Tueur (Alt+K) la retient.
+                if (Settings.Role == PlayerRole.Killer)
                 {
                     // En tueur : on retient la map sans l'afficher (Alt+M l'affiche quand même).
                     _currentMap = e.Map;
                     _currentIsAuto = true;
                     _mapImages = Packs.Resolve(e.Map.Id, Settings.PreferredPack);
                     _variantIndex = 0;
-                    Log.Info(killerByDetection ? "Tueur détecté : map non affichée." : "Rôle tueur (réglage) : map détectée mais non affichée.");
+                    Log.Info("Mode Tueur : map détectée mais non affichée.");
                     if (Settings.DebugMode)
                         Toast(Loc.T($"Killer: {e.Map.DisplayName(Settings.MapNameLanguage)} not shown",
                                     $"Tueur : {e.Map.DisplayName(Settings.MapNameLanguage)} non affichée"));
@@ -262,15 +263,6 @@ public sealed class AppController : IDisposable
                     : "";
                 Toast(Loc.T($"Unknown map: {e.Detail}. DBDMap needs an update for this map.{update} Meanwhile, use the search ({HotkeyText(Settings.Hotkeys.Search)}).",
                             $"Map inconnue : {e.Detail}. DBDMap doit être mis à jour pour cette map.{update} En attendant, utilise la recherche ({HotkeyText(Settings.Hotkeys.Search)})."), 8);
-                break;
-
-            case DetectionEventKind.KillerDetected:
-                // L'indice Tueur est arrivé juste après la map : on la retire.
-                if (Settings.Role == PlayerRole.Auto && _currentIsAuto && _overlay.IsShown && !_overlay.IsEditMode)
-                {
-                    _overlay.FadeOut();
-                    Log.Info("Overlay caché : Tueur détecté.");
-                }
                 break;
 
             case DetectionEventKind.MatchEnded:
@@ -297,7 +289,7 @@ public sealed class AppController : IDisposable
         Toast(Loc.T("Detecting again...", "Nouvelle détection..."));
     }
 
-    /// <summary>Raccourci : forcer "Tueur" (jamais de map auto), ou revenir à la détection automatique du rôle.</summary>
+    /// <summary>Raccourci : mode Tueur (la map ne s'affiche pas toute seule), ou retour au mode Survivant.</summary>
     public void ToggleRole()
     {
         Settings.Role = Settings.Role == PlayerRole.Killer ? PlayerRole.Auto : PlayerRole.Killer;
@@ -309,7 +301,7 @@ public sealed class AppController : IDisposable
         }
         else
         {
-            Toast(Loc.T("Automatic role: map as Survivor, nothing as Killer", "Rôle automatique : map en Survivant, rien en Tueur"));
+            Toast(Loc.T("Survivor mode: the map shows up in every match", "Mode Survivant : la map s'affiche à chaque partie"));
         }
     }
 

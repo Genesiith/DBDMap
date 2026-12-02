@@ -42,8 +42,7 @@ public partial class SettingsWindow : Window
         (_settings.Role switch
         {
             PlayerRole.Killer => RoleKiller,
-            PlayerRole.Survivor => RoleSurvivor,
-            _ => RoleAuto,
+            _ => RoleSurvivor,
         }).IsChecked = true;
         UpdateRoleHint();
         StartWithWindowsBox.IsChecked = StartupRegistration.IsEnabled();
@@ -165,12 +164,10 @@ public partial class SettingsWindow : Window
     private void UpdateRoleHint() =>
         RoleHint.Text = _settings.Role switch
         {
-            PlayerRole.Killer => Loc.T($"The map never shows up by itself. {_settings.Hotkeys.ToggleRole} to go back to automatic.",
-                                       $"La map ne s'affiche jamais toute seule. {_settings.Hotkeys.ToggleRole} pour revenir en automatique."),
-            PlayerRole.Survivor => Loc.T("The map shows up in every match, even if DBDMap thinks you're playing Killer.",
-                                         "La map s'affiche à chaque partie, même si DBDMap croit que tu joues Tueur."),
-            _ => Loc.T($"The map shows up as Survivor, not as Killer (spotted during the intro). {_settings.Hotkeys.ToggleRole} forces Killer mode.",
-                       $"La map s'affiche en Survivant, pas en Tueur (repéré à l'intro). {_settings.Hotkeys.ToggleRole} force le mode Tueur."),
+            PlayerRole.Killer => Loc.T($"The map never shows up by itself ({_settings.Hotkeys.ToggleOverlay} still shows it). {_settings.Hotkeys.ToggleRole} to switch back to Survivor.",
+                                       $"La map ne s'affiche jamais toute seule ({_settings.Hotkeys.ToggleOverlay} la montre quand même). {_settings.Hotkeys.ToggleRole} pour repasser en Survivant."),
+            _ => Loc.T($"The map shows up in every match. Playing Killer? {_settings.Hotkeys.ToggleRole} switches to Killer mode.",
+                       $"La map s'affiche à chaque partie. Tu joues Tueur ? {_settings.Hotkeys.ToggleRole} passe en mode Tueur."),
         };
 
     // ------------------------------------------------------------ packs
@@ -346,9 +343,7 @@ public partial class SettingsWindow : Window
     private void OnRoleChanged(object sender, RoutedEventArgs e)
     {
         if (_loading) return;
-        _settings.Role = RoleKiller.IsChecked == true ? PlayerRole.Killer
-            : RoleSurvivor.IsChecked == true ? PlayerRole.Survivor
-            : PlayerRole.Auto;
+        _settings.Role = RoleKiller.IsChecked == true ? PlayerRole.Killer : PlayerRole.Survivor;
         UpdateRoleHint();
         _app.SettingsChanged();
     }
@@ -362,7 +357,7 @@ public partial class SettingsWindow : Window
         (nameof(HotkeySettings.NextVariant), Loc.T("Next variant (floor, version)", "Variante suivante (étage, version)")),
         (nameof(HotkeySettings.EditMode), Loc.T("Edit mode (move, resize)", "Mode édition (déplacer, redimensionner)")),
         (nameof(HotkeySettings.Redetect), Loc.T("Detect again", "Forcer une nouvelle détection")),
-        (nameof(HotkeySettings.ToggleRole), Loc.T("Killer mode on / automatic", "Mode Tueur forcé / automatique")),
+        (nameof(HotkeySettings.ToggleRole), Loc.T("Killer mode on / off", "Mode Tueur activé / désactivé")),
     };
 
     private void BuildHotkeyRows()

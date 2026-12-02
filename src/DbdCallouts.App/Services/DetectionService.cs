@@ -28,7 +28,6 @@ public sealed class DetectionService : IDisposable
     private bool _gameRunning;
     private GameProcess.RunningGame? _game;
     private long _tick;
-    private int _ticksInMatch;
     private Task? _loop;
 
     /// <summary>Appelé hors du thread de l'interface.</summary>
@@ -133,15 +132,12 @@ public sealed class DetectionService : IDisposable
         var source = new ScreenFrameSource(monitor);
         var inMatch = _machine.State == DetectionState.InMatch;
         _tick++;
-        _ticksInMatch = inMatch ? _ticksInMatch + 1 : 0;
 
-        // En partie : le bouton en bas à droite à chaque fois (fin de partie), le menu Échap une fois sur deux,
-        // et l'indice Tueur pendant les ~30 premières secondes (la fin de l'intro), tant qu'il n'est pas vu.
+        // En partie : le bouton en bas à droite à chaque fois (fin de partie), le menu Échap une fois sur deux.
         var analysis = await _analyzer.AnalyzeAsync(source,
             readIntro: !inMatch,
             readEscMenu: !inMatch || _tick % 2 == 0,
-            readBottomRight: inMatch,
-            readRoleCue: inMatch && !_machine.KillerCue && _ticksInMatch <= 30);
+            readBottomRight: inMatch);
 
         var before = _machine.State;
         var detectionEvent = _machine.Process(analysis.Observation);

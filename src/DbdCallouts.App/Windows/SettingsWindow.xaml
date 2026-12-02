@@ -231,7 +231,6 @@
                                 <StackPanel>
                                     <TextBlock Style="{StaticResource CardTitle}" Text="{app:T Role, Rôle}"/>
                                     <WrapPanel>
-                                        <RadioButton x:Name="RoleAuto" Style="{StaticResource PillRadio}" GroupName="Role" Content="{app:T Automatic, Automatique}" Checked="OnRoleChanged"/>
                                         <RadioButton x:Name="RoleSurvivor" Style="{StaticResource PillRadio}" GroupName="Role" Content="{app:T Survivor, Survivant}" Checked="OnRoleChanged"/>
                                         <RadioButton x:Name="RoleKiller" Style="{StaticResource PillRadio}" GroupName="Role" Content="{app:T Killer, Tueur}" Checked="OnRoleChanged"/>
                                     </WrapPanel>

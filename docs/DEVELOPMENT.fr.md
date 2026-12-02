@@ -98,6 +98,6 @@ Réglages et logs : `%AppData%\DBDMap\` (settings.json, logs\app.log).
 - Une zone sans pixel de texte blanc n'est pas lue (économie de CPU) ; une zone inchangée n'est pas relue.
 - Mode debug (Réglages ou menu de l'icône) : `%AppData%\DBDMap\logs\debug\<date>\` contient les zones lues (PNG),
   le texte reconnu, la map choisie et son score.
-- Rôle (zone `roleCue`, en haut à droite) : pendant l'intro, le Tueur voit « TAB MATCH DETAILS », pas le Survivant.
-  En rôle **Automatique** (par défaut), la map n'est pas affichée quand cet indice est vu (lu avec le nom de map,
-  puis pendant ~30 s). Alt+K force le mode Tueur (jamais de map) ; Réglages > Survivant affiche toujours la map.
+- Rôle : il n'est plus deviné à l'écran. « TAB MATCH DETAILS » (zone `roleCue`) s'affiche aussi chez le Survivant
+  depuis l'écran Match Details, et cachait la map à tort (1.1.4). La map s'affiche à chaque partie ; Alt+K active
+  le mode Tueur (la map ne s'affiche plus toute seule). La zone reste lisible avec l'outil `detect` en ligne de commande.

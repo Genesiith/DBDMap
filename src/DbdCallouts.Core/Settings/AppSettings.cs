@@ -5,7 +5,7 @@ namespace DbdCallouts.Core.Settings;
 
 public enum PlayerRole
 {
-    /// <summary>Pas encore de détection fiable du rôle : la map s'affiche (comme en Survivant).</summary>
+    /// <summary>Ancienne valeur (rôle deviné à l'écran) : traitée comme Survivant.</summary>
     Auto,
     Survivor,
     Killer,
