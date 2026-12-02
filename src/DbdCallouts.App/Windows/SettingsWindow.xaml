@@ -300,6 +300,15 @@
                                 </StackPanel>
                             </Border>
                             <Border Style="{StaticResource Card}">
+                                <CheckBox x:Name="StartMenuBox" Style="{StaticResource ToggleSwitch}" Click="OnStartMenuChanged">
+                                    <StackPanel>
+                                        <TextBlock Text="{app:T 'Start menu shortcut', 'Raccourci dans le menu Démarrer'}" FontSize="13"/>
+                                        <TextBlock Style="{StaticResource MutedText}" Margin="0,2,0,0"
+                                                   Text="{app:T 'Press the Windows key and type DBDMap to launch it. Updated automatically if you move the DBDMap folder.', 'Appuie sur la touche Windows et tape DBDMap pour le lancer. Mis à jour tout seul si tu déplaces le dossier DBDMap.'}"/>
+                                    </StackPanel>
+                                </CheckBox>
+                            </Border>
+                            <Border Style="{StaticResource Card}">
                                 <CheckBox x:Name="StartWithWindowsBox" Style="{StaticResource ToggleSwitch}" Click="OnStartWithWindowsChanged">
                                     <StackPanel>
                                         <TextBlock Text="{app:T 'Start with Windows', 'Lancer avec Windows'}" FontSize="13"/>

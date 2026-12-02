@@ -47,6 +47,7 @@ public partial class SettingsWindow : Window
         }).IsChecked = true;
         UpdateRoleHint();
         StartWithWindowsBox.IsChecked = StartupRegistration.IsEnabled();
+        StartMenuBox.IsChecked = _settings.StartMenuShortcut;
         CheckUpdatesBox.IsChecked = _settings.CheckForUpdates;
         UpdateUpdateStatus();
         BuildHotkeyRows();
@@ -477,6 +478,13 @@ public partial class SettingsWindow : Window
             : Loc.T($"Installed version: {current}. Version {update.Version} is available.",
                     $"Version installée : {current}. La version {update.Version} est disponible.");
         DownloadUpdateButton.Visibility = update is null ? Visibility.Collapsed : Visibility.Visible;
+    }
+
+    private void OnStartMenuChanged(object sender, RoutedEventArgs e)
+    {
+        _settings.StartMenuShortcut = StartMenuBox.IsChecked == true;
+        StartMenuShortcut.Refresh(_settings.StartMenuShortcut);
+        _app.SettingsChanged();
     }
 
     private void OnCheckUpdatesChanged(object sender, RoutedEventArgs e)

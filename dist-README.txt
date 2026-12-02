@@ -18,7 +18,9 @@ Anti-cheat: DBDMap never touches the game (no memory or file reading, no injecti
 It only reads small areas of the screen, like OBS, and checks the game process name.
 
 Settings and logs: %AppData%\DBDMap
-Uninstall: turn off "Start with Windows" in Settings, then delete this folder and %AppData%\DBDMap.
+DBDMap adds itself to the Start menu: press the Windows key and type DBDMap to launch it.
+Uninstall: in Settings > General, turn off "Start with Windows" and "Start menu shortcut", then delete this
+folder and %AppData%\DBDMap.
 
 Callout images belong to their authors (DbD League, SamoelColt, Hens333, EagerFace, KaiserAleex,
 StanleyWav). DBDMap is a fan-made tool, not affiliated with Behaviour Interactive.
@@ -40,6 +42,8 @@ Anti-cheat : DBDMap ne touche jamais au jeu (pas de lecture de mémoire ni de fi
 pas de touches envoyées). Il lit seulement de petites zones de l'écran, comme OBS, et vérifie le nom du processus.
 
 Réglages et logs : %AppData%\DBDMap
-Désinstaller : désactive « Lancer avec Windows » dans les Réglages, puis supprime ce dossier et %AppData%\DBDMap.
+DBDMap s'ajoute au menu Démarrer : appuie sur la touche Windows et tape DBDMap pour le lancer.
+Désinstaller : dans Réglages > Général, désactive « Lancer avec Windows » et « Raccourci dans le menu Démarrer »,
+puis supprime ce dossier et %AppData%\DBDMap.
 
 Les images de callouts appartiennent à leurs auteurs. DBDMap est un outil de fan, sans lien avec Behaviour Interactive.

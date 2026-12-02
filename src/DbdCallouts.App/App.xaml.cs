@@ -82,6 +82,7 @@ public partial class App : Application
         if (langIndex >= 0 && langIndex + 1 < e.Args.Length) Loc.Language = e.Args[langIndex + 1];
 
         StartupRegistration.Refresh(_controller.Settings.StartWithWindows);
+        if (renderIndex < 0 && demoIndex < 0) StartMenuShortcut.Refresh(_controller.Settings.StartMenuShortcut);
         if (!_controller.Start(startDetection: renderIndex < 0 && demoIndex < 0))
         {
             Shutdown();
@@ -107,6 +108,8 @@ public partial class App : Application
             var analysis = await analyzer.AnalyzeAsync(new Detection.ImageFrameSource(image), true, true, true, true);
             var o = analysis.Observation;
             Log.Info($"SELFTEST OK : OCR {ocr.LanguageTag}, écran={o.Screen}, intro={o.Intro?.Map?.En} ({o.Intro?.Score:0.00}), tueur={o.KillerCue}, {analysis.Duration.TotalMilliseconds:0} ms");
+            StartMenuShortcut.Refresh(true);
+            Log.Info($"SELFTEST raccourci : {StartMenuShortcut.ShortcutPath} existe={File.Exists(StartMenuShortcut.ShortcutPath)}");
         }
         catch (Exception ex)
         {
