@@ -50,7 +50,7 @@ Works with the Steam, Epic Games and Microsoft Store / Xbox versions of the game
 
 | Action | Default |
 |---|---|
-| Show / hide the map | `Alt+M` |
+| Map on / off | `Alt+M` |
 | Search a map | `Alt+S` |
 | Next floor / version | `Alt+V` |
 | Move / resize the map (mouse wheel for opacity) | `Alt+E` |

@@ -29,6 +29,8 @@ public sealed class AppController : IDisposable
     private MapMatcher _matcher = null!;
 
     private MapEntry? _currentMap;
+    /// <summary>Interrupteur Alt+M : coupé, la map détectée n'est plus affichée (jusqu'au prochain Alt+M ou une recherche).</summary>
+    public bool MapOn { get; private set; } = true;
     private bool _currentIsAuto;
     private IReadOnlyList<MapImage> _mapImages = Array.Empty<MapImage>();
     private int _variantIndex;
@@ -238,14 +240,14 @@ public sealed class AppController : IDisposable
             case DetectionEventKind.MapDetected when e.Map is not null:
                 // Le rôle n'est plus deviné à l'écran : depuis que le Survivant a aussi « TAB MATCH DETAILS »,
                 // cet indice cachait la map à tort. Seul le mode Tueur (Alt+K) la retient.
-                if (Settings.Role == PlayerRole.Killer)
+                if (Settings.Role == PlayerRole.Killer || !MapOn)
                 {
-                    // En tueur : on retient la map sans l'afficher (Alt+M l'affiche quand même).
+                    // Mode Tueur ou map coupée (Alt+M) : on retient la map sans l'afficher (Alt+M l'affiche).
                     _currentMap = e.Map;
                     _currentIsAuto = true;
                     _mapImages = Packs.Resolve(e.Map.Id, Settings.PreferredPack);
                     _variantIndex = 0;
-                    Log.Info("Mode Tueur : map détectée mais non affichée.");
+                    Log.Info(MapOn ? "Mode Tueur : map détectée mais non affichée." : "Map coupée (Alt+M) : map détectée mais non affichée.");
                     if (Settings.DebugMode)
                         Toast(Loc.T($"Killer: {e.Map.DisplayName(Settings.MapNameLanguage)} not shown",
                                     $"Tueur : {e.Map.DisplayName(Settings.MapNameLanguage)} non affichée"));
@@ -268,10 +270,14 @@ public sealed class AppController : IDisposable
             case DetectionEventKind.MatchEnded:
             case DetectionEventKind.GameClosed:
                 // On ne cache que ce que la détection a affiché, pas une map choisie à la main.
-                if (_currentIsAuto && _overlay.IsShown && !_overlay.IsEditMode)
+                if (_currentIsAuto && !_overlay.IsEditMode)
                 {
-                    _overlay.FadeOut();
-                    Log.Info("Overlay caché : " + e.Detail);
+                    if (_overlay.IsShown)
+                    {
+                        _overlay.FadeOut();
+                        Log.Info("Overlay caché : " + e.Detail);
+                    }
+                    _currentMap = null; // la partie est finie : Alt+M au lobby ne réaffiche pas l'ancienne map
                 }
                 break;
         }
@@ -328,6 +334,7 @@ public sealed class AppController : IDisposable
     public void ShowMap(MapEntry map, bool auto, string source)
     {
         var sameMap = map == _currentMap;
+        if (!auto) MapOn = true; // une map choisie à la main rallume l'affichage
         _currentMap = map;
         _currentIsAuto = auto;
         _mapImages = Packs.Resolve(map.Id, Settings.PreferredPack);
@@ -406,18 +413,31 @@ public sealed class AppController : IDisposable
 
     public void ToggleOverlay()
     {
-        if (_overlay.IsShown)
+        // Interrupteur : une notification dit toujours si la map est maintenant activée ou désactivée,
+        // même au lobby quand aucune map n'est à l'écran.
+        var key = HotkeyText(Settings.Hotkeys.ToggleOverlay);
+        if (MapOn && (_overlay.IsShown || _currentMap is null))
         {
-            _overlay.FadeOut();
+            MapOn = false;
+            if (_overlay.IsShown) _overlay.FadeOut();
+            Log.Info("Map désactivée (Alt+M).");
+            Toast(Loc.T($"Map OFF: it won't show up until you press {key} again",
+                        $"Map DÉSACTIVÉE : elle ne s'affichera plus jusqu'au prochain {key}"), 2.5);
+            return;
         }
-        else if (_currentMap is not null)
+
+        MapOn = true;
+        Log.Info("Map activée (Alt+M).");
+        if (_currentMap is not null)
         {
             _ = UpdateOverlayImageAsync(fadeIn: true);
+            Toast(Loc.T($"Map ON: {_currentMap.DisplayName(Settings.MapNameLanguage)}",
+                        $"Map ACTIVÉE : {_currentMap.DisplayName(Settings.MapNameLanguage)}"), 2);
         }
         else
         {
-            Toast(Loc.T($"No map yet. {HotkeyText(Settings.Hotkeys.Search)} to search one",
-                        $"Aucune map pour l'instant. {HotkeyText(Settings.Hotkeys.Search)} pour en chercher une"));
+            Toast(Loc.T("Map ON: it will show up by itself in the next match",
+                        "Map ACTIVÉE : elle s'affichera toute seule à la prochaine partie"), 2.5);
         }
     }
 
@@ -496,6 +516,22 @@ public sealed class AppController : IDisposable
         else _searchWindow.Open();
     }
 
+    private GuideWindow? _guideWindow;
+
+    /// <summary>Petit guide : comment ça marche et les raccourcis (après le premier lancement, ou depuis le menu de l'icône).</summary>
+    public void OpenGuide()
+    {
+        if (_guideWindow is { IsLoaded: true })
+        {
+            _guideWindow.Activate();
+            return;
+        }
+        _guideWindow = new GuideWindow(Settings);
+        _guideWindow.Closed += (_, _) => _guideWindow = null;
+        _guideWindow.Show();
+        _guideWindow.Activate();
+    }
+
     public void OpenSettings()
     {
         if (_settingsWindow is { IsLoaded: true })
@@ -525,7 +561,7 @@ public sealed class AppController : IDisposable
         var h = Settings.Hotkeys;
         HotkeyErrors = Hotkeys.SetAll(new (string, string, Action)[]
         {
-            (Loc.T("Show / hide", "Afficher / cacher"), h.ToggleOverlay, ToggleOverlay),
+            (Loc.T("Map on / off", "Activer / désactiver la map"), h.ToggleOverlay, ToggleOverlay),
             (Loc.T("Edit mode", "Mode édition"), h.EditMode, ToggleEditMode),
             (Loc.T("Search", "Recherche"), h.Search, OpenSearch),
             (Loc.T("Next variant", "Variante suivante"), h.NextVariant, NextVariant),
@@ -631,6 +667,12 @@ public sealed class AppController : IDisposable
         Snapshot((FrameworkElement)welcome.Content, Path.Combine(folder, "bienvenue.png"));
         welcome.Close();
         Loc.Language = language;
+
+        var guide = new GuideWindow(Settings) { WindowStartupLocation = WindowStartupLocation.Manual, Left = -8000, Top = 0 };
+        guide.Show();
+        await Task.Delay(400);
+        Snapshot((FrameworkElement)guide.Content, Path.Combine(folder, "guide.png"));
+        guide.Close();
 
         _toast.ShowMessage(Loc.T("Edit mode: Alt+E when done", "Mode édition : Alt+E pour terminer"), 5);
         _toast.Left = -8000;

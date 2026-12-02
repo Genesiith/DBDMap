@@ -11,7 +11,7 @@ DBDMap: callout maps for Dead by Daylight
 Game language: automatic detection works when the game is in English or French. With another language
 (Russian, German...), pick "Other" at the first launch and use the search (Alt+S) to show a map.
 
-Shortcuts (changeable in Settings): Alt+M show/hide, Alt+S search, Alt+V next floor/version,
+Shortcuts (changeable in Settings): Alt+M map on/off, Alt+S search, Alt+V next floor/version,
 Alt+E move/resize, Alt+D detect again, Alt+K Killer mode.
 DBDMap lives in the notification area (near the clock): left click = search, double click = settings.
 
@@ -36,7 +36,7 @@ StanleyWav). DBDMap is a fan-made tool, not affiliated with Behaviour Interactiv
 Langue du jeu : la détection automatique marche si le jeu est en anglais ou en français. Avec une autre langue
 (russe, allemand...), choisis « Autre » au premier lancement et utilise la recherche (Alt+S) pour afficher une map.
 
-Raccourcis (modifiables dans les Réglages) : Alt+M afficher/cacher, Alt+S rechercher,
+Raccourcis (modifiables dans les Réglages) : Alt+M activer/désactiver la map, Alt+S rechercher,
 Alt+V étage/version suivant, Alt+E déplacer/redimensionner, Alt+D relancer la détection, Alt+K mode Tueur.
 DBDMap est dans la zone de notification (près de l'horloge) : clic = recherche, double-clic = réglages.
 

@@ -67,7 +67,8 @@ public partial class App : Application
         var demoIndex = Array.IndexOf(e.Args, "--demo-reveal"); // outil de dev : joue l'animation d'apparition
         var welcome = e.Args.Contains("--welcome");            // outil de dev : réaffiche l'écran de bienvenue
 
-        // Premier lancement : choix de la langue de l'appli et de celle du jeu.
+        // Premier lancement : choix de la langue de l'appli et de celle du jeu, puis le petit guide.
+        var showGuide = e.Args.Contains("--guide"); // outil de dev : réaffiche le guide
         if ((_controller.Settings.UiLanguage is null || welcome) && renderIndex < 0 && demoIndex < 0)
         {
             var window = new WelcomeWindow(_controller.Settings);
@@ -78,6 +79,7 @@ public partial class App : Application
             }
             Loc.Language = _controller.Settings.UiLanguage ?? Loc.English;
             _controller.SettingsChanged();
+            showGuide = true;
         }
         if (langIndex >= 0 && langIndex + 1 < e.Args.Length) Loc.Language = e.Args[langIndex + 1];
 
@@ -88,6 +90,7 @@ public partial class App : Application
             Shutdown();
             return;
         }
+        if (showGuide) _controller.OpenGuide();
         if (renderIndex >= 0 && renderIndex + 1 < e.Args.Length)
             _ = RenderAndQuit(e.Args[renderIndex + 1]);
         if (demoIndex >= 0 && demoIndex + 1 < e.Args.Length)

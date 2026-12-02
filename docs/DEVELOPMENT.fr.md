@@ -43,7 +43,7 @@ samples/captures      captures d'écran du jeu pour valider la détection
 
 | Action | Raccourci |
 |---|---|
-| Afficher / cacher la map | Alt+M |
+| Activer / désactiver la map | Alt+M |
 | Recherche manuelle | Alt+S |
 | Variante suivante (étage, version) | Alt+V |
 | Mode édition (déplacer, redimensionner, molette = opacité) | Alt+E |

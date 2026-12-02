@@ -352,7 +352,7 @@ public partial class SettingsWindow : Window
 
     private static (string Key, string Label)[] HotkeyLabels => new[]
     {
-        (nameof(HotkeySettings.ToggleOverlay), Loc.T("Show / hide the map", "Afficher / cacher la map")),
+        (nameof(HotkeySettings.ToggleOverlay), Loc.T("Map on / off", "Activer / désactiver la map")),
         (nameof(HotkeySettings.Search), Loc.T("Manual search", "Recherche manuelle")),
         (nameof(HotkeySettings.NextVariant), Loc.T("Next variant (floor, version)", "Variante suivante (étage, version)")),
         (nameof(HotkeySettings.EditMode), Loc.T("Edit mode (move, resize)", "Mode édition (déplacer, redimensionner)")),

@@ -36,7 +36,8 @@ public sealed class TrayIcon : IDisposable
         menu.Items.Add(new Forms.ToolStripSeparator());
 
         Item(Loc.T("Search a map", "Rechercher une map"), hotkeys.Search, app.OpenSearch);
-        Item(Loc.T("Show / hide the map", "Afficher / cacher la map"), hotkeys.ToggleOverlay, app.ToggleOverlay);
+        var mapOn = Check(Loc.T("Show the map", "Afficher la map"), hotkeys.ToggleOverlay);
+        mapOn.Click += (_, _) => app.ToggleOverlay();
         Item(Loc.T("Move / resize the map", "Déplacer / redimensionner"), hotkeys.EditMode, app.ToggleEditMode);
         Item(Loc.T("Detect again", "Relancer la détection"), hotkeys.Redetect, app.Redetect);
         menu.Items.Add(new Forms.ToolStripSeparator());
@@ -49,6 +50,7 @@ public sealed class TrayIcon : IDisposable
         debug.Click += (_, _) => app.SetDebugMode(debug.Checked);
         menu.Opening += (_, _) =>
         {
+            mapOn.Checked = app.MapOn;
             detection.Checked = app.Settings.Detection.Enabled;
             killer.Checked = app.Settings.Role == Core.Settings.PlayerRole.Killer;
             debug.Checked = app.Settings.DebugMode;
@@ -56,6 +58,7 @@ public sealed class TrayIcon : IDisposable
 
         menu.Items.Add(new Forms.ToolStripSeparator());
         Item(Loc.T("Settings", "Réglages"), null, app.OpenSettings);
+        Item(Loc.T("How it works", "Comment ça marche"), null, app.OpenGuide);
         Item(Loc.T("Open logs folder", "Ouvrir le dossier des logs"), null, app.OpenLogsFolder);
         menu.Items.Add(new Forms.ToolStripSeparator());
         Item(Loc.T("Quit", "Quitter"), null, app.Quit);
