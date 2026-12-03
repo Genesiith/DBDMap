@@ -52,6 +52,9 @@ obfuscation.
 Requirements: Windows 10 (version 2004 or later) or Windows 11, 64-bit. Nothing else to install.
 Works with the Steam, Epic Games and Microsoft Store / Xbox versions of the game.
 
+To uninstall, right click DBDMap in the Start menu, then **Uninstall** (or Settings > Apps > Installed apps).
+DBDMap removes its shortcut, Start with Windows and its files, and asks whether to keep your settings.
+
 ## Shortcuts
 
 | Action | Default |

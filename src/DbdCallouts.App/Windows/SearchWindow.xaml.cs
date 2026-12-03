@@ -102,9 +102,19 @@ public partial class SearchWindow : Window
         Results.SelectedIndex = items.Count > 0 ? 0 : -1;
 
         var hasQuery = QueryBox.Text.Trim().Length > 0;
-        Results.Visibility = items.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
-        EmptyText.Visibility = hasQuery && items.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+        ResultsPanel.Visibility = items.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+        ResultsCount.Text = items.Count == 1
+            ? Core.Loc.T("1 result", "1 résultat")
+            : Core.Loc.T($"{items.Count} results", $"{items.Count} résultats");
+        EmptyPanel.Visibility = hasQuery && items.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
         Separator.Visibility = hasQuery ? Visibility.Visible : Visibility.Collapsed;
+        ClearButton.Visibility = QueryBox.Text.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    private void OnClear(object sender, RoutedEventArgs e)
+    {
+        QueryBox.Text = "";
+        QueryBox.Focus();
     }
 
     /// <summary>Vignette tout de suite si elle est prête, sinon dès qu'elle est décodée (sans bloquer la frappe).</summary>

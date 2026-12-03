@@ -5,88 +5,138 @@
         Title="{app:T 'DBDMap search', 'DBDMap recherche'}"
         WindowStyle="None" AllowsTransparency="True" Background="Transparent"
         Topmost="True" ShowInTaskbar="False" ResizeMode="NoResize"
-        Width="560" SizeToContent="Height"
+        Width="600" SizeToContent="Height"
         FontFamily="{StaticResource UiFont}">
-    <Border x:Name="Card" Margin="24" CornerRadius="14" Background="{StaticResource PanelBrush}"
-            BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" Effect="{StaticResource SoftShadow}">
+    <Border x:Name="Card" Margin="24" CornerRadius="16" Background="{StaticResource SurfaceBrush}"
+            BorderBrush="#34343B" BorderThickness="1" Effect="{StaticResource SoftShadow}">
         <StackPanel>
-            <Grid Margin="16,14,16,12">
+            <!-- Champ de recherche -->
+            <Grid Height="60" Margin="20,0,12,0">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto"/>
                     <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
-                <Path Data="M 7,0 A 7,7 0 1 1 6.99,0 Z M 12,12 L 17,17" Stroke="{StaticResource AccentHotBrush}" StrokeThickness="2"
-                      Width="18" Height="18" Stretch="Uniform" VerticalAlignment="Center" Margin="2,0,12,0"/>
+                <Path Data="M 7,0 A 7,7 0 1 1 6.99,0 Z M 12,12 L 17,17" Stroke="{StaticResource MutedBrush}" StrokeThickness="2"
+                      StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                      Width="17" Height="17" Stretch="Uniform" VerticalAlignment="Center" Margin="0,0,14,0"/>
                 <Grid Grid.Column="1">
                     <TextBox x:Name="QueryBox" Background="Transparent" BorderThickness="0" Foreground="{StaticResource TextBrush}"
-                             CaretBrush="{StaticResource AccentHotBrush}" FontSize="18" VerticalContentAlignment="Center"
+                             CaretBrush="{StaticResource AccentHotBrush}" SelectionBrush="{StaticResource AccentBrush}"
+                             FontSize="17" VerticalContentAlignment="Center" Padding="0"
                              TextChanged="OnQueryChanged" PreviewKeyDown="OnQueryKeyDown"/>
-                    <TextBlock x:Name="Placeholder" IsHitTestVisible="False" FontSize="18" Foreground="{StaticResource MutedBrush}"
+                    <TextBlock x:Name="Placeholder" IsHitTestVisible="False" FontSize="17" Foreground="#6E6C73"
                                VerticalAlignment="Center" Margin="2,0,0,0"
-                               Text="{app:T 'Map name... (coal, rpd, gideon, ironworks)', 'Nom d\'une map... (coal, rpd, gidéon, fonderie)'}"/>
+                               Text="{app:T 'Search a map or a realm', 'Rechercher une map ou un royaume'}"/>
                 </Grid>
+                <Button x:Name="ClearButton" Grid.Column="2" Style="{StaticResource IconButton}" Visibility="Collapsed"
+                        Click="OnClear" ToolTip="{app:T Clear, Effacer}" Margin="8,0,0,0">
+                    <Path Data="M 0,0 L 9,9 M 9,0 L 0,9" StrokeThickness="1.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                          Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
+                </Button>
             </Grid>
 
             <Border Height="1" Background="{StaticResource BorderBrush}" x:Name="Separator" Visibility="Collapsed"/>
 
-            <ListBox x:Name="Results" Background="Transparent" BorderThickness="0" Margin="8,6,8,8"
-                     MaxHeight="480" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
-                     MouseLeftButtonUp="OnResultClicked" Visibility="Collapsed">
-                <ListBox.ItemContainerStyle>
-                    <Style TargetType="ListBoxItem">
-                        <Setter Property="Cursor" Value="Hand"/>
-                        <Setter Property="Template">
-                            <Setter.Value>
-                                <ControlTemplate TargetType="ListBoxItem">
-                                    <Border x:Name="Bd" CornerRadius="8" Padding="8,6" Margin="0,1" Background="Transparent">
-                                        <ContentPresenter/>
+            <!-- Résultats -->
+            <StackPanel x:Name="ResultsPanel" Visibility="Collapsed">
+                <DockPanel Margin="22,12,22,4">
+                    <TextBlock x:Name="ResultsCount" DockPanel.Dock="Right" FontSize="11.5" Foreground="#6E6C73"/>
+                    <TextBlock Text="Maps" FontSize="11.5" FontWeight="SemiBold" Foreground="{StaticResource MutedBrush}"/>
+                </DockPanel>
+                <ListBox x:Name="Results" Background="Transparent" BorderThickness="0" Margin="10,2,10,10"
+                         MaxHeight="520" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                         MouseLeftButtonUp="OnResultClicked">
+                    <ListBox.ItemContainerStyle>
+                        <Style TargetType="ListBoxItem">
+                            <Setter Property="Cursor" Value="Hand"/>
+                            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+                            <Setter Property="Template">
+                                <Setter.Value>
+                                    <ControlTemplate TargetType="ListBoxItem">
+                                        <Border x:Name="Bd" CornerRadius="10" Padding="10,8,12,8" Margin="0,1" Background="Transparent">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                </Grid.ColumnDefinitions>
+                                                <!-- Repère rouge de la ligne choisie -->
+                                                <Border x:Name="Bar" Width="3" CornerRadius="1.5" Margin="-6,4,7,4"
+                                                        Background="{StaticResource AccentHotBrush}" Visibility="Hidden"/>
+                                                <ContentPresenter Grid.Column="1"/>
+                                            </Grid>
+                                        </Border>
+                                        <ControlTemplate.Triggers>
+                                            <Trigger Property="IsMouseOver" Value="True">
+                                                <Setter TargetName="Bd" Property="Background" Value="#1C1C20"/>
+                                            </Trigger>
+                                            <Trigger Property="IsSelected" Value="True">
+                                                <Setter TargetName="Bd" Property="Background" Value="#24242A"/>
+                                                <Setter TargetName="Bar" Property="Visibility" Value="Visible"/>
+                                            </Trigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </Setter.Value>
+                            </Setter>
+                        </Style>
+                    </ListBox.ItemContainerStyle>
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <!-- Vignette de la map (pack choisi) -->
+                                <Border Width="64" Height="46" CornerRadius="7" Margin="0,0,14,0" Background="#0B0B0D" ClipToBounds="True">
+                                    <Border.OpacityMask>
+                                        <VisualBrush>
+                                            <VisualBrush.Visual>
+                                                <Border Width="64" Height="46" CornerRadius="7" Background="Black"/>
+                                            </VisualBrush.Visual>
+                                        </VisualBrush>
+                                    </Border.OpacityMask>
+                                    <Image Source="{Binding Thumb}" Stretch="UniformToFill" RenderOptions.BitmapScalingMode="HighQuality"/>
+                                </Border>
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding Title}" Foreground="{StaticResource TextBrush}" FontSize="14.5"
+                                               FontFamily="{StaticResource TitleFont}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                                    <TextBlock Text="{Binding Subtitle}" Foreground="{StaticResource MutedBrush}" FontSize="12"
+                                               Margin="0,2,0,0" TextTrimming="CharacterEllipsis"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,0,0">
+                                    <TextBlock Text="{Binding Badge}" Foreground="{StaticResource MutedBrush}" FontSize="11.5"
+                                               VerticalAlignment="Center"/>
+                                    <!-- Entrée, sur la ligne choisie seulement -->
+                                    <Border x:Name="EnterHint" Style="{StaticResource KeyCap}" Visibility="Collapsed" Margin="10,0,0,0">
+                                        <TextBlock Style="{StaticResource KeyCapText}" Text="{app:T Enter, Entrée}"/>
                                     </Border>
-                                    <ControlTemplate.Triggers>
-                                        <Trigger Property="IsMouseOver" Value="True">
-                                            <Setter TargetName="Bd" Property="Background" Value="{StaticResource Surface2Brush}"/>
-                                        </Trigger>
-                                        <Trigger Property="IsSelected" Value="True">
-                                            <Setter TargetName="Bd" Property="Background" Value="{StaticResource AccentSoftBrush}"/>
-                                        </Trigger>
-                                    </ControlTemplate.Triggers>
-                                </ControlTemplate>
-                            </Setter.Value>
-                        </Setter>
-                    </Style>
-                </ListBox.ItemContainerStyle>
-                <ListBox.ItemTemplate>
-                    <DataTemplate>
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto"/>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="Auto"/>
-                            </Grid.ColumnDefinitions>
-                            <!-- Vignette de la map (pack choisi) -->
-                            <Border Width="56" Height="42" CornerRadius="6" Margin="0,0,12,0" Background="#0B0B0D"
-                                    BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" ClipToBounds="True">
-                                <Image Source="{Binding Thumb}" Stretch="UniformToFill" RenderOptions.BitmapScalingMode="HighQuality"/>
-                            </Border>
-                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                <TextBlock Text="{Binding Title}" Foreground="{StaticResource TextBrush}" FontSize="15"
-                                           FontFamily="{StaticResource TitleFont}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
-                                <TextBlock Text="{Binding Subtitle}" Foreground="{StaticResource MutedBrush}" FontSize="12"
-                                           TextTrimming="CharacterEllipsis"/>
-                            </StackPanel>
-                            <TextBlock Grid.Column="2" Text="{Binding Badge}" Foreground="{StaticResource AccentHotBrush}"
-                                       FontSize="11" VerticalAlignment="Center" Margin="8,0,0,0"/>
-                        </Grid>
-                    </DataTemplate>
-                </ListBox.ItemTemplate>
-            </ListBox>
+                                </StackPanel>
+                            </Grid>
+                            <DataTemplate.Triggers>
+                                <DataTrigger Binding="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Value="True">
+                                    <Setter TargetName="EnterHint" Property="Visibility" Value="Visible"/>
+                                </DataTrigger>
+                            </DataTemplate.Triggers>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </StackPanel>
 
-            <TextBlock x:Name="EmptyText" Visibility="Collapsed" Margin="20,4,20,16" Foreground="{StaticResource MutedBrush}"
-                       Text="{app:T 'No map found.', 'Aucune map trouvée.'}"/>
+            <!-- Aucun résultat -->
+            <StackPanel x:Name="EmptyPanel" Visibility="Collapsed" Margin="24,26,24,28" HorizontalAlignment="Center">
+                <TextBlock HorizontalAlignment="Center" FontSize="14" FontWeight="SemiBold" Foreground="{StaticResource TextBrush}"
+                           Text="{app:T 'No map found', 'Aucune map trouvée'}"/>
+                <TextBlock HorizontalAlignment="Center" FontSize="12.5" Foreground="{StaticResource MutedBrush}" Margin="0,4,0,0"
+                           Text="{app:T 'Check the spelling or try the realm name.', 'Vérifie l\'orthographe ou essaie le nom du royaume.'}"/>
+            </StackPanel>
 
-            <!-- Aide clavier -->
-            <Border BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,1,0,0" Padding="16,8">
-                <StackPanel Orientation="Horizontal">
-                    <StackPanel.Resources>
+            <!-- Pied : aide clavier -->
+            <Border BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,1,0,0" Background="#111114"
+                    CornerRadius="0,0,16,16" Padding="16,9">
+                <DockPanel>
+                    <DockPanel.Resources>
                         <Style x:Key="Key" TargetType="Border" BasedOn="{StaticResource KeyCap}">
                             <Setter Property="Margin" Value="0,0,6,0"/>
                         </Style>
@@ -95,14 +145,21 @@
                             <Setter Property="FontSize" Value="11.5"/>
                             <Setter Property="VerticalAlignment" Value="Center"/>
                         </Style>
-                    </StackPanel.Resources>
-                    <Border Style="{StaticResource Key}"><TextBlock Style="{StaticResource KeyCapText}" Text="↑ ↓"/></Border>
-                    <TextBlock Text="{app:T choose, choisir}" Margin="0,0,16,0"/>
-                    <Border Style="{StaticResource Key}"><TextBlock Style="{StaticResource KeyCapText}" Text="{app:T Enter, Entrée}"/></Border>
-                    <TextBlock Text="{app:T 'show the map', 'afficher la map'}" Margin="0,0,16,0"/>
-                    <Border Style="{StaticResource Key}"><TextBlock Style="{StaticResource KeyCapText}" Text="{app:T Esc, Échap}"/></Border>
-                    <TextBlock Text="{app:T close, fermer}"/>
-                </StackPanel>
+                    </DockPanel.Resources>
+                    <StackPanel Orientation="Horizontal" DockPanel.Dock="Right">
+                        <Border Style="{StaticResource Key}"><TextBlock Style="{StaticResource KeyCapText}" Text="↑ ↓"/></Border>
+                        <TextBlock Text="{app:T choose, choisir}" Margin="0,0,16,0"/>
+                        <Border Style="{StaticResource Key}"><TextBlock Style="{StaticResource KeyCapText}" Text="{app:T Enter, Entrée}"/></Border>
+                        <TextBlock Text="{app:T show, afficher}" Margin="0,0,16,0"/>
+                        <Border Style="{StaticResource Key}"><TextBlock Style="{StaticResource KeyCapText}" Text="{app:T Esc, Échap}"/></Border>
+                        <TextBlock Text="{app:T close, fermer}"/>
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal">
+                        <Image Source="{StaticResource LogoImage}" Width="14" Height="14" Margin="0,0,7,0"
+                               RenderOptions.BitmapScalingMode="HighQuality"/>
+                        <TextBlock Text="DBDMap"/>
+                    </StackPanel>
+                </DockPanel>
             </Border>
         </StackPanel>
     </Border>

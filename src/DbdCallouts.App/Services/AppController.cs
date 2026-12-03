@@ -651,6 +651,12 @@ public sealed class AppController : IDisposable
         box.Text = "co";
         await Task.Delay(300);
         Snapshot((FrameworkElement)_searchWindow.Content, Path.Combine(folder, "recherche.png"));
+        box.Text = "";
+        await Task.Delay(600);
+        Snapshot((FrameworkElement)_searchWindow.Content, Path.Combine(folder, "recherche-vide.png"));
+        box.Text = "xqzw";
+        await Task.Delay(600);
+        Snapshot((FrameworkElement)_searchWindow.Content, Path.Combine(folder, "recherche-aucun.png"));
 
         var settings = new SettingsWindow(this) { WindowStartupLocation = WindowStartupLocation.Manual, Left = -8000, Top = 0 };
         settings.Show();
@@ -683,6 +689,15 @@ public sealed class AppController : IDisposable
         await Task.Delay(400);
         Snapshot((FrameworkElement)guide.Content, Path.Combine(folder, "guide.png"));
         guide.Close();
+
+        var uninstall = new UninstallWindow(preview: true) { WindowStartupLocation = WindowStartupLocation.Manual, Left = -8000, Top = 0 };
+        uninstall.Show();
+        await Task.Delay(400);
+        Snapshot((FrameworkElement)uninstall.Content, Path.Combine(folder, "desinstaller.png"));
+        await uninstall.RunAsync();
+        await Task.Delay(300);
+        Snapshot((FrameworkElement)uninstall.Content, Path.Combine(folder, "desinstaller-fin.png"));
+        uninstall.Close();
 
         _toast.ShowMessage(Loc.T("Edit mode: Alt+E when done", "Mode édition : Alt+E pour terminer"), 5);
         _toast.Left = -8000;

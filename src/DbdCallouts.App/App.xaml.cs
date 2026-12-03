@@ -18,6 +18,14 @@ public partial class App : Application
     {
         base.OnStartup(e);
 
+        // Désinstaller (liste des applications de Windows) : passe avant le verrou d'instance unique,
+        // l'appli peut être lancée en même temps (elle sera fermée par la désinstallation).
+        if (e.Args.Contains("--uninstall"))
+        {
+            Uninstall();
+            return;
+        }
+
         AppInfo.MigrateLegacyData();
         _singleInstance = new Mutex(initiallyOwned: true, MutexName, out var isFirst);
         // Redémarrage (changement de langue) : l'ancienne instance est en train de se fermer, on l'attend un peu.
@@ -84,7 +92,11 @@ public partial class App : Application
         if (langIndex >= 0 && langIndex + 1 < e.Args.Length) Loc.Language = e.Args[langIndex + 1];
 
         StartupRegistration.Refresh(_controller.Settings.StartWithWindows);
-        if (renderIndex < 0 && demoIndex < 0) StartMenuShortcut.Refresh(_controller.Settings.StartMenuShortcut);
+        if (renderIndex < 0 && demoIndex < 0)
+        {
+            StartMenuShortcut.Refresh(_controller.Settings.StartMenuShortcut);
+            UninstallRegistration.Refresh();
+        }
         if (!_controller.Start(startDetection: renderIndex < 0 && demoIndex < 0))
         {
             Shutdown();
@@ -95,6 +107,23 @@ public partial class App : Application
             _ = RenderAndQuit(e.Args[renderIndex + 1]);
         if (demoIndex >= 0 && demoIndex + 1 < e.Args.Length)
             _ = DemoAndQuit(e.Args[demoIndex + 1]);
+    }
+
+    private void Uninstall()
+    {
+        Log.Init(Path.Combine(SettingsStore.DefaultDirectory, "logs"));
+        try
+        {
+            var language = new SettingsStore(Path.Combine(SettingsStore.DefaultDirectory, "settings.json")).Load().UiLanguage;
+            Loc.Language = language ?? (System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "fr" ? "fr" : Loc.English);
+        }
+        catch
+        {
+            Loc.Language = Loc.English;
+        }
+        Log.Info("Désinstallation demandée.");
+        new UninstallWindow().ShowDialog();
+        Shutdown();
     }
 
     private async Task SelfTestAndQuit(string imagePath)
