@@ -3,7 +3,7 @@
 #   DBDMap.png        lettres noires, pour les fonds clairs
 #   DBDMap-light.png  le même avec les lettres en blanc cassé, pour les fonds sombres
 # Sorties dans src\DbdCallouts.App\Assets :
-#   DBDMap.ico        16 à 256 px, lettres noires (exe, zone de notification)
+#   DBDMap.ico        16 à 256 px, lettres claires (exe, zone de notification, explorateur)
 #   DBDMap.png        512 px, lettres noires (README sur fond clair)
 #   DBDMap-light.png  512 px, lettres claires (fenêtres de l'appli, README sur fond sombre)
 # Usage : powershell -File tools\make-icon.ps1
@@ -50,7 +50,7 @@ function To-Png([Drawing.Image]$img) {
 
 $sizes = 16, 20, 24, 32, 40, 48, 64, 128, 256
 $pngs = foreach ($s in $sizes) {
-    $bmp = Resize $full $s
+    $bmp = Resize $light $s
     ,(To-Png $bmp)
     $bmp.Dispose()
 }
