@@ -209,7 +209,7 @@ public sealed class MapMatcher
         return (best, bestScore);
     }
 
-    /// <summary>Lignes, morceaux séparés par " - " (menu Échap) et paires de lignes consécutives (noms sur 2 lignes).</summary>
+    /// <summary>Lignes, morceaux séparés par " - " (menu Tab) et paires de lignes consécutives (noms sur 2 lignes).</summary>
     private static List<string> BuildCandidates(IEnumerable<string> lines)
     {
         var folded = new List<string>();

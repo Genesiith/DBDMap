@@ -92,7 +92,7 @@ Réglages et logs : `%AppData%\DBDMap\` (settings.json, logs\app.log).
   Mesure : `dotnet run -c Release --project tools/DbdCallouts.Cli -- bench <captures...>`.
 - Zones (`settings.json`, clé `detection.zones`, coordonnées relatives) :
   - `intro` : nom de la map en bas à gauche au début de la partie ;
-  - `escMenu` : « ROYAUME - MAP » dans le menu Échap (onglet Joueurs) ;
+  - `escMenu` : « ROYAUME - MAP » dans le menu Tab (onglet Joueurs) ;
   - `bottomRight` : PLAY / READY / CANCEL (lobby), CONTINUE (fin de partie) : l'overlay se cache.
 - Une map est retenue après 2 lectures concordantes (ou 1 lecture quasi parfaite) ; la fin de partie doit être vue 2 fois.
 - Une zone sans pixel de texte blanc n'est pas lue (économie de CPU) ; une zone inchangée n'est pas relue.

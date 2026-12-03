@@ -34,7 +34,7 @@
 ## How it works
 
 1. **Queue up as usual.** DBDMap waits in the notification area and does nothing while the game is closed or in the background.
-2. **It reads the map name.** When the match intro (or the Esc menu) shows the map name, DBDMap reads it with the OCR built into Windows.
+2. **It reads the map name.** When the match intro (or the Tab menu) shows the map name, DBDMap reads it with the OCR built into Windows.
 3. **The callout map appears.** The matching map slides into a corner of your screen, in the style you picked.
 4. **It goes away on its own.** The map hides at the end of the match. Playing Killer? Press `Alt+K` and it stays out of your way.
 

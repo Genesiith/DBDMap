@@ -125,7 +125,7 @@ public sealed class FrameAnalyzer
             // Écran noir ou aucun pixel de texte blanc : rien à lire, on économise l'OCR.
             if (crop.MeanLuminance() >= 4 && crop.WhiteTextRatio() >= MinWhiteTextRatio)
             {
-                // Le texte du menu Échap est 2 fois plus petit que celui de l'intro : on l'agrandit un peu plus.
+                // Le texte du menu Tab est 2 fois plus petit que celui de l'intro : on l'agrandit un peu plus.
                 var scale = (ScaleOverride ?? ScaleFor(source.Height)) * (zone == Zones.EscMenu ? 4.0 / 3 : 1);
                 var scaled = crop.Scale(scale);
                 if (Mode != OcrMode.MaskOnly)
@@ -175,7 +175,7 @@ public sealed class FrameAnalyzer
             esc = matcher.Match(escLines);
         }
 
-        // Un nom lu dans la zone du menu Échap ne vaut que si le menu est ouvert (QUIT en bas à droite) :
+        // Un nom lu dans la zone du menu Tab ne vaut que si le menu est ouvert (QUIT en bas à droite) :
         // on vérifie le bouton, même quand il n'était pas prévu de le lire.
         var escTitle = esc is { Accepted: true } || UnknownMapDetector.LooksLikeEscMenuTitle(escLines);
         if (!readBottomRight && escTitle)

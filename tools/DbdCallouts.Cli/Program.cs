@@ -190,7 +190,7 @@ static async Task<int> Detect(MapCatalog catalog, string[] args)
             Console.WriteLine($"   {r.Zone,-12} : {(r.Lines.Count == 0 ? "(rien)" : string.Join(" | ", r.Lines))}");
         Console.WriteLine($"   écran        -> {o.Screen}");
         Console.WriteLine($"   intro        -> {o.Intro}");
-        Console.WriteLine($"   menu Échap   -> {o.EscMenu}");
+        Console.WriteLine($"   menu Tab   -> {o.EscMenu}");
         Console.WriteLine($"   rôle         -> {(o.KillerCue ? "Tueur" : "-")}");
 
         if (cropsFolder is not null)

@@ -26,7 +26,7 @@ public class MapMatcherTests
     [Fact] public void IntroScreen_French() => AssertMap("ironworks-of-misery", "FONDERIE DE SOUFFRANCE", "LA PROPRIÉTÉ MACMILLAN");
     [Fact] public void IntroScreen_FrenchWithoutAccents() => AssertMap("fractured-cowshed", "ETABLE EN RUINE", "COLDWIND FARM");
 
-    // --- Menu Échap (une ligne "ROYAUME - MAP") ---
+    // --- Menu Tab (une ligne "ROYAUME - MAP") ---
 
     [Fact] public void EscMenu_SingleLine() => AssertMap("greenville-square", "WITHERED ISLE - GREENVILLE SQUARE", "Statue01");
     [Fact] public void EscMenu_French() => AssertMap("toba-landing", "FORÊT PROFONDE DE DVARKA - SITE D'ATTERRISSAGE DE TOBA");

@@ -125,7 +125,7 @@ public sealed class DetectionStateMachine
                 return new DetectionEvent(DetectionEventKind.KillerDetected, CurrentMap, 0, "indice Tueur (MATCH DETAILS)", Killer: true);
         }
 
-        // Nom de map lu (intro ou menu Échap). La zone du menu Échap ne compte que si le menu est bien ouvert
+        // Nom de map lu (intro ou menu Tab). La zone du menu Tab ne compte que si le menu est bien ouvert
         // (bouton QUIT en bas à droite) : d'autres écrans, comme celui de fin de partie, affichent aussi
         // « ROYAUME - MAP » au même endroit.
         var escMenu = observation.Screen == ScreenKind.InGameMenu ? observation.EscMenu : null;

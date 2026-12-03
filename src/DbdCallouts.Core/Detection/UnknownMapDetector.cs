@@ -23,7 +23,7 @@ public static class UnknownMapDetector
     }
 
     /// <summary>
-    /// Menu Échap (QUIT visible, vérifié par l'appelant) : « ROYAUME - MAP » où la map est inconnue.
+    /// Menu Tab (QUIT visible, vérifié par l'appelant) : « ROYAUME - MAP » où la map est inconnue.
     /// Renvoie le nom de la map lu, ou null.
     /// </summary>
     public static string? FromEscMenu(IReadOnlyList<string> lines, MatchResult result)
@@ -37,7 +37,7 @@ public static class UnknownMapDetector
         return null;
     }
 
-    /// <summary>Le texte a-t-il la forme « ROYAUME - MAP » du menu Échap ?</summary>
+    /// <summary>Le texte a-t-il la forme « ROYAUME - MAP » du menu Tab ?</summary>
     public static bool LooksLikeEscMenuTitle(IEnumerable<string> lines) =>
         lines.Any(l => l.Split(" - ", 2, StringSplitOptions.TrimEntries) is [var a, var b] && LooksLikeName(a) && LooksLikeName(b));
 

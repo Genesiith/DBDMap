@@ -112,6 +112,8 @@ jobs:
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
-        run: >
-          gh release create $env:GITHUB_REF_NAME "out/DBDMap-v${{ steps.version.outputs.version }}-win-x64.zip"
-          --repo $env:GITHUB_REPOSITORY --draft --title "DBDMap ${{ steps.version.outputs.version }}" --generate-notes
+        # Le brouillon part du texte habituel (.github/release-notes.md) : il reste à remplir "Changes in".
+        run: |
+          (Get-Content .github/release-notes.md -Raw).Replace('VERSION', '${{ steps.version.outputs.version }}') | Set-Content out/release-notes.md -Encoding utf8
+          gh release create $env:GITHUB_REF_NAME "out/DBDMap-v${{ steps.version.outputs.version }}-win-x64.zip" `
+            --repo $env:GITHUB_REPOSITORY --draft --title "DBDMap ${{ steps.version.outputs.version }}" --notes-file out/release-notes.md

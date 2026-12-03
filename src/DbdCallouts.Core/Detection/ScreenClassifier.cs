@@ -9,7 +9,7 @@ public enum ScreenKind
     Lobby,
     /// <summary>Fin de partie : CONTINUE.</summary>
     EndGame,
-    /// <summary>Menu Échap en partie : QUIT.</summary>
+    /// <summary>Menu Tab en partie : QUIT.</summary>
     InGameMenu,
 }
 
@@ -27,7 +27,7 @@ public static class ScreenClassifier
     };
 
     /// <summary>
-    /// Bouton « BACK [ESC] » en bas à gauche : présent dans tous les menus (lobby, boutique, menu Échap...),
+    /// Bouton « BACK [ESC] » en bas à gauche : présent dans tous les menus (lobby, boutique, menu Tab...),
     /// jamais pendant l'intro de partie. Sert à ralentir la détection quand on est dans les menus.
     /// </summary>
     public static bool HasBackButton(IEnumerable<string> lines)

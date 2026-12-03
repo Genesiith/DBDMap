@@ -133,7 +133,7 @@ public sealed class DetectionService : IDisposable
         var inMatch = _machine.State == DetectionState.InMatch;
         _tick++;
 
-        // En partie : le bouton en bas à droite à chaque fois (fin de partie), le menu Échap une fois sur deux.
+        // En partie : le bouton en bas à droite à chaque fois (fin de partie), le menu Tab une fois sur deux.
         var analysis = await _analyzer.AnalyzeAsync(source,
             readIntro: !inMatch,
             readEscMenu: !inMatch || _tick % 2 == 0,

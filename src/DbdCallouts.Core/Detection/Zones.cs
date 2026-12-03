@@ -11,9 +11,9 @@ public static class Zones
 {
     /// <summary>Intro de partie : nom de la map en grand, royaume dessous, en bas à gauche.</summary>
     public const string Intro = "intro";
-    /// <summary>Menu Échap, onglet Joueurs : "ROYAUME - MAP" centré en bas.</summary>
+    /// <summary>Menu Tab, onglet Joueurs : "ROYAUME - MAP" centré en bas.</summary>
     public const string EscMenu = "escMenu";
-    /// <summary>Bouton en bas à droite : PLAY/READY/CANCEL (lobby), QUIT (menu Échap), CONTINUE (fin de partie).</summary>
+    /// <summary>Bouton en bas à droite : PLAY/READY/CANCEL (lobby), QUIT (menu Tab), CONTINUE (fin de partie).</summary>
     public const string BottomRight = "bottomRight";
     /// <summary>En haut à droite : « TAB MATCH DETAILS », affiché au Tueur pendant l'intro (pas au Survivant).</summary>
     public const string RoleCue = "roleCue";
