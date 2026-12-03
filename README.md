@@ -27,7 +27,7 @@
 <br>
 
 <p align="center">
-  <img src="docs/images/hero.jpg" width="860" alt="DBDMap showing the Ironworks of Misery callout map during the match intro"><br>
+  <img src="docs/images/reveal.gif" width="860" alt="The Ironworks of Misery callout map appears during the match intro, then slides into the corner"><br>
   <sub>The intro says Ironworks of Misery, so DBDMap puts its callout map in the corner. You don't press anything.</sub>
 </p>
 

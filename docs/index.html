@@ -59,7 +59,7 @@
     -webkit-font-smoothing: antialiased;
   }
   a { color: inherit; }
-  img { max-width: 100%; height: auto; display: block; }
+  img, video { max-width: 100%; height: auto; display: block; }
   .wrap { max-width: var(--max); margin: 0 auto; padding: 0 24px; }
 
   /* nav */
@@ -228,7 +228,8 @@
     <p class="fine">Free and open source. Windows 10 / 11, 64-bit. No installer, no account.</p>
 
     <div class="shot">
-      <img src="images/hero.jpg" width="1600" height="800" alt="DBDMap showing the Ironworks of Misery callout map in the corner during the match intro">
+      <video src="images/reveal.mp4" poster="images/hero.jpg" width="1280" height="640" autoplay muted loop playsinline
+             aria-label="The Ironworks of Misery callout map appears in the middle of the screen, then slides into the corner"></video>
     </div>
     <p class="caption">The intro says Ironworks of Misery, so DBDMap puts its callout map in the corner. You don't press anything.</p>
   </div>
