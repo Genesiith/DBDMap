@@ -81,6 +81,16 @@ jobs:
           Expand-Archive (Get-ChildItem out/previous/*.zip | Select-Object -First 1).FullName out/previous/extracted
           $packs = Get-ChildItem out/previous/extracted -Recurse -Directory -Filter packs | Select-Object -First 1
           Get-ChildItem $packs.FullName -Directory | ForEach-Object { Copy-Item $_.FullName "$dir/maps/packs" -Recurse }
+
+          gh release download --repo $env:GITHUB_REPOSITORY --pattern "packs-update.zip" --dir out/update
+          if (Test-Path out/update/packs-update.zip) {
+            Expand-Archive out/update/packs-update.zip "$dir/maps/packs" -Force
+            Add-Type -AssemblyName System.IO.Compression.FileSystem
+            $zip = [IO.Compression.ZipFile]::OpenRead((Resolve-Path out/update/packs-update.zip).Path)
+            "Pack update: " + (($zip.Entries | Where-Object Name | ForEach-Object FullName) -join ", ")
+            $zip.Dispose()
+          }
+          $global:LASTEXITCODE = 0
           "Packs: " + ((Get-ChildItem "$dir/maps/packs" -Directory).Name -join ", ")
 
           Copy-Item dist-README.txt "$dir/README.txt"

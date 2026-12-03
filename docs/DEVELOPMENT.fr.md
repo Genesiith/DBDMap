@@ -75,6 +75,11 @@ Modifiables dans Réglages (clic gauche sur l'icône près de l'horloge = recher
 1. Dans `maps/maps.json`, ajouter le royaume s'il est nouveau, puis la map (`id`, `realm`, `en`, `fr`).
 2. Déposer l'image dans `maps/packs/<Pack>/<Royaume>/<Nom de la map>.png` (ou .jpg/.webp).
 3. Réglages > Application > **Rescanner**, puis **Rapport des packs** pour vérifier qu'elle est reconnue.
+4. Pour la release : les images ne sont pas dans git, la CI reprend les packs du zip de la dernière release publiée.
+   Mettre les nouvelles images dans un `packs-update.zip` (même arborescence que `maps/packs`, par exemple
+   `Hens333/Royaume/Map.webp`), l'ajouter comme fichier à la dernière release publiée, puis pousser le tag de la
+   nouvelle version : la CI les ajoute au zip. Une fois la nouvelle version publiée, retirer `packs-update.zip`
+   de l'ancienne release (les versions suivantes reprennent les images depuis le nouveau zip).
 
 Variantes : `Nom (Upper Floor).png`, `Nom (Lower Floor).png`, `Nom 1.png` / `Nom 2.png`, `Nom EU.png` / `Nom NA.png`.
 

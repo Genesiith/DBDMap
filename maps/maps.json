@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2026-12-01",
+  "updated": "2026-12-03",
   "realms": [
     { "id": "macmillan", "en": "The MacMillan Estate", "fr": "La propriété MacMillan", "aliases": ["MacMillan Estate"] },
     { "id": "autohaven", "en": "Autohaven Wreckers", "fr": "Casse Autohaven", "aliases": [] },
@@ -22,7 +22,8 @@
     { "id": "withered-isle", "en": "Withered Isle", "fr": "Île flétrie", "aliases": [] },
     { "id": "borgo", "en": "The Decimated Borgo", "fr": "Le Borgo décimé", "aliases": ["Decimated Borgo"] },
     { "id": "dvarka", "en": "Dvarka Deepwood", "fr": "Forêt profonde de Dvarka", "aliases": [] },
-    { "id": "sleepless", "en": "Sleepless District", "fr": "Quartier qui jamais ne dort", "aliases": [] }
+    { "id": "sleepless", "en": "Sleepless District", "fr": "Quartier qui jamais ne dort", "aliases": [] },
+    { "id": "subdivisions", "en": "The Subdivisions", "fr": "Les Lotissements", "aliases": ["Subdivisions"] }
   ],
   "maps": [
     { "id": "coal-tower", "realm": "macmillan", "en": "Coal Tower", "fr": "Entrepôt de charbon", "aliases": [], "fileAliases": [] },
@@ -92,6 +93,8 @@
     { "id": "toba-landing", "realm": "dvarka", "en": "Toba Landing", "fr": "Site d'atterrissage de Toba", "aliases": [], "fileAliases": [] },
     { "id": "nostromo-wreckage", "realm": "dvarka", "en": "Nostromo Wreckage", "fr": "Épave du Nostromo", "aliases": [], "fileAliases": [] },
 
-    { "id": "tricksters-delusion", "realm": "sleepless", "en": "Trickster's Delusion", "fr": "Illusion du Farceur", "aliases": [], "fileAliases": [] }
+    { "id": "tricksters-delusion", "realm": "sleepless", "en": "Trickster's Delusion", "fr": "Illusion du Farceur", "aliases": [], "fileAliases": [] },
+
+    { "id": "hartshorne-mall", "realm": "subdivisions", "en": "Hartshorne Mall", "fr": "Centre commercial Hartshorne", "aliases": [], "fileAliases": [] }
   ]
 }
