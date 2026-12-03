@@ -1,5 +1,8 @@
 <p align="center">
-  <img src="src/DbdCallouts.App/Assets/DBDMap.png" width="104" alt="DBDMap logo">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="src/DbdCallouts.App/Assets/DBDMap-light.png">
+    <img src="src/DbdCallouts.App/Assets/DBDMap.png" width="104" alt="DBDMap logo">
+  </picture>
 </p>
 
 <h1 align="center">DBDMap</h1>

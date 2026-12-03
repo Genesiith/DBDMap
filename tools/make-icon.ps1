@@ -1,7 +1,11 @@
-﻿# Génère le logo de DBDMap à partir de l'image de référence tools\logo\DBDMap.png (1024 px,
-# rose des vents, anneau rouge, carte, repère, D-M). Sorties dans src\DbdCallouts.App\Assets :
-#   DBDMap.ico  16 à 256 px (exe, zone de notification, fenêtres)
-#   DBDMap.png  512 px (README et petit logo dans les fenêtres)
+﻿# Génère le logo de DBDMap (monogramme D-M, rouge et noir) à partir des images de référence
+# de tools\logo, en 1024 px :
+#   DBDMap.png        lettres noires, pour les fonds clairs
+#   DBDMap-light.png  le même avec les lettres en blanc cassé, pour les fonds sombres
+# Sorties dans src\DbdCallouts.App\Assets :
+#   DBDMap.ico        16 à 256 px, lettres noires (exe, zone de notification)
+#   DBDMap.png        512 px, lettres noires (README sur fond clair)
+#   DBDMap-light.png  512 px, lettres claires (fenêtres de l'appli, README sur fond sombre)
 # Usage : powershell -File tools\make-icon.ps1
 param([string]$Out = (Join-Path $PSScriptRoot "..\src\DbdCallouts.App\Assets"))
 
@@ -9,6 +13,7 @@ Add-Type -AssemblyName System.Drawing
 New-Item -ItemType Directory -Force $Out | Out-Null
 
 $full = [Drawing.Image]::FromFile((Join-Path $PSScriptRoot "logo\DBDMap.png"))
+$light = [Drawing.Image]::FromFile((Join-Path $PSScriptRoot "logo\DBDMap-light.png"))
 
 function Resize-Once([Drawing.Image]$src, [int]$size) {
     $bmp = New-Object Drawing.Bitmap $size, $size, ([Drawing.Imaging.PixelFormat]::Format32bppArgb)
@@ -66,6 +71,8 @@ foreach ($p in $pngs) { $bw.Write($p) }
 
 $big = Resize $full 512
 $big.Save((Join-Path $Out "DBDMap.png"), [Drawing.Imaging.ImageFormat]::Png); $big.Dispose()
+$big = Resize $light 512
+$big.Save((Join-Path $Out "DBDMap-light.png"), [Drawing.Imaging.ImageFormat]::Png); $big.Dispose()
 
-$full.Dispose()
+$full.Dispose(); $light.Dispose()
 "OK : $Out\DBDMap.ico"
