@@ -664,6 +664,7 @@ public sealed class AppController : IDisposable
         _toast.Left = -8000;
         await Task.Delay(400);
         Snapshot((FrameworkElement)_toast.Content, Path.Combine(folder, "message.png"));
+        await (_tray?.SnapshotMenuAsync(Path.Combine(folder, "menu.png")) ?? Task.CompletedTask);
         Settings.Role = savedRole;
         Settings.Overlay.AnimateReveal = savedAnimate;
     }

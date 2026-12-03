@@ -16,8 +16,8 @@ public sealed class TrayIcon : IDisposable
         var hotkeys = app.Settings.Hotkeys;
         var menu = new Forms.ContextMenuStrip
         {
-            ShowImageMargin = false,
-            ShowCheckMargin = true,
+            ShowImageMargin = true,
+            ShowCheckMargin = false,
             BackColor = Color.FromArgb(21, 21, 24),
             ForeColor = Color.FromArgb(236, 232, 228),
             Font = new Font("Segoe UI", 9.5f),
@@ -25,11 +25,16 @@ public sealed class TrayIcon : IDisposable
             Renderer = new DarkRenderer(),
         };
 
+        var iconSize = (int)Math.Round(16 * menu.DeviceDpi / 96.0);
+        menu.ImageScalingSize = new Size(iconSize, iconSize);
         var header = new Forms.ToolStripLabel(AppInfo.Name)
         {
             Font = new Font("Segoe UI Semibold", 10f),
             ForeColor = Color.FromArgb(215, 32, 44),
-            Padding = new Forms.Padding(0, 2, 0, 4),
+            Padding = new Forms.Padding(2, 4, 0, 5),
+            Image = LoadLogo((int)Math.Round(iconSize * 1.4)),
+            ImageScaling = Forms.ToolStripItemImageScaling.None,
+            TextImageRelation = Forms.TextImageRelation.ImageBeforeText,
         };
         menu.Items.Add(header);
         menu.Items.Add(new Forms.ToolStripSeparator());
@@ -65,8 +70,8 @@ public sealed class TrayIcon : IDisposable
         };
 
         menu.Items.Add(new Forms.ToolStripSeparator());
-        Item(Loc.T("Settings", "Réglages"), null, app.OpenSettings);
-        Item(Loc.T("How it works", "Comment ça marche"), null, app.OpenGuide);
+        Item(Loc.T("Settings", "Réglages"), null, app.OpenSettings).Image = Glyph('', iconSize);
+        Item(Loc.T("How it works", "Comment ça marche"), null, app.OpenGuide).Image = Glyph('', iconSize);
         Item(Loc.T("Open logs folder", "Ouvrir le dossier des logs"), null, app.OpenLogsFolder);
         Item(Loc.T("Uninstall DBDMap", "Désinstaller DBDMap"), null, app.Uninstall);
         menu.Items.Add(new Forms.ToolStripSeparator());
@@ -84,11 +89,12 @@ public sealed class TrayIcon : IDisposable
         _icon.BalloonTipClicked += (_, _) => _balloonClick?.Invoke();
         _icon.BalloonTipClosed += (_, _) => _balloonClick = null;
 
-        void Item(string text, string? hotkey, Action action)
+        Forms.ToolStripMenuItem Item(string text, string? hotkey, Action action)
         {
             var item = new Forms.ToolStripMenuItem(text) { ShortcutKeyDisplayString = Shortcut(hotkey), Padding = new Forms.Padding(0, 3, 0, 3) };
             item.Click += (_, _) => action();
             menu.Items.Add(item);
+            return item;
         }
 
         Forms.ToolStripMenuItem Check(string text, string? hotkey)
@@ -114,11 +120,52 @@ public sealed class TrayIcon : IDisposable
         _icon.ShowBalloonTip(6000, title, text, Forms.ToolTipIcon.None);
     }
 
+    public async Task SnapshotMenuAsync(string path)
+    {
+        var menu = _icon.ContextMenuStrip!;
+        menu.Show(new Point(40, 40));
+        await Task.Delay(400);
+        var bounds = menu.Bounds;
+        using (var bitmap = new Bitmap(bounds.Width, bounds.Height))
+        {
+            using (var g = Graphics.FromImage(bitmap)) g.CopyFromScreen(bounds.Location, Point.Empty, bounds.Size);
+            bitmap.Save(path, System.Drawing.Imaging.ImageFormat.Png);
+        }
+        menu.Close();
+    }
+
     public static Icon LoadIcon(Size size)
     {
         var resource = System.Windows.Application.GetResourceStream(new Uri("pack://application:,,,/Assets/DBDMap.ico"));
         using var stream = resource!.Stream;
         return new Icon(stream, size);
+    }
+
+    private static Bitmap LoadLogo(int size)
+    {
+        var resource = System.Windows.Application.GetResourceStream(new Uri("pack://application:,,,/Assets/DBDMap-light.png"));
+        using var stream = resource!.Stream;
+        using var source = new Bitmap(stream);
+        var bitmap = new Bitmap(size, size);
+        using var g = Graphics.FromImage(bitmap);
+        g.InterpolationMode = InterpolationMode.HighQualityBicubic;
+        g.PixelOffsetMode = PixelOffsetMode.HighQuality;
+        g.DrawImage(source, 0, 0, size, size);
+        return bitmap;
+    }
+
+    private static Bitmap Glyph(char glyph, int size)
+    {
+        var family = new System.Drawing.Text.InstalledFontCollection().Families.Any(f => f.Name == "Segoe Fluent Icons")
+            ? "Segoe Fluent Icons" : "Segoe MDL2 Assets";
+        var bitmap = new Bitmap(size, size);
+        using var g = Graphics.FromImage(bitmap);
+        g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.AntiAliasGridFit;
+        using var font = new Font(family, size * 0.85f, GraphicsUnit.Pixel);
+        using var brush = new SolidBrush(Color.FromArgb(240, 90, 96));
+        using var format = new StringFormat(StringFormat.GenericTypographic) { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center };
+        g.DrawString(glyph.ToString(), font, brush, new RectangleF(0, 0, size, size), format);
+        return bitmap;
     }
 
     public void Dispose()
