@@ -1,18 +1,14 @@
-﻿# Génère le logo de DBDMap à partir des deux images de référence de tools\logo :
-#   DBDMap-full.png    le logo complet (rose des vents, anneau rouge, carte, repère, D-M), 1024 px
-#   DBDMap-simple.png  le même sans les lignes de la carte, pour rester lisible en petit
-# Sorties dans src\DbdCallouts.App\Assets :
-#   DBDMap.ico        16 à 256 px (version simple jusqu'à 32 px, complète au-dessus)
-#   DBDMap.png        version complète en 512 px (README)
-#   DBDMap-small.png  version simple en 128 px (petit logo dans les fenêtres)
+﻿# Génère le logo de DBDMap à partir de l'image de référence tools\logo\DBDMap.png (1024 px,
+# rose des vents, anneau rouge, carte, repère, D-M). Sorties dans src\DbdCallouts.App\Assets :
+#   DBDMap.ico  16 à 256 px (exe, zone de notification, fenêtres)
+#   DBDMap.png  512 px (README et petit logo dans les fenêtres)
 # Usage : powershell -File tools\make-icon.ps1
 param([string]$Out = (Join-Path $PSScriptRoot "..\src\DbdCallouts.App\Assets"))
 
 Add-Type -AssemblyName System.Drawing
 New-Item -ItemType Directory -Force $Out | Out-Null
 
-$full = [Drawing.Image]::FromFile((Join-Path $PSScriptRoot "logo\DBDMap-full.png"))
-$simple = [Drawing.Image]::FromFile((Join-Path $PSScriptRoot "logo\DBDMap-simple.png"))
+$full = [Drawing.Image]::FromFile((Join-Path $PSScriptRoot "logo\DBDMap.png"))
 
 function Resize-Once([Drawing.Image]$src, [int]$size) {
     $bmp = New-Object Drawing.Bitmap $size, $size, ([Drawing.Imaging.PixelFormat]::Format32bppArgb)
@@ -49,8 +45,7 @@ function To-Png([Drawing.Image]$img) {
 
 $sizes = 16, 20, 24, 32, 40, 48, 64, 128, 256
 $pngs = foreach ($s in $sizes) {
-    $src = if ($s -le 32) { $simple } else { $full }
-    $bmp = Resize $src $s
+    $bmp = Resize $full $s
     ,(To-Png $bmp)
     $bmp.Dispose()
 }
@@ -71,8 +66,6 @@ foreach ($p in $pngs) { $bw.Write($p) }
 
 $big = Resize $full 512
 $big.Save((Join-Path $Out "DBDMap.png"), [Drawing.Imaging.ImageFormat]::Png); $big.Dispose()
-$small = Resize $simple 128
-$small.Save((Join-Path $Out "DBDMap-small.png"), [Drawing.Imaging.ImageFormat]::Png); $small.Dispose()
 
-$full.Dispose(); $simple.Dispose()
+$full.Dispose()
 "OK : $Out\DBDMap.ico"

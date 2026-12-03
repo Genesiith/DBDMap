@@ -7,7 +7,7 @@ Interface en anglais ou en français (choix au premier lancement, puis Réglages
 
 ```
 powershell -File tools\publish.ps1     # crée dist\DBDMap\DBDMap.exe (autonome, un seul fichier) + maps\ + README.txt
-powershell -File tools\make-icon.ps1   # régénère le logo (Assets\DBDMap.ico / .png / -small.png) depuis tools\logo
+powershell -File tools\make-icon.ps1   # régénère le logo (Assets\DBDMap.ico / .png) depuis tools\logo\DBDMap.png
 ```
 
 Réglages et logs : `%AppData%\DBDMap` (repris automatiquement de l'ancien dossier `DbdCallouts`).

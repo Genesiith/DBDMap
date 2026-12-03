@@ -31,8 +31,8 @@
     <!-- Segoe UI Variable : police de Windows 11, nette et moderne (Segoe UI en secours sur Windows 10). -->
     <FontFamily x:Key="TitleFont">Segoe UI Variable Display, Segoe UI</FontFamily>
 
-    <!-- Logo DBDMap, version simple (sans les lignes de la carte) : il n'est affiché qu'en petit, 14 à 34 px -->
-    <BitmapImage x:Key="LogoImage" UriSource="pack://application:,,,/Assets/DBDMap-small.png" DecodePixelWidth="128"/>
+    <!-- Logo DBDMap (512 px, réduit à l'affichage) -->
+    <BitmapImage x:Key="LogoImage" UriSource="pack://application:,,,/Assets/DBDMap.png" DecodePixelWidth="128"/>
 
     <DropShadowEffect x:Key="SoftShadow" BlurRadius="24" ShadowDepth="0" Opacity="0.55" Color="Black"/>
 
