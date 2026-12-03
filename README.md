@@ -1,53 +1,74 @@
 <p align="center">
-  <img src="src/DbdCallouts.App/Assets/DBDMap.png" width="112" alt="DBDMap logo">
+  <img src="src/DbdCallouts.App/Assets/DBDMap.png" width="104" alt="DBDMap logo">
 </p>
 
 <h1 align="center">DBDMap</h1>
 
 <p align="center">
-  Callout and clock maps for Dead by Daylight, shown automatically at the start of each match.<br>
+  <b>Callout and clock maps for Dead by Daylight, on screen the moment your match starts.</b><br>
   Made for competitive play and experienced squads.
 </p>
 
 <p align="center">
-  <a href="../../releases/latest"><img src="https://img.shields.io/github/v/release/Genesiith/DBDMap?style=for-the-badge&label=Download&color=b3141f" alt="Download the latest version"></a><br>
-  <sub>Windows 10 / 11, 64-bit. Free.</sub>
+  <a href="https://github.com/Genesiith/DBDMap/releases/latest"><img src="https://img.shields.io/github/v/release/Genesiith/DBDMap?style=flat-square&label=release&color=b3141f" alt="Latest release"></a>
+  <a href="https://github.com/Genesiith/DBDMap/releases"><img src="https://img.shields.io/github/downloads/Genesiith/DBDMap/total?style=flat-square&label=downloads&color=2d2d33" alt="Total downloads"></a>
+  <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-2d2d33?style=flat-square" alt="Windows 10 and 11">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-2d2d33?style=flat-square" alt="MIT License"></a>
 </p>
 
 <p align="center">
-  <img src="docs/images/styles.png" width="820" alt="Coal Tower in the six included callout styles"><br>
-  <sub>Coal Tower in the six included styles. Pick yours in Settings.</sub>
+  <a href="https://github.com/Genesiith/DBDMap/releases/latest"><img src="https://img.shields.io/github/v/release/Genesiith/DBDMap?style=for-the-badge&label=Download&color=b3141f" height="40" alt="Download the latest version"></a><br>
+  <sub>Free. Windows 10 / 11, 64-bit. No installer, no account.</sub>
 </p>
+
+<br>
+
+<p align="center">
+  <img src="docs/images/hero.jpg" width="860" alt="DBDMap showing the Ironworks of Misery callout map during the match intro"><br>
+  <sub>The intro says Ironworks of Misery, so DBDMap puts its callout map in the corner. You don't press anything.</sub>
+</p>
+
+## How it works
+
+1. **Queue up as usual.** DBDMap waits in the notification area and does nothing while the game is closed or in the background.
+2. **It reads the map name.** When the match intro (or the Esc menu) shows the map name, DBDMap reads it with the OCR built into Windows.
+3. **The callout map appears.** The matching map slides into a corner of your screen, in the style you picked.
+4. **It goes away on its own.** The map hides at the end of the match. Playing Killer? Press `Alt+K` and it stays out of your way.
+
+## Six callout styles
+
+<p align="center">
+  <img src="docs/images/styles.png" width="820" alt="Coal Tower in the six included callout styles"><br>
+  <sub>Coal Tower in each included pack. Plain backgrounds are removed so only the map is drawn over the game.</sub>
+</p>
+
+Pick the one your squad uses in Settings: **Hens333**, **KaiserAleex**, **StanleyWav**, **EagerFace**, **SamoelColt** or **DbD League**.
+If a map is missing from your pack, DBDMap falls back to the most complete pack instead of showing nothing.
 
 ## Features
 
-- Automatic map detection: DBDMap reads the map name shown during the match intro (or in the Esc menu)
-  and displays the matching callout map in a corner of your screen. It hides at the end of the match.
-- Playing Killer? Alt+K turns on Killer mode and the map stops showing up by itself (Alt+K again to switch back).
-- 6 callout styles to choose from: Hens333, KaiserAleex, EagerFace, SamoelColt, StanleyWav and DbD League.
-  Plain backgrounds are removed so only the map is shown.
-- Manual search for any map (Alt+S), floors and variants (Alt+V), adjustable size, position and opacity.
-- English and French interface.
-- New chapter not supported yet? DBDMap tells you which map it doesn't know instead of staying silent,
-  and lets you know when a new version is available.
-- Lightweight: nothing runs while the game is closed or in the background.
+| Feature | What it does |
+|---|---|
+| **Automatic detection** | Shows the right map at the start of each match, hides it at the end. |
+| **Search** | `Alt+S` opens a search bar for any map, by map or realm name. |
+| **Floors and variants** | `Alt+V` cycles through floors and versions (Hawkins, RPD, Badham...). |
+| **Your layout** | Size, position and opacity are yours: `Alt+E`, then drag, resize, and use the mouse wheel for opacity. |
+| **Killer mode** | `Alt+K` stops the map from showing up by itself. `Alt+K` again to go back. |
+| **Honest about new maps** | A new chapter it doesn't know yet? It tells you which map instead of staying silent, and lets you know when an update is out. |
+| **Lightweight** | Nothing runs while the game is closed or in the background. |
+| **Two languages** | English and French interface. |
 
-## Supported game languages
-
-Automatic detection works when Dead by Daylight is in **English** or **French**. With any other game language
-(Russian, German, Spanish, etc.) the map names on screen can't be recognized: choose "Other" on the first launch
-(or turn off detection in Settings) and show maps with the search instead (Alt+S).
+<p align="center">
+  <img src="docs/images/app.png" width="820" alt="DBDMap settings and map search"><br>
+  <sub>Settings and the map search.</sub>
+</p>
 
 ## Install
 
-1. Download `DBDMap-vX.Y.Z-win-x64.zip` from the [latest release](../../releases/latest).
+1. Download `DBDMap-vX.Y.Z-win-x64.zip` from the [latest release](https://github.com/Genesiith/DBDMap/releases/latest).
 2. Unzip it anywhere, for example in `Documents\DBDMap`. Keep `DBDMap.exe` and the `maps` folder together.
 3. Run `DBDMap.exe`, then choose your language and the language of your game.
-4. In Dead by Daylight, set Display mode to **Borderless windowed**. The map can't be drawn over exclusive fullscreen.
-
-Windows SmartScreen may show "Windows protected your PC" the first time, because the exe isn't code-signed yet.
-Click **More info**, then **Run anyway**. The exe is built from the source code in this repository, without
-obfuscation.
+4. In Dead by Daylight, set Display mode to **Borderless windowed**.
 
 Requirements: Windows 10 (version 2004 or later) or Windows 11, 64-bit. Nothing else to install.
 Works with the Steam, Epic Games and Microsoft Store / Xbox versions of the game.
@@ -67,21 +88,68 @@ files, and asks whether to keep your settings.
 | Detect again | `Alt+D` |
 | Killer mode (no map) on / off | `Alt+K` |
 
-Shortcuts can be changed in Settings > Shortcuts. DBDMap runs in the notification area next to the clock:
+Every shortcut can be changed in Settings > Shortcuts. The icon next to the clock does the rest:
 left click opens the search, double click opens the settings, right click opens the menu.
 
-## Anti-cheat
+## Fair play and anti-cheat
 
-DBDMap does not interact with the game process. It doesn't read or write the game's memory, inject anything,
-hook DirectX, draw inside the game window, send keys or clicks, or read the game's files or network traffic.
-It only uses its own always-on-top window, Windows global hotkeys, a capture of small areas of the screen
-(like OBS does) with the OCR built into Windows, and the name of the game process.
+DBDMap never touches the game process.
 
-## Privacy
+| DBDMap does not | DBDMap only |
+|---|---|
+| read or write the game's memory | captures small areas of the screen, like OBS does |
+| inject anything or hook DirectX | reads them with the OCR built into Windows |
+| draw inside the game window | draws in its own always-on-top window |
+| send keys or clicks to the game | listens to its own global hotkeys |
+| read the game's files or network traffic | checks the game's process name, to know when it is running |
 
-DBDMap does not collect or send any personal data: no account, no telemetry. At startup it asks GitHub for the
-latest version number (a single request to api.github.com, which you can turn off in Settings > Application).
-Screen captures stay in memory and are only saved to disk when you turn on Debug mode.
+It shows the same callout maps players already keep on a second screen or a sheet of paper, just in a corner of
+the first one.
+
+## FAQ
+
+<details>
+<summary><b>Windows says "Windows protected your PC". Is it safe?</b></summary>
+<br>
+
+The exe isn't code-signed yet, so SmartScreen warns about it the first time. Click **More info**, then
+**Run anyway**. Release builds are made by GitHub Actions from the source code in this repository, without
+obfuscation. Code signing is on the way (see [Code signing](#code-signing)).
+</details>
+
+<details>
+<summary><b>The map doesn't show up over the game.</b></summary>
+<br>
+
+Set Dead by Daylight's Display mode to **Borderless windowed**. Nothing can be drawn over exclusive fullscreen.
+If the game runs on another monitor, pick it in Settings > In game. `Alt+D` asks DBDMap to look again.
+</details>
+
+<details>
+<summary><b>My game isn't in English or French.</b></summary>
+<br>
+
+Automatic detection reads the map names the game shows, and it knows them in **English** and **French**. With any
+other game language (Russian, German, Spanish...) choose "Other" on the first launch, or turn off detection in
+Settings, and open maps with the search (`Alt+S`).
+</details>
+
+<details>
+<summary><b>I play Killer too.</b></summary>
+<br>
+
+Press `Alt+K` before your Killer games: the map stops showing up by itself, and `Alt+S` still works if you want
+one. Press `Alt+K` again when you go back to Survivor.
+</details>
+
+<details>
+<summary><b>Does DBDMap collect anything?</b></summary>
+<br>
+
+No account, no telemetry, no personal data. At startup it asks GitHub for the latest version number (a single
+request to api.github.com, which you can turn off in Settings > Application). Screen captures stay in memory and
+are only saved to disk when you turn on Debug mode.
+</details>
 
 ## Code signing
 
@@ -93,10 +161,10 @@ Release builds are made by GitHub Actions from this repository. Code signing is 
 
 DBDMap affiche la carte de callouts de ta partie de Dead by Daylight, pour la compétition et les squads
 expérimentés. La map s'affiche toute seule au début de la partie (en Survivant) et disparaît à la fin.
-Télécharge le zip de la [dernière version](../../releases/latest), dézippe-le et lance `DBDMap.exe`, puis choisis
-« Français ». Mets le jeu en Fenêtré sans bordure. La détection automatique marche si le jeu est en anglais ou en
-français ; pour une autre langue, utilise la recherche (Alt+S). Si Windows SmartScreen bloque l'exe, clique sur
-« Informations complémentaires » puis « Exécuter quand même ».
+Télécharge le zip de la [dernière version](https://github.com/Genesiith/DBDMap/releases/latest), dézippe-le et lance
+`DBDMap.exe`, puis choisis « Français ». Mets le jeu en Fenêtré sans bordure. La détection automatique marche si le
+jeu est en anglais ou en français ; pour une autre langue, utilise la recherche (Alt+S). Si Windows SmartScreen
+bloque l'exe, clique sur « Informations complémentaires » puis « Exécuter quand même ».
 
 ## Build from source
 
@@ -120,9 +188,13 @@ Technical notes (in French): [docs/DEVELOPMENT.fr.md](docs/DEVELOPMENT.fr.md).
   [DBD Map Overlay](https://github.com/LucaFontanot/dbd-map-overlay) by LucaFontanot (Apache-2.0).
   See [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
 
-DBDMap is a fan-made tool, not affiliated with or endorsed by Behaviour Interactive.
-Dead by Daylight is a trademark of Behaviour Interactive Inc.
-
 ## License
 
 The source code is under the [MIT License](LICENSE). The callout images are not covered by it.
+
+<br>
+
+<p align="center">
+  <sub>DBDMap is a fan-made tool, not affiliated with or endorsed by Behaviour Interactive.<br>
+  Dead by Daylight is a trademark of Behaviour Interactive Inc.</sub>
+</p>
