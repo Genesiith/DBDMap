@@ -1,0 +1,407 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DBDMap: automatic callout maps for Dead by Daylight</title>
+<meta name="description" content="DBDMap is a free Windows overlay that shows the callout and clock map of your Dead by Daylight match the moment it starts. Six callout styles, open source, never touches the game.">
+<link rel="canonical" href="https://genesiith.github.io/DBDMap/">
+<link rel="icon" type="image/png" href="images/logo.png">
+<meta name="theme-color" content="#0e0e11">
+
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="DBDMap">
+<meta property="og:title" content="DBDMap: automatic callout maps for Dead by Daylight">
+<meta property="og:description" content="The callout map of your match, on screen the moment it starts. Free, open source, never touches the game.">
+<meta property="og:url" content="https://genesiith.github.io/DBDMap/">
+<meta property="og:image" content="https://genesiith.github.io/DBDMap/images/hero.jpg">
+<meta property="og:image:width" content="1600">
+<meta property="og:image:height" content="800">
+<meta name="twitter:card" content="summary_large_image">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "DBDMap",
+  "description": "Windows overlay that shows the callout and clock map of your Dead by Daylight match automatically.",
+  "applicationCategory": "GameApplication",
+  "operatingSystem": "Windows 10, Windows 11",
+  "url": "https://genesiith.github.io/DBDMap/",
+  "downloadUrl": "https://github.com/Genesiith/DBDMap/releases/latest",
+  "image": "https://genesiith.github.io/DBDMap/images/hero.jpg",
+  "license": "https://opensource.org/licenses/MIT",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+}
+</script>
+
+<style>
+  :root {
+    --bg: #0e0e11;
+    --bg-2: #141418;
+    --card: #18181d;
+    --line: #26262d;
+    --text: #ece8e4;
+    --muted: #a19c97;
+    --red: #c8161f;
+    --red-hot: #e5333b;
+    --red-soft: rgba(200, 22, 31, .14);
+    --radius: 14px;
+    --max: 1120px;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 16px/1.6 "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: inherit; }
+  img { max-width: 100%; display: block; }
+  .wrap { max-width: var(--max); margin: 0 auto; padding: 0 24px; }
+
+  /* nav */
+  nav {
+    position: sticky; top: 0; z-index: 10;
+    background: rgba(14, 14, 17, .82);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--line);
+  }
+  nav .wrap { display: flex; align-items: center; gap: 28px; height: 60px; }
+  .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; font-weight: 650; letter-spacing: .2px; }
+  .brand img { width: 28px; height: 28px; }
+  nav .links { display: flex; gap: 22px; margin-left: auto; }
+  nav .links a { text-decoration: none; color: var(--muted); font-size: 14.5px; }
+  nav .links a:hover { color: var(--text); }
+  .gh { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; text-decoration: none;
+        padding: 7px 14px; border: 1px solid var(--line); border-radius: 999px; color: var(--text); }
+  .gh:hover { border-color: #3a3a43; }
+  .gh svg { width: 16px; height: 16px; fill: currentColor; }
+
+  /* hero */
+  .hero { position: relative; padding: 76px 0 40px; text-align: center; overflow: hidden; }
+  .hero::before {
+    content: ""; position: absolute; inset: -30% -10% auto; height: 620px; z-index: -1;
+    background: radial-gradient(closest-side, rgba(200, 22, 31, .22), transparent 70%);
+  }
+  .hero .logo { width: 84px; height: 84px; margin: 0 auto 18px; }
+  h1 { font-size: clamp(40px, 6vw, 64px); line-height: 1.05; margin: 0 0 14px; letter-spacing: -1.2px; font-weight: 750; }
+  .lede { font-size: clamp(17px, 2.1vw, 21px); color: var(--text); max-width: 680px; margin: 0 auto 8px; }
+  .sub { color: var(--muted); margin: 0 auto 30px; }
+  .cta { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 10px; text-decoration: none; font-weight: 600;
+    padding: 14px 26px; border-radius: 12px; font-size: 16px; transition: transform .15s, background .15s, border-color .15s;
+  }
+  .btn svg { width: 18px; height: 18px; fill: currentColor; }
+  .btn.primary { background: var(--red); color: #fff; box-shadow: 0 10px 30px -10px rgba(200, 22, 31, .7); }
+  .btn.primary:hover { background: var(--red-hot); transform: translateY(-1px); }
+  .btn.ghost { border: 1px solid var(--line); background: var(--bg-2); }
+  .btn.ghost:hover { border-color: #3a3a43; }
+  .fine { color: var(--muted); font-size: 13.5px; margin-top: 14px; }
+  .shot {
+    margin: 52px auto 0; max-width: 980px; border-radius: 16px; overflow: hidden;
+    border: 1px solid var(--line); box-shadow: 0 40px 80px -30px rgba(0, 0, 0, .9);
+  }
+  .caption { color: var(--muted); font-size: 14px; margin-top: 14px; }
+
+  /* sections */
+  section { padding: 84px 0 0; }
+  .eyebrow { color: var(--red-hot); font-size: 13px; font-weight: 650; letter-spacing: 1.6px; text-transform: uppercase; margin: 0 0 10px; }
+  h2 { font-size: clamp(28px, 3.6vw, 38px); line-height: 1.15; margin: 0 0 14px; letter-spacing: -.6px; }
+  .intro { color: var(--muted); max-width: 640px; margin: 0 0 36px; font-size: 17px; }
+
+  .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; counter-reset: step; }
+  .step { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px; }
+  .step::before {
+    counter-increment: step; content: counter(step);
+    display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%;
+    background: var(--red-soft); border: 1px solid var(--red); color: #fff; font-weight: 650; font-size: 14px; margin-bottom: 14px;
+  }
+  .step h3 { margin: 0 0 6px; font-size: 17px; }
+  .step p { margin: 0; color: var(--muted); font-size: 15px; }
+
+  .figure { border-radius: 16px; overflow: hidden; border: 1px solid var(--line); background: var(--bg-2); }
+
+  .features { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .feature { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px; }
+  .feature svg { width: 26px; height: 26px; stroke: var(--red-hot); fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; margin-bottom: 12px; }
+  .feature h3 { margin: 0 0 6px; font-size: 17px; }
+  .feature p { margin: 0; color: var(--muted); font-size: 15px; }
+
+  .keys { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .key { display: flex; align-items: center; gap: 14px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+  kbd {
+    font: 600 13px/1 "Segoe UI", system-ui, sans-serif; color: var(--text); white-space: nowrap;
+    padding: 8px 10px; border-radius: 8px; background: #22222a; border: 1px solid #34343d; border-bottom-width: 3px; min-width: 64px; text-align: center;
+  }
+  .key span { color: var(--muted); font-size: 15px; }
+
+  .fair { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .col { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 24px; }
+  .col h3 { margin: 0 0 14px; font-size: 16px; display: flex; align-items: center; gap: 10px; }
+  .col ul { list-style: none; margin: 0; padding: 0; }
+  .col li { display: flex; gap: 12px; padding: 9px 0; border-top: 1px solid var(--line); color: var(--muted); font-size: 15px; }
+  .col li:first-child { border-top: 0; }
+  .col li svg { flex: none; width: 18px; height: 18px; margin-top: 3px; fill: none; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+  .no svg { stroke: #e5333b; }
+  .yes svg { stroke: #4fbf7a; }
+
+  .install { display: grid; grid-template-columns: 1.1fr .9fr; gap: 28px; align-items: start; }
+  .install ol { margin: 0; padding: 0; list-style: none; counter-reset: i; }
+  .install li { counter-increment: i; position: relative; padding: 0 0 18px 46px; color: var(--muted); }
+  .install li::before {
+    content: counter(i); position: absolute; left: 0; top: -2px; width: 30px; height: 30px; border-radius: 8px;
+    display: grid; place-items: center; background: var(--card); border: 1px solid var(--line); color: var(--text); font-weight: 650; font-size: 14px;
+  }
+  .install li b { color: var(--text); font-weight: 600; }
+  .req { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px; color: var(--muted); font-size: 15px; }
+  .req h3 { color: var(--text); margin: 0 0 10px; font-size: 16px; }
+  .req p { margin: 0 0 10px; }
+  .req p:last-child { margin: 0; }
+
+  details { background: var(--card); border: 1px solid var(--line); border-radius: 12px; margin-bottom: 10px; }
+  summary { cursor: pointer; padding: 16px 20px; font-weight: 600; list-style: none; display: flex; justify-content: space-between; gap: 16px; }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: "+"; color: var(--muted); font-weight: 400; font-size: 20px; line-height: 1; }
+  details[open] summary::after { content: "\2212"; }
+  details p { margin: 0; padding: 0 20px 18px; color: var(--muted); }
+  code { font: 14px Consolas, "Cascadia Mono", monospace; background: #22222a; border: 1px solid #30303a; padding: 1px 6px; border-radius: 6px; color: var(--text); }
+
+  .final { margin-top: 90px; text-align: center; padding: 56px 24px; border-radius: 20px; border: 1px solid var(--line);
+           background: radial-gradient(600px 220px at 50% 0%, rgba(200, 22, 31, .2), transparent), var(--bg-2); }
+  .final h2 { margin-bottom: 10px; }
+  .final p { color: var(--muted); margin: 0 0 26px; }
+
+  footer { margin-top: 80px; border-top: 1px solid var(--line); padding: 34px 0 48px; color: var(--muted); font-size: 14px; }
+  footer .row { display: flex; justify-content: space-between; gap: 24px; flex-wrap: wrap; }
+  footer a { color: var(--text); text-decoration: none; }
+  footer a:hover { text-decoration: underline; }
+  footer p { margin: 0 0 8px; }
+  .fr { margin-top: 18px; }
+
+  @media (max-width: 900px) {
+    .steps, .features, .keys { grid-template-columns: 1fr 1fr; }
+    .fair, .install { grid-template-columns: 1fr; }
+    nav .links { display: none; }
+    .gh { margin-left: auto; }
+  }
+  @media (max-width: 560px) {
+    .steps, .features, .keys { grid-template-columns: 1fr; }
+    .hero { padding-top: 52px; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <a class="brand" href="#top"><img src="images/logo.png" alt="">DBDMap</a>
+    <div class="links">
+      <a href="#how">How it works</a>
+      <a href="#styles">Callout styles</a>
+      <a href="#fair-play">Fair play</a>
+      <a href="#faq">FAQ</a>
+    </div>
+    <a class="gh" href="https://github.com/Genesiith/DBDMap">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+      GitHub
+    </a>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <div class="wrap">
+    <img class="logo" src="images/logo.png" alt="DBDMap logo">
+    <h1>DBDMap</h1>
+    <p class="lede">Callout and clock maps for Dead by Daylight, on screen the moment your match starts.</p>
+    <p class="sub">Made for competitive play and experienced squads.</p>
+    <div class="cta">
+      <a class="btn primary" href="https://github.com/Genesiith/DBDMap/releases/latest">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a1 1 0 011 1v9.59l3.3-3.3a1 1 0 111.4 1.42l-5 5a1 1 0 01-1.4 0l-5-5a1 1 0 111.4-1.42l3.3 3.3V4a1 1 0 011-1zM5 19a1 1 0 100 2h14a1 1 0 100-2H5z"/></svg>
+        Download for Windows
+      </a>
+      <a class="btn ghost" href="https://github.com/Genesiith/DBDMap">View the source code</a>
+    </div>
+    <p class="fine">Free and open source. Windows 10 / 11, 64-bit. No installer, no account.</p>
+
+    <div class="shot">
+      <img src="images/hero.jpg" width="1600" height="800" alt="DBDMap showing the Ironworks of Misery callout map in the corner during the match intro">
+    </div>
+    <p class="caption">The intro says Ironworks of Misery, so DBDMap puts its callout map in the corner. You don't press anything.</p>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section id="how">
+    <p class="eyebrow">How it works</p>
+    <h2>Queue up. The map is already there.</h2>
+    <p class="intro">No more alt-tabbing to find the right callout image at the start of every match.</p>
+    <div class="steps">
+      <div class="step"><h3>Queue up as usual</h3><p>DBDMap waits near the clock and does nothing while the game is closed or in the background.</p></div>
+      <div class="step"><h3>It reads the map name</h3><p>When the match intro or the Tab menu shows the map name, DBDMap reads it with the OCR built into Windows.</p></div>
+      <div class="step"><h3>The callout map appears</h3><p>A red light sweeps across the map as it shows up big, then it glides into its corner.</p></div>
+      <div class="step"><h3>It goes away on its own</h3><p>The map hides at the end of the match. <code>Alt+M</code> turns it off whenever you want.</p></div>
+    </div>
+  </section>
+
+  <section id="styles">
+    <p class="eyebrow">Six callout styles</p>
+    <h2>The callouts your squad already uses.</h2>
+    <p class="intro">Pick a style in Settings. Plain backgrounds are removed so only the map is drawn over the game. If a map is missing from your pack, DBDMap uses the most complete one instead of showing nothing.</p>
+    <div class="figure">
+      <img src="images/styles.png" width="2344" height="1372" loading="lazy" alt="Coal Tower in the six included callout styles">
+    </div>
+  </section>
+
+  <section id="features">
+    <p class="eyebrow">Features</p>
+    <h2>Small, fast, out of your way.</h2>
+    <p class="intro">Everything you need during a match, nothing you have to think about.</p>
+    <div class="features">
+      <div class="feature">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+        <h3>Automatic detection</h3><p>The right map at the start of each match, hidden at the end. 45 maps, in English and French.</p>
+      </div>
+      <div class="feature">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
+        <h3>Search any map</h3><p><code>Alt+S</code> opens a search bar. Type a map or realm name, press Enter.</p>
+      </div>
+      <div class="feature">
+        <svg viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/></svg>
+        <h3>Floors and variants</h3><p><code>Alt+V</code> cycles through floors and versions: Hawkins, RPD, Badham and more.</p>
+      </div>
+      <div class="feature">
+        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M15 21v-6h6"/></svg>
+        <h3>Your layout</h3><p><code>Alt+E</code>, then drag, resize, and use the mouse wheel for opacity. It remembers.</p>
+      </div>
+      <div class="feature">
+        <svg viewBox="0 0 24 24"><path d="M14.5 4.5l5 5L9 20H4v-5L14.5 4.5z"/></svg>
+        <h3>Killer mode</h3><p>Playing Killer? <code>Alt+K</code> and the map stops showing up by itself until you close DBDMap.</p>
+      </div>
+      <div class="feature">
+        <svg viewBox="0 0 24 24"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg>
+        <h3>Honest about new maps</h3><p>A new chapter it doesn't know yet? It tells you which map, and lets you know when an update is out.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="shortcuts">
+    <p class="eyebrow">Shortcuts</p>
+    <h2>Six keys, all in game.</h2>
+    <p class="intro">Every shortcut can be changed in Settings. Left click the icon near the clock to search, double click for Settings.</p>
+    <div class="keys">
+      <div class="key"><kbd>Alt+M</kbd><span>Map on / off</span></div>
+      <div class="key"><kbd>Alt+S</kbd><span>Search a map</span></div>
+      <div class="key"><kbd>Alt+V</kbd><span>Next floor / version</span></div>
+      <div class="key"><kbd>Alt+E</kbd><span>Move / resize the map</span></div>
+      <div class="key"><kbd>Alt+D</kbd><span>Detect again</span></div>
+      <div class="key"><kbd>Alt+K</kbd><span>Killer mode on / off</span></div>
+    </div>
+  </section>
+
+  <section id="fair-play">
+    <p class="eyebrow">Fair play and anti-cheat</p>
+    <h2>DBDMap never touches the game.</h2>
+    <p class="intro">It shows the same callout maps players already keep on a second screen or a sheet of paper, just in a corner of the first one. The code is open source, so anyone can check.</p>
+    <div class="fair">
+      <div class="col no">
+        <h3>DBDMap does not</h3>
+        <ul>
+          <li><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>read or write the game's memory</li>
+          <li><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>inject anything or hook DirectX</li>
+          <li><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>draw inside the game window</li>
+          <li><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>send keys or clicks to the game</li>
+          <li><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>read the game's files or network traffic</li>
+        </ul>
+      </div>
+      <div class="col yes">
+        <h3>DBDMap only</h3>
+        <ul>
+          <li><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>captures small areas of the screen, like OBS does</li>
+          <li><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>reads them with the OCR built into Windows</li>
+          <li><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>draws in its own always-on-top window</li>
+          <li><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>listens to its own global shortcuts</li>
+          <li><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>checks the game's process name, to know when it runs</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="install">
+    <p class="eyebrow">Install</p>
+    <h2>Unzip, run, play.</h2>
+    <p class="intro">No installer and nothing else to install.</p>
+    <div class="install">
+      <ol>
+        <li>Download <b>DBDMap-vX.Y.Z-win-x64.zip</b> from the <a href="https://github.com/Genesiith/DBDMap/releases/latest">latest release</a>.</li>
+        <li>Unzip it anywhere, for example in <b>Documents\DBDMap</b>. Keep <b>DBDMap.exe</b> and the <b>maps</b> folder together.</li>
+        <li>Run <b>DBDMap.exe</b>, then choose your language and the language of your game.</li>
+        <li>In Dead by Daylight, set Display mode to <b>Borderless windowed</b>.</li>
+      </ol>
+      <div class="req">
+        <h3>Requirements</h3>
+        <p>Windows 10 (version 2004 or later) or Windows 11, 64-bit.</p>
+        <p>Works with the Steam, Epic Games and Microsoft Store / Xbox versions of the game.</p>
+        <p>To uninstall, right click the DBDMap icon near the clock, then Uninstall DBDMap.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="faq">
+    <p class="eyebrow">FAQ</p>
+    <h2>Questions</h2>
+    <details>
+      <summary>Windows says "Windows protected your PC". Is it safe?</summary>
+      <p>The exe isn't code-signed yet, so SmartScreen warns about it the first time. Click More info, then Run anyway. Release builds are made by GitHub Actions from the public source code, without obfuscation. Code signing is on the way, see the <a href="https://github.com/Genesiith/DBDMap/blob/main/docs/CODE_SIGNING.md">code signing policy</a>.</p>
+    </details>
+    <details>
+      <summary>The map doesn't show up over the game.</summary>
+      <p>Set Dead by Daylight's Display mode to Borderless windowed: nothing can be drawn over exclusive fullscreen. If the game runs on another monitor, pick it in Settings &gt; In game. <code>Alt+D</code> asks DBDMap to look again, and <code>Alt+M</code> turns the map back on if you turned it off.</p>
+    </details>
+    <details>
+      <summary>My game isn't in English or French.</summary>
+      <p>Automatic detection reads the map names in English and French. With another game language, choose "Other" on the first launch and open maps with the search (<code>Alt+S</code>).</p>
+    </details>
+    <details>
+      <summary>Can I get banned for using it?</summary>
+      <p>DBDMap never interacts with the game process: no memory access, no injection, no input sent to the game. It works like a screen recorder with a picture on top. It shows information every player can already see on the Tab menu, and the code is open for anyone to check.</p>
+    </details>
+    <details>
+      <summary>Does DBDMap collect anything?</summary>
+      <p>No account, no telemetry, no personal data. At startup it asks GitHub for the latest version number, which you can turn off in Settings. Screen captures stay in memory.</p>
+    </details>
+    <details>
+      <summary>How do I get updates?</summary>
+      <p>When a new version is out, DBDMap tells you at startup and adds a Download item to its icon menu. Close DBDMap, replace your folder with the new one, and your settings are kept.</p>
+    </details>
+  </section>
+
+  <div class="final">
+    <h2>Your next match, with callouts.</h2>
+    <p>Free, open source, and ready in a minute.</p>
+    <a class="btn primary" href="https://github.com/Genesiith/DBDMap/releases/latest">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a1 1 0 011 1v9.59l3.3-3.3a1 1 0 111.4 1.42l-5 5a1 1 0 01-1.4 0l-5-5a1 1 0 111.4-1.42l3.3 3.3V4a1 1 0 011-1zM5 19a1 1 0 100 2h14a1 1 0 100-2H5z"/></svg>
+      Download DBDMap
+    </a>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="row">
+      <div>
+        <p><a href="https://github.com/Genesiith/DBDMap">GitHub</a> &nbsp; <a href="https://github.com/Genesiith/DBDMap/releases">Releases</a> &nbsp; <a href="https://github.com/Genesiith/DBDMap/issues">Report a problem</a> &nbsp; <a href="https://github.com/Genesiith/DBDMap/blob/main/docs/CODE_SIGNING.md">Code signing policy</a></p>
+        <p>Callout images by DbD League, SamoelColt, Hens333 (Trickster's map by Mistic), EagerFace, KaiserAleex and StanleyWav. All rights belong to their authors.</p>
+        <p>Source code under the MIT License. DBDMap is a fan-made tool, not affiliated with or endorsed by Behaviour Interactive. Dead by Daylight is a trademark of Behaviour Interactive Inc.</p>
+      </div>
+    </div>
+    <p class="fr" lang="fr">En français : DBDMap affiche la carte de callouts de ta partie de Dead by Daylight dès qu'elle commence. Télécharge le zip, dézippe-le, lance DBDMap.exe et choisis « Français ». Mets le jeu en Fenêtré sans bordure.</p>
+  </div>
+</footer>
+
+</body>
+</html>
