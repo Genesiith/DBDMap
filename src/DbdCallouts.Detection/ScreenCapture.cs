@@ -3,10 +3,6 @@ using DbdCallouts.Core.Imaging;
 
 namespace DbdCallouts.Detection;
 
-/// <summary>
-/// Capture d'une zone DE L'ÉCRAN (comme OBS en mode "capture d'écran"), via GDI/BitBlt sur le bureau.
-/// On ne touche jamais à la fenêtre ni au processus du jeu : on copie ce qui est affiché sur le moniteur.
-/// </summary>
 public static class ScreenCapture
 {
     public readonly record struct MonitorInfo(string DeviceName, int X, int Y, int Width, int Height, bool IsPrimary)
@@ -14,7 +10,6 @@ public static class ScreenCapture
         public override string ToString() => $"{DeviceName} {Width}x{Height}{(IsPrimary ? " (principal)" : "")}";
     }
 
-    /// <summary>Liste des écrans, en pixels physiques (l'appli est "Per-Monitor DPI aware").</summary>
     public static List<MonitorInfo> Monitors()
     {
         var result = new List<MonitorInfo>();
@@ -39,7 +34,6 @@ public static class ScreenCapture
             : monitors.FirstOrDefault(m => m.IsPrimary);
     }
 
-    /// <summary>Copie un rectangle de l'écran (coordonnées physiques du bureau virtuel).</summary>
     public static BgraImage Capture(int x, int y, int width, int height)
     {
         var screenDc = GetDC(IntPtr.Zero);
@@ -56,7 +50,7 @@ public static class ScreenCapture
             {
                 biSize = Marshal.SizeOf<BITMAPINFOHEADER>(),
                 biWidth = width,
-                biHeight = -height, // de haut en bas
+                biHeight = -height,
                 biPlanes = 1,
                 biBitCount = 32,
                 biCompression = 0,
@@ -65,7 +59,6 @@ public static class ScreenCapture
             if (GetDIBits(memDc, bitmap, 0, (uint)height, image.Pixels, ref header, 0) == 0)
                 throw new InvalidOperationException("GetDIBits a échoué.");
 
-            // GDI laisse l'alpha à 0 : on le force à opaque.
             for (var i = 3; i < image.Pixels.Length; i += 4) image.Pixels[i] = 255;
             return image;
         }

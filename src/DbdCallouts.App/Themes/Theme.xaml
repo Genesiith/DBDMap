@@ -1,7 +1,6 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
-    <!-- Palette : noir profond, rouge sang sombre, accents discrets. -->
     <Color x:Key="BgColor">#0D0D0F</Color>
     <Color x:Key="SurfaceColor">#151518</Color>
     <Color x:Key="Surface2Color">#1D1D21</Color>
@@ -28,10 +27,8 @@
     </LinearGradientBrush>
 
     <FontFamily x:Key="UiFont">Segoe UI Variable Text, Segoe UI</FontFamily>
-    <!-- Segoe UI Variable : police de Windows 11, nette et moderne (Segoe UI en secours sur Windows 10). -->
     <FontFamily x:Key="TitleFont">Segoe UI Variable Display, Segoe UI</FontFamily>
 
-    <!-- Logo DBDMap, version aux lettres claires pour les fenêtres sombres (512 px, réduit à l'affichage) -->
     <BitmapImage x:Key="LogoImage" UriSource="pack://application:,,,/Assets/DBDMap-light.png" DecodePixelWidth="128"/>
 
     <DropShadowEffect x:Key="SoftShadow" BlurRadius="24" ShadowDepth="0" Opacity="0.55" Color="Black"/>
@@ -57,14 +54,12 @@
         <Setter Property="TextWrapping" Value="Wrap"/>
     </Style>
 
-    <!-- Nom d'un réglage (interrupteur, choix) : un cran sous le titre d'un bloc (CardTitle). -->
     <Style x:Key="SettingLabel" TargetType="TextBlock">
         <Setter Property="FontSize" Value="13"/>
         <Setter Property="FontWeight" Value="SemiBold"/>
         <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
     </Style>
 
-    <!-- Touche de clavier (guide, recherche) -->
     <Style x:Key="KeyCap" TargetType="Border">
         <Setter Property="Background" Value="{StaticResource Surface2Brush}"/>
         <Setter Property="BorderBrush" Value="{StaticResource BorderBrush}"/>
@@ -81,7 +76,6 @@
         <Setter Property="VerticalAlignment" Value="Center"/>
     </Style>
 
-    <!-- Contour de focus au clavier (Tab) : visible seulement quand on navigue au clavier. -->
     <Style x:Key="FocusRing">
         <Setter Property="Control.Template">
             <Setter.Value>
@@ -103,7 +97,6 @@
         </Setter>
     </Style>
 
-    <!-- Bouton principal (rouge) -->
     <Style x:Key="PrimaryButton" TargetType="Button">
         <Setter Property="Foreground" Value="White"/>
         <Setter Property="Background" Value="{StaticResource AccentBrush}"/>
@@ -134,7 +127,6 @@
         </Setter>
     </Style>
 
-    <!-- Bouton secondaire (discret) -->
     <Style x:Key="GhostButton" TargetType="Button" BasedOn="{StaticResource PrimaryButton}">
         <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
         <Setter Property="Background" Value="{StaticResource Surface2Brush}"/>
@@ -158,7 +150,6 @@
         </Setter>
     </Style>
 
-    <!-- Bouton icône (fermer, etc.) -->
     <Style x:Key="IconButton" TargetType="Button">
         <Setter Property="Foreground" Value="{StaticResource MutedBrush}"/>
         <Setter Property="Width" Value="32"/>
@@ -182,7 +173,6 @@
         </Setter>
     </Style>
 
-    <!-- Champ texte -->
     <Style x:Key="DarkTextBox" TargetType="TextBox">
         <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
         <Setter Property="Background" Value="{StaticResource Surface2Brush}"/>
@@ -208,7 +198,6 @@
         </Setter>
     </Style>
 
-    <!-- Case d'un raccourci (réglages) : même allure qu'une touche, plus grande -->
     <Style x:Key="HotkeyBox" TargetType="TextBox">
         <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
         <Setter Property="Background" Value="{StaticResource Surface2Brush}"/>
@@ -245,7 +234,6 @@
         </Setter>
     </Style>
 
-    <!-- Interrupteur on/off -->
     <Style x:Key="ToggleSwitch" TargetType="CheckBox">
         <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
         <Setter Property="FontSize" Value="13"/>
@@ -280,7 +268,6 @@
         </Setter>
     </Style>
 
-    <!-- Choix en "pastilles" (packs, langue, rôle) -->
     <Style x:Key="PillRadio" TargetType="RadioButton">
         <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
         <Setter Property="FontSize" Value="13"/>
@@ -308,7 +295,6 @@
         </Setter>
     </Style>
 
-    <!-- Liste déroulante sombre -->
     <Style x:Key="DarkComboBoxItem" TargetType="ComboBoxItem">
         <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
         <Setter Property="Cursor" Value="Hand"/>
@@ -378,7 +364,6 @@
         </Setter>
     </Style>
 
-    <!-- Case à cocher sombre -->
     <Style x:Key="DarkCheckBox" TargetType="CheckBox">
         <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
         <Setter Property="FontSize" Value="13"/>
@@ -410,7 +395,6 @@
         </Setter>
     </Style>
 
-    <!-- Navigation latérale des réglages -->
     <Style x:Key="NavItem" TargetType="RadioButton">
         <Setter Property="Foreground" Value="{StaticResource MutedBrush}"/>
         <Setter Property="FontSize" Value="14"/>
@@ -444,7 +428,6 @@
         </Setter>
     </Style>
 
-    <!-- Carte de choix avec vignette (packs) -->
     <Style x:Key="PackCard" TargetType="RadioButton">
         <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
         <Setter Property="Margin" Value="0,0,10,10"/>
@@ -471,7 +454,6 @@
         </Setter>
     </Style>
 
-    <!-- Bloc de réglages groupés -->
     <Style x:Key="Card" TargetType="Border">
         <Setter Property="Background" Value="#101013"/>
         <Setter Property="BorderBrush" Value="{StaticResource BorderBrush}"/>
@@ -481,7 +463,6 @@
         <Setter Property="Margin" Value="0,0,0,12"/>
     </Style>
 
-    <!-- Liste de réglages : un groupe = un cadre, une ligne par réglage, séparées par un filet. -->
     <Style x:Key="GroupHeader" TargetType="TextBlock">
         <Setter Property="FontSize" Value="12"/>
         <Setter Property="FontWeight" Value="SemiBold"/>
@@ -504,7 +485,6 @@
         <Setter Property="BorderThickness" Value="0"/>
     </Style>
 
-    <!-- Choix à deux ou trois options côte à côte (rôle, langue) -->
     <Style x:Key="SegmentBar" TargetType="Border">
         <Setter Property="Background" Value="{StaticResource BgBrush}"/>
         <Setter Property="BorderBrush" Value="{StaticResource BorderBrush}"/>
@@ -550,7 +530,6 @@
         <Setter Property="Margin" Value="0,0,0,10"/>
     </Style>
 
-    <!-- Curseur -->
     <Style x:Key="SliderThumb" TargetType="Thumb">
         <Setter Property="Template">
             <Setter.Value>
@@ -595,7 +574,6 @@
         </Setter>
     </Style>
 
-    <!-- Barre de défilement fine -->
     <Style TargetType="ScrollBar">
         <Setter Property="Width" Value="6"/>
         <Setter Property="MinWidth" Value="6"/>
@@ -614,7 +592,6 @@
                         </Track.Thumb>
                     </Track>
                     <ControlTemplate.Triggers>
-                        <!-- Rien à faire défiler : la barre garde sa place mais ne se voit pas. -->
                         <Trigger Property="IsEnabled" Value="False">
                             <Setter TargetName="PART_Track" Property="Visibility" Value="Hidden"/>
                         </Trigger>

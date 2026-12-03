@@ -2,13 +2,11 @@
 
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
-    <!-- Windows 10 2004+ : nécessaire pour l'OCR intégré (étape b) et l'exclusion de capture. -->
     <TargetFramework>net8.0-windows10.0.19041.0</TargetFramework>
     <SupportedOSPlatformVersion>10.0.19041.0</SupportedOSPlatformVersion>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <UseWPF>true</UseWPF>
-    <!-- Uniquement pour l'icône de la zone de notification (NotifyIcon). -->
     <UseWindowsForms>true</UseWindowsForms>
     <AssemblyName>DBDMap</AssemblyName>
     <RootNamespace>DbdCallouts.App</RootNamespace>
@@ -19,7 +17,6 @@
     <Company>DBDMap</Company>
     <Copyright>Copyright (c) 2026 Genesiith</Copyright>
     <Version>1.1.12</Version>
-    <!-- WFAC010 concerne les applis WinForms ; ici c'est WPF, le manifeste DPI est voulu. -->
     <NoWarn>$(NoWarn);WFAC010</NoWarn>
   </PropertyGroup>
 
@@ -29,13 +26,11 @@
   </ItemGroup>
 
   <ItemGroup>
-    <!-- WinForms ne sert qu'à l'icône de notification : pas de usings globaux qui entrent en conflit avec WPF. -->
     <Using Remove="System.Windows.Forms" />
     <Using Remove="System.Drawing" />
   </ItemGroup>
 
   <ItemGroup>
-    <!-- Icône de l'exe, de la zone de notification et des fenêtres. -->
     <Resource Include="Assets\DBDMap.ico" />
     <Resource Include="Assets\DBDMap-light.png" />
   </ItemGroup>

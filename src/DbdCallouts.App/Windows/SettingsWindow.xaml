@@ -7,7 +7,6 @@
         ResizeMode="NoResize" Width="880" Height="660" WindowStartupLocation="CenterScreen"
         FontFamily="{StaticResource UiFont}" Foreground="{StaticResource TextBrush}">
     <Window.Resources>
-        <!-- Icône + texte d'un élément de navigation (l'icône prend la couleur du texte) -->
         <Style x:Key="NavIcon" TargetType="Path">
             <Setter Property="Width" Value="16"/>
             <Setter Property="Height" Value="16"/>
@@ -19,7 +18,6 @@
             <Setter Property="Stretch" Value="None"/>
             <Setter Property="Stroke" Value="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}"/>
         </Style>
-        <!-- Description sous le nom d'un réglage -->
         <Style x:Key="RowHint" TargetType="TextBlock" BasedOn="{StaticResource MutedText}">
             <Setter Property="Margin" Value="0,2,0,0"/>
         </Style>
@@ -33,7 +31,6 @@
                 <ColumnDefinition Width="*"/>
             </Grid.ColumnDefinitions>
 
-            <!-- ============ Barre latérale ============ -->
             <Border CornerRadius="14,0,0,14" Background="#0C0C0E" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,0,1,0">
                 <DockPanel Margin="14,18,14,16">
                     <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="6,0,0,24" Background="Transparent"
@@ -80,7 +77,6 @@
                 </DockPanel>
             </Border>
 
-            <!-- ============ Contenu ============ -->
             <Grid Grid.Column="1">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"/>
@@ -102,9 +98,7 @@
                 <ScrollViewer x:Name="ContentScroll" Grid.Row="1" VerticalScrollBarVisibility="Visible" Padding="28,0,22,6">
                     <Grid>
 
-                        <!-- ============ En partie ============ -->
                         <StackPanel x:Name="PanelGame">
-                            <!-- État de la détection, avec l'aperçu de la map -->
                             <Border Style="{StaticResource Group}">
                                 <Grid Margin="12">
                                     <Grid.ColumnDefinitions>
@@ -199,7 +193,6 @@
                             </Border>
                         </StackPanel>
 
-                        <!-- ============ La map ============ -->
                         <StackPanel x:Name="PanelMap" Visibility="Collapsed">
                             <TextBlock Style="{StaticResource GroupHeader}" Text="{app:T 'Image pack', 'Pack d\'images'}"/>
                             <Border Style="{StaticResource Group}">
@@ -274,7 +267,6 @@
                             </Border>
                         </StackPanel>
 
-                        <!-- ============ Raccourcis ============ -->
                         <StackPanel x:Name="PanelHotkeys" Visibility="Collapsed">
                             <Border Style="{StaticResource Group}" Margin="0,0,0,12">
                                 <StackPanel x:Name="HotkeyList"/>
@@ -285,7 +277,6 @@
                                     Click="OnResetHotkeys"/>
                         </StackPanel>
 
-                        <!-- ============ Application ============ -->
                         <StackPanel x:Name="PanelApp" Visibility="Collapsed">
                             <TextBlock Style="{StaticResource GroupHeader}" Text="{app:T 'Language and startup', 'Langue et démarrage'}"/>
                             <Border Style="{StaticResource Group}">

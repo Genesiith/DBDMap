@@ -1,13 +1,4 @@
-﻿# Génère le logo de DBDMap (monogramme D-M, rouge et noir) à partir des images de référence
-# de tools\logo, en 1024 px :
-#   DBDMap.png        lettres noires, pour les fonds clairs
-#   DBDMap-light.png  le même avec les lettres en blanc cassé, pour les fonds sombres
-# Sorties dans src\DbdCallouts.App\Assets :
-#   DBDMap.ico        16 à 256 px, lettres claires (exe, zone de notification, explorateur)
-#   DBDMap.png        512 px, lettres noires (README sur fond clair)
-#   DBDMap-light.png  512 px, lettres claires (fenêtres de l'appli, README sur fond sombre)
-# Usage : powershell -File tools\make-icon.ps1
-param([string]$Out = (Join-Path $PSScriptRoot "..\src\DbdCallouts.App\Assets"))
+﻿param([string]$Out = (Join-Path $PSScriptRoot "..\src\DbdCallouts.App\Assets"))
 
 Add-Type -AssemblyName System.Drawing
 New-Item -ItemType Directory -Force $Out | Out-Null
@@ -28,7 +19,6 @@ function Resize-Once([Drawing.Image]$src, [int]$size) {
     return $bmp
 }
 
-# Réduction par moitiés successives : plus net qu'un seul grand saut (1024 vers 16).
 function Resize([Drawing.Image]$src, [int]$size) {
     $cur = $src
     while ($cur.Width / 2 -ge $size) {
@@ -55,7 +45,6 @@ $pngs = foreach ($s in $sizes) {
     $bmp.Dispose()
 }
 
-# ICO avec des images PNG (format accepté par Windows Vista et plus).
 $ico = New-Object IO.MemoryStream
 $bw = New-Object IO.BinaryWriter $ico
 $bw.Write([UInt16]0); $bw.Write([UInt16]1); $bw.Write([UInt16]$sizes.Count)

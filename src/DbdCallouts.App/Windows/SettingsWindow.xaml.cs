@@ -25,7 +25,7 @@ public partial class SettingsWindow : Window
         VersionText.Text = $"Version {typeof(SettingsWindow).Assembly.GetName().Version?.ToString(3)}";
         BuildPackPills();
         MapsFolderText.Text = _app.MapsFolderPath ?? Loc.T("No folder chosen.", "Aucun dossier choisi.");
-        var editKey = _settings.Hotkeys.EditMode.Replace("+", "⁠+⁠"); // « Alt+E » ne se coupe pas en fin de ligne
+        var editKey = _settings.Hotkeys.EditMode.Replace("+", "⁠+⁠");
         EditHintText.Text = Loc.T(
             $"Drag the map to move it, pull the corner to resize it, mouse wheel for opacity. Shortcut: {editKey}.",
             $"Glisse la map pour la déplacer, tire le coin pour la redimensionner, molette pour l'opacité. Raccourci : {editKey}.");
@@ -53,7 +53,6 @@ public partial class SettingsWindow : Window
         BuildHotkeyRows();
         ShowHotkeyErrors(_app.HotkeyErrors);
 
-        // État de la détection, rafraîchi tant que la fenêtre est ouverte.
         var statusTimer = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
         statusTimer.Tick += (_, _) => UpdateStatus();
         statusTimer.Start();
@@ -67,9 +66,6 @@ public partial class SettingsWindow : Window
         };
     }
 
-    // ------------------------------------------------------------ navigation
-
-    /// <summary>Les rubriques, rangées par ce qu'on veut faire (et non par fonctionnement interne).</summary>
     public static readonly string[] SectionNames = { "PanelGame", "PanelMap", "PanelHotkeys", "PanelApp" };
 
     private static Dictionary<string, (string Title, string Description)> Sections => new()
@@ -92,14 +88,11 @@ public partial class SettingsWindow : Window
         ContentScroll?.ScrollToTop();
     }
 
-    /// <summary>Ouvre directement une section (ex. depuis le menu de l'icône).</summary>
     public void ShowSection(string panel)
     {
         foreach (var nav in new[] { NavGame, NavMap, NavHotkeys, NavApp })
             if ((string)nav.Tag == panel) nav.IsChecked = true;
     }
-
-    // ------------------------------------------------------------ détection
 
     private void UpdateStatus()
     {
@@ -132,7 +125,6 @@ public partial class SettingsWindow : Window
 
     private string? _previewPath;
 
-    /// <summary>Aperçu de la map en cours (ou de la dernière affichée), dans le pack choisi.</summary>
     private async void UpdatePreview(bool inMatch)
     {
         var map = _app.CurrentMap;
@@ -146,7 +138,6 @@ public partial class SettingsWindow : Window
         PreviewImage.Source = path is null ? null : await _app.Thumbnails.GetAsync(path, 300);
     }
 
-    /// <summary>Choix de l'écran du jeu (affiché seulement s'il y a plusieurs écrans).</summary>
     private void BuildMonitorChoices()
     {
         var monitors = DbdCallouts.Detection.ScreenCapture.Monitors();
@@ -189,13 +180,10 @@ public partial class SettingsWindow : Window
                        $"La map s'affiche à chaque partie. Tu joues Tueur ? {_settings.Hotkeys.ToggleRole} passe en mode Tueur."),
         };
 
-    // ------------------------------------------------------------ packs
-
     private void BuildPackPills()
     {
         PackPanel.Children.Clear();
         var total = _app.Catalog.Maps.Count;
-        // Même map dans chaque carte, pour comparer les styles d'un coup d'œil.
         var sample = _app.Catalog.Maps.FirstOrDefault(m => _app.Packs.Packs.All(p => _app.Packs.Get(p, m.Id).Any()));
 
         foreach (var pack in _app.Packs.Packs)
@@ -297,8 +285,6 @@ public partial class SettingsWindow : Window
         _app.Toast(Loc.T($"{_app.Packs.Packs.Count} pack(s) found.", $"{_app.Packs.Packs.Count} pack(s) trouvé(s)."));
     }
 
-    // ------------------------------------------------------------ affichage
-
     private void OnLanguageChanged(object sender, RoutedEventArgs e)
     {
         if (_loading) return;
@@ -313,12 +299,12 @@ public partial class SettingsWindow : Window
         var language = UiLangFr.IsChecked == true ? Loc.French : Loc.English;
         if (language == Loc.Language) return;
         _settings.UiLanguage = language;
-        _app.Restart(); // les textes sont fixés au démarrage
+        _app.Restart();
     }
 
     private void OnOpacityChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
     {
-        if (OpacityValue is null) return; // pendant le chargement du XAML
+        if (OpacityValue is null) return;
         OpacityValue.Text = $"{Math.Round(e.NewValue * 100)} %";
         if (_loading) return;
         _settings.Overlay.Opacity = Math.Round(e.NewValue, 2);
@@ -344,7 +330,7 @@ public partial class SettingsWindow : Window
 
     private void OnEditPosition(object sender, RoutedEventArgs e)
     {
-        Close(); // laisse la place pour déplacer la map
+        Close();
         _app.ToggleEditMode();
     }
 
@@ -367,8 +353,6 @@ public partial class SettingsWindow : Window
         UpdateRoleHint();
         _app.SettingsChanged();
     }
-
-    // ------------------------------------------------------------ raccourcis
 
     private static (string Key, string Label)[] HotkeyLabels => new[]
     {
@@ -482,8 +466,6 @@ public partial class SettingsWindow : Window
         ShowHotkeyErrors(_app.ApplyHotkeys());
     }
 
-    // ------------------------------------------------------------ général
-
     private void UpdateUpdateStatus()
     {
         var current = UpdateChecker.CurrentVersion.ToString(3);
@@ -528,8 +510,6 @@ public partial class SettingsWindow : Window
         _settings.StartWithWindows = enabled;
         _app.SettingsChanged();
     }
-
-    // ------------------------------------------------------------ fenêtre
 
     private void OnTitleBarDrag(object sender, MouseButtonEventArgs e)
     {

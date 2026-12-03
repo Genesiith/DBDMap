@@ -14,10 +14,6 @@ using DbdCallouts.Core.Settings;
 
 namespace DbdCallouts.App.Windows;
 
-/// <summary>
-/// La fenêtre qui affiche la map par-dessus le jeu. Elle est séparée du jeu, toujours au premier plan,
-/// les clics la traversent et elle ne prend jamais le focus.
-/// </summary>
 public partial class OverlayWindow : Window
 {
     private readonly OverlaySettings _settings;
@@ -29,10 +25,8 @@ public partial class OverlayWindow : Window
     private bool _dragging;
     private Point _dragStart;
 
-    /// <summary>Position, taille ou opacité modifiées à la souris (pour sauvegarder les réglages).</summary>
     public event Action? GeometryChanged;
 
-    /// <summary>Vrai quand l'overlay est (ou devient) visible.</summary>
     public bool IsShown { get; private set; }
     public bool IsEditMode => _editMode;
 
@@ -56,7 +50,6 @@ public partial class OverlayWindow : Window
         ResizeGrip.DragDelta += OnResize;
         ResizeGrip.DragCompleted += (_, _) => SaveGeometry();
 
-        // La fenêtre native existe dès le départ (sans être affichée) : l'animation marche dès la 1re map.
         new WindowInteropHelper(this).EnsureHandle();
     }
 
@@ -72,7 +65,6 @@ public partial class OverlayWindow : Window
 
     private static IntPtr WndProc(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
     {
-        // Un clic (en mode édition) ne doit jamais activer l'overlay ni retirer le focus au jeu.
         if (msg == NativeMethods.WM_MOUSEACTIVATE)
         {
             handled = true;
@@ -81,9 +73,6 @@ public partial class OverlayWindow : Window
         return IntPtr.Zero;
     }
 
-    // ---------------------------------------------------------------- contenu
-
-    /// <summary>Affiche une image (déjà préparée), ou un message à la place.</summary>
     public void SetImage(ImageSource? image, string? message = null)
     {
         MapImage.Source = image;
@@ -91,15 +80,12 @@ public partial class OverlayWindow : Window
         MessageBox.Visibility = string.IsNullOrEmpty(message) ? Visibility.Collapsed : Visibility.Visible;
     }
 
-    // ---------------------------------------------------------------- apparition / disparition
-
     public void FadeIn()
     {
         IsShown = true;
-        _fadeVersion++; // annule un fondu de disparition en cours
+        _fadeVersion++;
         if (_suppressed)
         {
-            // Jeu en arrière-plan : la map est "affichée" mais reste cachée jusqu'au retour dans le jeu.
             Root.BeginAnimation(OpacityProperty, null);
             Root.Opacity = 1;
             return;
@@ -110,13 +96,6 @@ public partial class OverlayWindow : Window
         Animate(1, 160, () => { });
     }
 
-    /// <summary>
-    /// Apparition animée : la map arrive au centre de l'écran en grand, dévoilée par un trait lumineux rouge
-    /// qui la balaie en diagonale (flou qui se dissipe, léger rebond), reste un instant,
-    /// puis glisse et rétrécit jusqu'à sa place. C'est la fenêtre de l'overlay
-    /// elle-même qui bouge et se dessine (rien n'est dessiné dans le jeu). Annulée proprement par un FadeOut
-    /// ou un autre FadeIn.
-    /// </summary>
     public void Reveal()
     {
         if (_editMode || _suppressed || _hwnd == IntPtr.Zero || MapImage.Source is null)
@@ -131,19 +110,16 @@ public partial class OverlayWindow : Window
         ApplyGeometry();
         var target = new Rect(Left, Top, Width, Height);
 
-        // Écran qui contient la place de la map (en pixels physiques), ramené en unités WPF.
         var dpi = VisualTreeHelper.GetDpi(this);
         var physical = new System.Drawing.Rectangle((int)(target.X * dpi.DpiScaleX), (int)(target.Y * dpi.DpiScaleY),
             (int)(target.Width * dpi.DpiScaleX), (int)(target.Height * dpi.DpiScaleY));
         var area = System.Windows.Forms.Screen.FromRectangle(physical).WorkingArea;
         var screen = new Rect(area.X / dpi.DpiScaleX, area.Y / dpi.DpiScaleY, area.Width / dpi.DpiScaleX, area.Height / dpi.DpiScaleY);
 
-        // Au centre : environ 1,7× plus grande, sans dépasser 70 % de l'écran.
         var zoom = Math.Max(1, Math.Min(1.7, Math.Min(screen.Height * 0.7 / target.Height, screen.Width * 0.6 / target.Width)));
         var center = new Rect(screen.X + (screen.Width - target.Width * zoom) / 2, screen.Y + (screen.Height - target.Height * zoom) / 2,
                               target.Width * zoom, target.Height * zoom);
 
-        // Effets, seulement le temps de l'animation (retirés à la fin : la map posée ne coûte rien de plus).
         var blur = new BlurEffect { Radius = 18, KernelType = KernelType.Gaussian };
         var wipe = new LinearGradientBrush { StartPoint = new Point(0, 0), EndPoint = new Point(1, 1) };
         wipe.GradientStops.Add(new GradientStop(Colors.Black, 0));
@@ -174,7 +150,6 @@ public partial class OverlayWindow : Window
         {
             if (version != _fadeVersion)
             {
-                // Interrompue (cachée ou réaffichée entre-temps) : la fenêtre reprend sa place.
                 SnapToPlace();
                 return;
             }
@@ -187,7 +162,6 @@ public partial class OverlayWindow : Window
                 Place(Scale(center, 0.86 + 0.14 * EaseOutBack(p)));
                 blur.Radius = 18 * (1 - EaseOut(Math.Min(1, p * 1.25)));
 
-                // Le trait part du coin en haut à gauche et dévoile la map derrière lui.
                 var front = -0.2 + 1.45 * EaseInOutSine(p);
                 SetStops(wipe, front - 0.07, front + 0.05);
                 SetStops(sweep, front - 0.11, front - 0.035, front, front + 0.035, front + 0.09);
@@ -231,10 +205,6 @@ public partial class OverlayWindow : Window
     private EventHandler? _revealFrame;
     private bool _suppressed;
 
-    /// <summary>
-    /// Cache la map tant que le jeu n'est pas la fenêtre au premier plan (navigateur, Discord...),
-    /// sans oublier qu'elle est affichée : elle revient dès qu'on retourne dans le jeu.
-    /// </summary>
     public void SetSuppressed(bool suppressed)
     {
         if (suppressed == _suppressed) return;
@@ -243,7 +213,7 @@ public partial class OverlayWindow : Window
 
         if (suppressed)
         {
-            _fadeVersion++; // interrompt une animation d'apparition en cours
+            _fadeVersion++;
             SnapToPlace();
             Root.BeginAnimation(OpacityProperty, null);
             Root.Opacity = 1;
@@ -261,11 +231,6 @@ public partial class OverlayWindow : Window
         }
     }
 
-    /// <summary>
-    /// Fin (ou arrêt) de l'animation : la fenêtre reprend exactement sa place. L'animation l'a déplacée
-    /// directement côté Windows, donc on la replace aussi côté Windows : WPF ne le refait pas si Left, Top,
-    /// Width et Height n'ont pas changé.
-    /// </summary>
     private void SnapToPlace()
     {
         StopReveal();
@@ -299,7 +264,7 @@ public partial class OverlayWindow : Window
     private static double EaseInOutSine(double p) => -(Math.Cos(Math.PI * p) - 1) / 2;
     private static double EaseOutBack(double p)
     {
-        const double c1 = 1.1, c3 = c1 + 1; // petit rebond (~3 %)
+        const double c1 = 1.1, c3 = c1 + 1;
         return 1 + c3 * Math.Pow(p - 1, 3) + c1 * Math.Pow(p - 1, 2);
     }
     private static double EaseInOut(double p) => p < 0.5 ? 4 * p * p * p : 1 - Math.Pow(-2 * p + 2, 3) / 2;
@@ -311,10 +276,9 @@ public partial class OverlayWindow : Window
         var version = ++_fadeVersion;
         Animate(0, 220, () =>
         {
-            // Si l'overlay a été réaffiché pendant le fondu, on ne le cache pas.
             if (version != _fadeVersion) return;
             _topmostTimer.Stop();
-            Hide(); // une fenêtre cachée ne coûte rien au jeu
+            Hide();
         });
     }
 
@@ -328,8 +292,6 @@ public partial class OverlayWindow : Window
         Root.BeginAnimation(OpacityProperty, animation);
     }
 
-    // ---------------------------------------------------------------- mode édition
-
     public void SetEditMode(bool enabled)
     {
         _editMode = enabled;
@@ -339,7 +301,6 @@ public partial class OverlayWindow : Window
 
         if (_hwnd != IntPtr.Zero)
         {
-            // En édition la fenêtre reçoit la souris ; sinon les clics la traversent jusqu'au jeu.
             if (enabled) NativeMethods.SetExtendedStyle(_hwnd, 0, NativeMethods.WS_EX_TRANSPARENT);
             else NativeMethods.SetExtendedStyle(_hwnd, NativeMethods.WS_EX_TRANSPARENT, 0);
         }
@@ -397,8 +358,6 @@ public partial class OverlayWindow : Window
         GeometryChanged?.Invoke();
     }
 
-    // ---------------------------------------------------------------- réglages
-
     public void ApplyGeometry()
     {
         Width = Math.Max(MinWidth, _settings.Width);
@@ -410,7 +369,6 @@ public partial class OverlayWindow : Window
         var left = _settings.Left ?? work.Right - Width - 24;
         var top = _settings.Top ?? work.Top + 90;
 
-        // Position sauvegardée hors écran (écran débranché...) : on revient à la position par défaut.
         if (!screen.IntersectsWith(new Rect(left, top, Width, Height)) || left + 60 > screen.Right || top + 40 > screen.Bottom)
         {
             left = work.Right - Width - 24;

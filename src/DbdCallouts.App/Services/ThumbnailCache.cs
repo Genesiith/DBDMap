@@ -3,10 +3,6 @@ using System.Windows.Media.Imaging;
 
 namespace DbdCallouts.App.Services;
 
-/// <summary>
-/// Petites vignettes des images de maps (recherche, choix du pack). Décodées en arrière-plan à la taille
-/// voulue (quelques Ko chacune) et gardées en mémoire.
-/// </summary>
 public sealed class ThumbnailCache
 {
     private readonly ConcurrentDictionary<string, Task<BitmapSource?>> _cache = new();
@@ -14,7 +10,6 @@ public sealed class ThumbnailCache
     public Task<BitmapSource?> GetAsync(string path, int pixelWidth) =>
         _cache.GetOrAdd($"{pixelWidth}|{path}", _ => Task.Run(() => Load(path, pixelWidth)));
 
-    /// <summary>Vignette déjà prête (sinon null, sans attendre).</summary>
     public BitmapSource? TryGet(string path, int pixelWidth) =>
         _cache.TryGetValue($"{pixelWidth}|{path}", out var task) && task.IsCompletedSuccessfully ? task.Result : null;
 
@@ -36,7 +31,7 @@ public sealed class ThumbnailCache
         }
         catch
         {
-            return null; // WebP non pris en charge, fichier abîmé... : pas de vignette, sans gêner le reste
+            return null;
         }
     }
 }

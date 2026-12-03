@@ -2,10 +2,6 @@ using System.Runtime.InteropServices;
 
 namespace DbdCallouts.App.Native;
 
-/// <summary>
-/// Appels Windows utilisés par l'appli. Aucun ne touche au processus du jeu :
-/// ils ne concernent que nos propres fenêtres et des informations système.
-/// </summary>
 internal static class NativeMethods
 {
     public const int GWL_EXSTYLE = -20;
@@ -55,7 +51,6 @@ internal static class NativeMethods
     [return: MarshalAs(UnmanagedType.Bool)]
     public static extern bool SetWindowPos(IntPtr hWnd, IntPtr hWndInsertAfter, int x, int y, int cx, int cy, uint uFlags);
 
-    // État "plein écran" global de Windows : ne lit rien du jeu, c'est le shell qui répond.
     public enum QueryUserNotificationState
     {
         NotPresent = 1,
@@ -74,7 +69,6 @@ internal static class NativeMethods
     [return: MarshalAs(UnmanagedType.Bool)]
     public static extern bool DestroyIcon(IntPtr hIcon);
 
-    /// <summary>Ajoute/retire des styles étendus sur une de NOS fenêtres.</summary>
     public static void SetExtendedStyle(IntPtr hwnd, int add, int remove)
     {
         var style = (long)GetWindowLongPtr(hwnd, GWL_EXSTYLE);
@@ -82,17 +76,14 @@ internal static class NativeMethods
         SetWindowLongPtr(hwnd, GWL_EXSTYLE, new IntPtr(style));
     }
 
-    /// <summary>Remet la fenêtre au premier plan (topmost) sans l'activer ni voler le focus.</summary>
     public const uint SWP_NOZORDER = 0x0004;
 
-    /// <summary>Déplace et redimensionne en un seul appel (pixels physiques), sans activer la fenêtre.</summary>
     public static void MoveResizeNoActivate(IntPtr hwnd, int x, int y, int width, int height) =>
         SetWindowPos(hwnd, IntPtr.Zero, x, y, width, height, SWP_NOZORDER | SWP_NOACTIVATE | SWP_NOOWNERZORDER);
 
     public static void BringToTopNoActivate(IntPtr hwnd) =>
         SetWindowPos(hwnd, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE | SWP_NOOWNERZORDER);
 
-    /// <summary>Vrai si une appli tourne en plein écran exclusif Direct3D (overlay impossible par-dessus).</summary>
     public static bool IsExclusiveFullscreenRunning() =>
         SHQueryUserNotificationState(out var state) == 0 && state == QueryUserNotificationState.RunningD3DFullScreen;
 }

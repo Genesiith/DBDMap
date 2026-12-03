@@ -14,6 +14,24 @@ Réglages et logs : `%AppData%\DBDMap` (repris automatiquement de l'ancien dossi
 Outils de test de l'exe : `DBDMap.exe --selftest <capture>` (OCR complet, résultat dans le log),
 `--render-ui <dossier> [--lang fr]` (captures des fenêtres), `--demo-reveal <id>` (animation), `--welcome`.
 
+## Publier une version (GitHub Actions)
+
+1. Monter `<Version>` dans `src/DbdCallouts.App/DbdCallouts.App.csproj`, commiter, puis pousser un tag `vX.Y.Z`.
+2. `.github/workflows/release.yml` compile l'exe sur les serveurs de GitHub, le signe avec SignPath (si configuré),
+   reprend les images de callouts de la dernière release publiée, et crée une release **brouillon** avec le zip.
+   Le texte du brouillon vient de `.github/release-notes.md` : il reste à remplir « Changes in », puis à publier.
+3. « Run workflow » depuis l'onglet Actions : même build, le zip est seulement gardé comme artefact téléchargeable.
+
+Signature SignPath : elle est ignorée tant que ces valeurs ne sont pas définies dans le dépôt
+(Settings > Secrets and variables > Actions) :
+
+| Type | Nom | Exemple |
+|---|---|---|
+| Secret | `SIGNPATH_API_TOKEN` | |
+| Variable | `SIGNPATH_ORGANIZATION_ID` | |
+| Variable | `SIGNPATH_PROJECT_SLUG` | `DBDMap` |
+| Variable | `SIGNPATH_SIGNING_POLICY_SLUG` | `release-signing` |
+
 ## Règle anti-cheat (Easy Anti-Cheat)
 
 L'appli **n'interagit jamais avec le processus du jeu** : pas de lecture/écriture mémoire, pas d'injection,

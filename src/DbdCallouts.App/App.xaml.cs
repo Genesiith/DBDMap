@@ -18,8 +18,6 @@ public partial class App : Application
     {
         base.OnStartup(e);
 
-        // Désinstaller (liste des applications de Windows) : passe avant le verrou d'instance unique,
-        // l'appli peut être lancée en même temps (elle sera fermée par la désinstallation).
         if (e.Args.Contains("--uninstall"))
         {
             Uninstall();
@@ -28,20 +26,18 @@ public partial class App : Application
 
         AppInfo.MigrateLegacyData();
         _singleInstance = new Mutex(initiallyOwned: true, MutexName, out var isFirst);
-        // Redémarrage (changement de langue) : l'ancienne instance est en train de se fermer, on l'attend un peu.
         if (!isFirst && e.Args.Contains("--restart"))
         {
             try { isFirst = _singleInstance.WaitOne(TimeSpan.FromSeconds(8)); }
             catch (AbandonedMutexException) { isFirst = true; }
         }
 
-        // Outils de dev (captures, démo, auto-test) : ils peuvent tourner à côté de l'appli déjà lancée.
         if (e.Args.Any(a => a is "--render-ui" or "--demo-reveal" or "--selftest")) isFirst = true;
 
         Log.Init(Path.Combine(SettingsStore.DefaultDirectory, "logs"));
         _controller = new AppController();
         Loc.Language = _controller.Settings.UiLanguage ?? Loc.English;
-        var langIndex = Array.IndexOf(e.Args, "--lang"); // outil de dev : forcer la langue sans toucher aux réglages
+        var langIndex = Array.IndexOf(e.Args, "--lang");
         if (langIndex >= 0 && langIndex + 1 < e.Args.Length) Loc.Language = e.Args[langIndex + 1];
 
         if (!isFirst)
@@ -58,12 +54,10 @@ public partial class App : Application
         DispatcherUnhandledException += (_, args) =>
         {
             Log.Error("Erreur non gérée", args.Exception);
-            args.Handled = true; // on ne plante pas en pleine partie
+            args.Handled = true;
         };
         AppDomain.CurrentDomain.UnhandledException += (_, args) => Log.Error("Erreur fatale", args.ExceptionObject as Exception);
 
-        // Outil de dev : --selftest <capture> lance la détection complète (OCR compris) sur une image, écrit le résultat
-        // dans le log et quitte. Sert à vérifier l'exe publié sans lancer le jeu.
         var selftestIndex = Array.IndexOf(e.Args, "--selftest");
         if (selftestIndex >= 0 && selftestIndex + 1 < e.Args.Length)
         {
@@ -72,11 +66,10 @@ public partial class App : Application
         }
 
         var renderIndex = Array.IndexOf(e.Args, "--render-ui");
-        var demoIndex = Array.IndexOf(e.Args, "--demo-reveal"); // outil de dev : joue l'animation d'apparition
-        var welcome = e.Args.Contains("--welcome");            // outil de dev : réaffiche l'écran de bienvenue
+        var demoIndex = Array.IndexOf(e.Args, "--demo-reveal");
+        var welcome = e.Args.Contains("--welcome");
 
-        // Premier lancement : choix de la langue de l'appli et de celle du jeu, puis le petit guide.
-        var showGuide = e.Args.Contains("--guide"); // outil de dev : réaffiche le guide
+        var showGuide = e.Args.Contains("--guide");
         if ((_controller.Settings.UiLanguage is null || welcome) && renderIndex < 0 && demoIndex < 0)
         {
             var window = new WelcomeWindow(_controller.Settings);
@@ -95,7 +88,6 @@ public partial class App : Application
         if (renderIndex < 0 && demoIndex < 0)
         {
             StartMenuShortcut.Refresh(_controller.Settings.StartMenuShortcut);
-            // Nouvelle installation (ou réinstallation) avec des réglages gardés : pas d'accueil, mais le guide.
             if (UninstallRegistration.Refresh()) showGuide = true;
             ListenForQuit();
         }
@@ -111,7 +103,6 @@ public partial class App : Application
             _ = DemoAndQuit(e.Args[demoIndex + 1]);
     }
 
-    /// <summary>La désinstallation demande à DBDMap lancé de se fermer proprement (icône retirée, réglages enregistrés).</summary>
     private void ListenForQuit()
     {
         var quit = new EventWaitHandle(false, EventResetMode.AutoReset, Uninstaller.QuitEventName);
@@ -181,7 +172,7 @@ public partial class App : Application
     protected override void OnExit(ExitEventArgs e)
     {
         _controller?.Dispose();
-        try { _singleInstance?.ReleaseMutex(); } catch { /* pas propriétaire */ }
+        try { _singleInstance?.ReleaseMutex(); } catch {  }
         _singleInstance?.Dispose();
         Log.Info("Arrêt.");
         base.OnExit(e);

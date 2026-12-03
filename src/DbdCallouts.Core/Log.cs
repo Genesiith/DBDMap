@@ -1,6 +1,5 @@
 namespace DbdCallouts.Core;
 
-/// <summary>Journal texte minimal (fichier app.log), sans dépendance.</summary>
 public static class Log
 {
     private static readonly object Gate = new();
@@ -12,11 +11,10 @@ public static class Log
         _path = Path.Combine(directory, "app.log");
         try
         {
-            // On garde le fichier petit : au-delà de 2 Mo, on repart de zéro (l'ancien devient app.old.log).
             if (File.Exists(_path) && new FileInfo(_path).Length > 2_000_000)
                 File.Move(_path, Path.Combine(directory, "app.old.log"), overwrite: true);
         }
-        catch { /* ignoré */ }
+        catch {  }
     }
 
     public static void Info(string message) => Write("INFO", message);
@@ -30,7 +28,7 @@ public static class Log
         if (_path is null) return;
         lock (Gate)
         {
-            try { File.AppendAllText(_path, line + Environment.NewLine); } catch { /* ignoré */ }
+            try { File.AppendAllText(_path, line + Environment.NewLine); } catch {  }
         }
     }
 }

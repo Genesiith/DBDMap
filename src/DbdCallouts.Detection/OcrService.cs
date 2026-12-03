@@ -6,7 +6,6 @@ using Windows.Media.Ocr;
 
 namespace DbdCallouts.Detection;
 
-/// <summary>OCR intégré à Windows (Windows.Media.Ocr) : rien à installer, tout reste sur le PC.</summary>
 public sealed class OcrService
 {
     private readonly OcrEngine _engine;
@@ -22,10 +21,6 @@ public sealed class OcrService
     public static IReadOnlyList<string> AvailableLanguages() =>
         OcrEngine.AvailableRecognizerLanguages.Select(l => l.LanguageTag).ToList();
 
-    /// <summary>
-    /// Moteur pour la langue du jeu ("en" / "fr") si elle est installée dans Windows,
-    /// sinon celui des langues du profil (les noms de maps sont en alphabet latin : ça marche aussi).
-    /// </summary>
     public static OcrService Create(string preferredLanguage)
     {
         var tag = OcrEngine.AvailableRecognizerLanguages
@@ -38,7 +33,6 @@ public sealed class OcrService
         return new OcrService(engine);
     }
 
-    /// <summary>Lignes de texte lues dans l'image.</summary>
     public async Task<IReadOnlyList<string>> ReadLinesAsync(BgraImage image)
     {
         var max = (int)OcrEngine.MaxImageDimension;

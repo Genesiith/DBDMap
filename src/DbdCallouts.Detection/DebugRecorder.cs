@@ -3,10 +3,6 @@ using DbdCallouts.Core;
 
 namespace DbdCallouts.Detection;
 
-/// <summary>
-/// Mode debug : enregistre chaque zone lue (image), le texte reconnu, la map choisie et son score,
-/// dans logs\debug\&lt;date&gt;\. Les anciennes sessions sont supprimées (on en garde 5).
-/// </summary>
 public sealed class DebugRecorder
 {
     private const int MaxImagesPerSession = 600;
@@ -23,7 +19,7 @@ public sealed class DebugRecorder
         Directory.CreateDirectory(debugRoot);
         foreach (var old in Directory.GetDirectories(debugRoot).OrderByDescending(d => d).Skip(SessionsToKeep - 1))
         {
-            try { Directory.Delete(old, recursive: true); } catch { /* ignoré */ }
+            try { Directory.Delete(old, recursive: true); } catch {  }
         }
         _folder = Path.Combine(debugRoot, DateTime.Now.ToString("yyyy-MM-dd_HH-mm-ss"));
         Directory.CreateDirectory(_folder);
@@ -54,6 +50,6 @@ public sealed class DebugRecorder
         if (decision is not null) sb.AppendLine("  >>> " + decision);
 
         try { await File.AppendAllTextAsync(_logPath, sb.ToString()); }
-        catch { /* ignoré */ }
+        catch {  }
     }
 }

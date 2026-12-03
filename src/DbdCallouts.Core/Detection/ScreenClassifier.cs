@@ -5,15 +5,11 @@ namespace DbdCallouts.Core.Detection;
 public enum ScreenKind
 {
     Unknown,
-    /// <summary>Lobby / menu principal : PLAY, READY, CANCEL...</summary>
     Lobby,
-    /// <summary>Fin de partie : CONTINUE.</summary>
     EndGame,
-    /// <summary>Menu Tab en partie : QUIT.</summary>
     InGameMenu,
 }
 
-/// <summary>Reconnaît le type d'écran d'après le texte du bouton en bas à droite (EN et FR).</summary>
 public static class ScreenClassifier
 {
     private static readonly (ScreenKind Kind, string Word)[] Keywords =
@@ -26,10 +22,6 @@ public static class ScreenClassifier
         (ScreenKind.InGameMenu, "QUIT"), (ScreenKind.InGameMenu, "QUITTER"),
     };
 
-    /// <summary>
-    /// Bouton « BACK [ESC] » en bas à gauche : présent dans tous les menus (lobby, boutique, menu Tab...),
-    /// jamais pendant l'intro de partie. Sert à ralentir la détection quand on est dans les menus.
-    /// </summary>
     public static bool HasBackButton(IEnumerable<string> lines)
     {
         foreach (var line in lines)
@@ -54,7 +46,6 @@ public static class ScreenClassifier
             var folded = TextNormalizer.Fold(line);
             if (folded.Length == 0) continue;
 
-            // Chaque mot et chaque paire de mots consécutifs, pour "STARTS IN 00:44".
             var words = folded.Split(' ', StringSplitOptions.RemoveEmptyEntries);
             var pieces = words.Concat(words.Zip(words.Skip(1), (a, b) => a + " " + b));
 
@@ -63,7 +54,6 @@ public static class ScreenClassifier
                 foreach (var (kind, keyword) in Keywords)
                 {
                     var score = Fuzzy.Ratio(piece, TextNormalizer.Fold(keyword));
-                    // Mots courts (PLAY, QUIT) : une seule lettre d'écart tolérée.
                     var threshold = keyword.Length <= 5 ? 0.75 : 0.8;
                     if (score >= threshold && score > bestScore)
                     {

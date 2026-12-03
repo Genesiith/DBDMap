@@ -4,11 +4,6 @@ using DbdCallouts.Core;
 
 namespace DbdCallouts.App.Services;
 
-/// <summary>
-/// Au lancement, demande à GitHub quelle est la dernière version publiée de DBDMap.
-/// Une seule requête vers api.github.com, sans aucune donnée personnelle (pas d'identifiant, pas de statistiques).
-/// Désactivable dans Réglages > Application.
-/// </summary>
 public sealed class UpdateChecker
 {
     public sealed record Release(Version Version, string Url);
@@ -16,7 +11,6 @@ public sealed class UpdateChecker
     private static readonly string LatestReleaseApi =
         $"https://api.github.com/repos/{AppInfo.RepositoryOwner}/{AppInfo.RepositoryName}/releases/latest";
 
-    /// <summary>Nouvelle version trouvée (null si à jour ou pas encore vérifié).</summary>
     public Release? Available { get; private set; }
 
     public static Version CurrentVersion => typeof(UpdateChecker).Assembly.GetName().Version ?? new Version(0, 0);
@@ -40,7 +34,7 @@ public sealed class UpdateChecker
         }
         catch (Exception ex)
         {
-            Log.Info("Vérification des mises à jour impossible : " + ex.Message); // hors ligne, GitHub indisponible…
+            Log.Info("Vérification des mises à jour impossible : " + ex.Message);
             return null;
         }
     }

@@ -15,7 +15,6 @@
                 <RowDefinition Height="Auto"/>
             </Grid.RowDefinitions>
 
-            <!-- Barre de titre -->
             <Grid Background="Transparent" MouseLeftButtonDown="OnDrag">
                 <Border BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,0,0,1" Padding="12,0,6,0" Height="36">
                     <Grid>
@@ -32,7 +31,6 @@
                 </Border>
             </Grid>
 
-            <!-- Corps : comment ça marche, puis les raccourcis -->
             <Grid Grid.Row="1" Margin="24,20,24,22">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/>
@@ -54,7 +52,6 @@
                 </StackPanel>
             </Grid>
 
-            <!-- Pied -->
             <Border Grid.Row="2" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,1,0,0" Background="#111114"
                     CornerRadius="0,0,14,14" Padding="16,11">
                 <Grid>

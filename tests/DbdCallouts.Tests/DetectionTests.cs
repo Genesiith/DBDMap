@@ -77,7 +77,7 @@ public class DetectionStateMachineTests
     }
 
     [Fact]
-    public void EscMenu_InGame_DoesNotHide() // QUIT est dans le menu Tab : on reste en partie
+    public void EscMenu_InGame_DoesNotHide()
     {
         _machine.Process(Intro("COAL TOWER", "THE MACMILLAN ESTATE"));
         _machine.Process(Screen(ScreenKind.InGameMenu));
@@ -102,7 +102,6 @@ public class DetectionStateMachineTests
     [InlineData(ScreenKind.EndGame)]
     public void EscMenuZone_WithoutQuitButton_IsIgnored(ScreenKind screen)
     {
-        // Écran de fin de partie : « ROYAUME - MAP » est au même endroit, mais ce n'est pas le menu Tab.
         var e = _machine.Process(new Observation
         {
             EscMenu = _matcher.Match("SLEEPLESS DISTRICT - TRICKSTERS DELUSION"),

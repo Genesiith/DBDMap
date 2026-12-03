@@ -8,10 +8,10 @@ public class RoleClassifierTests
     [Theory]
     [InlineData(true, "TAB MATCH DETAILS")]
     [InlineData(true, "TAB", "MATCH DETAILS", "17:04")]
-    [InlineData(true, "MATCH DETAlLS")]          // OCR approximatif
+    [InlineData(true, "MATCH DETAlLS")]
     [InlineData(true, "TAB MATCH DETAILS 01.ALL")]
     [InlineData(true, "DÉTAILS DE LA PARTIE")]
-    [InlineData(false, "TAB ABANDON")]           // visible par les deux camps
+    [InlineData(false, "TAB ABANDON")]
     [InlineData(false, "17:04", "90 fps", "01.ALL")]
     [InlineData(false, "BOLD +6")]
     [InlineData(false)]

@@ -8,12 +8,6 @@ using DbdCallouts.Detection;
 
 namespace DbdCallouts.App.Services;
 
-/// <summary>
-/// Boucle de détection, en arrière-plan :
-/// - toutes les 2 s, regarde si le jeu tourne (liste des processus, nom seulement) ;
-/// - seulement si oui : capture quelques zones de l'écran, OCR, et décisions via la machine d'états.
-/// Les événements (map trouvée, fin de partie) sont renvoyés à l'interface.
-/// </summary>
 public sealed class DetectionService : IDisposable
 {
     private readonly AppSettings _settings;
@@ -30,9 +24,7 @@ public sealed class DetectionService : IDisposable
     private long _tick;
     private Task? _loop;
 
-    /// <summary>Appelé hors du thread de l'interface.</summary>
     public event Action<DetectionEvent>? DetectionEvent;
-    /// <summary>Changement d'état (pour l'icône / les réglages). Appelé hors du thread de l'interface.</summary>
     public event Action<string>? StatusChanged;
 
     public string Status { get; private set; } = "démarrage";
@@ -47,19 +39,16 @@ public sealed class DetectionService : IDisposable
 
     public void Start() => _loop = Task.Run(RunAsync);
 
-    /// <summary>Oublie la map en cours et relit l'écran tout de suite.</summary>
     public void Redetect()
     {
         _restartRequested = true;
         _wake.Release();
     }
 
-    /// <summary>La langue du jeu a changé : l'OCR sera recréé dans la bonne langue au prochain tour.</summary>
     public void RecreateAnalyzer() => _recreateAnalyzer = true;
 
     private volatile bool _recreateAnalyzer;
 
-    /// <summary>À appeler quand le mode debug est activé/désactivé.</summary>
     public void DebugModeChanged() => _debug = null;
 
     private async Task RunAsync()
@@ -91,7 +80,6 @@ public sealed class DetectionService : IDisposable
             return 1000;
         }
 
-        // 1) Le jeu tourne-t-il ? (vérifié toutes les 2 s)
         if (DateTime.UtcNow - _lastProcessCheck > TimeSpan.FromSeconds(2) || !_gameRunning)
         {
             _lastProcessCheck = DateTime.UtcNow;
@@ -106,7 +94,6 @@ public sealed class DetectionService : IDisposable
             return 2000;
         }
 
-        // Jeu en arrière-plan (bureau, navigateur, réglages...) : l'écran ne montre pas le jeu, on ne lit rien.
         if (!GameProcess.IsForeground(_game))
         {
             SetStatus("jeu en arrière-plan");
@@ -121,7 +108,6 @@ public sealed class DetectionService : IDisposable
             Log.Info("Nouvelle détection demandée.");
         }
 
-        // 2) Lecture de l'écran.
         if (_recreateAnalyzer)
         {
             _recreateAnalyzer = false;
@@ -133,7 +119,6 @@ public sealed class DetectionService : IDisposable
         var inMatch = _machine.State == DetectionState.InMatch;
         _tick++;
 
-        // En partie : le bouton en bas à droite à chaque fois (fin de partie), le menu Tab une fois sur deux.
         var analysis = await _analyzer.AnalyzeAsync(source,
             readIntro: !inMatch,
             readEscMenu: !inMatch || _tick % 2 == 0,
@@ -147,7 +132,6 @@ public sealed class DetectionService : IDisposable
             _ => "recherche de la map",
         });
 
-        // 3) Mode debug : images des zones + texte lu + décision.
         if (_settings.DebugMode)
         {
             try
@@ -164,8 +148,6 @@ public sealed class DetectionService : IDisposable
 
         Emit(detectionEvent);
         if (_machine.State == DetectionState.InMatch) return _settings.Detection.InMatchIntervalMs;
-        // Dans les menus (lobby, boutique...), l'intro ne peut pas apparaître d'un coup : on lit moins souvent.
-        // Entre le lobby et l'intro, il y a toujours l'écran de chargement, lu au rythme normal.
         return analysis.Observation.MenuVisible ? _settings.Detection.MenuIntervalMs : _settings.Detection.SearchIntervalMs;
     }
 
@@ -199,7 +181,7 @@ public sealed class DetectionService : IDisposable
     public void Dispose()
     {
         _stop.Cancel();
-        try { _loop?.Wait(1500); } catch { /* ignoré */ }
+        try { _loop?.Wait(1500); } catch {  }
         _stop.Dispose();
     }
 }

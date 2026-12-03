@@ -1,9 +1,4 @@
 {
-  // Base des maps de Dead by Daylight.
-  // - en / fr : noms exacts affichés par le jeu (écran d'intro et menu Tab).
-  // - aliases : autres écritures que l'OCR peut rencontrer.
-  // - fileAliases : noms de fichiers d'images utilisés par certains packs (jamais utilisés pour l'OCR).
-  // Nouveau chapitre : ajouter le royaume (si nouveau) et la map ici, puis déposer l'image dans maps/packs/<Pack>/.
   "version": 1,
   "updated": "2026-12-01",
   "realms": [

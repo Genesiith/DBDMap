@@ -4,7 +4,6 @@ using DbdCallouts.Core.Matching;
 
 namespace DbdCallouts.Detection;
 
-/// <summary>D'où viennent les images : l'écran (en jeu) ou un fichier (outil de test).</summary>
 public interface IFrameSource
 {
     int Width { get; }
@@ -12,7 +11,6 @@ public interface IFrameSource
     BgraImage Crop(RelativeRect zone);
 }
 
-/// <summary>Zones capturées directement sur un écran : seuls les petits rectangles utiles sont copiés.</summary>
 public sealed class ScreenFrameSource : IFrameSource
 {
     private readonly ScreenCapture.MonitorInfo _monitor;
@@ -38,11 +36,8 @@ public sealed class ImageFrameSource : IFrameSource
 
 public enum OcrMode
 {
-    /// <summary>OCR sur l'image telle quelle uniquement.</summary>
     Direct,
-    /// <summary>OCR sur le texte blanc isolé uniquement.</summary>
     MaskOnly,
-    /// <summary>Image telle quelle, puis texte isolé si la première lecture n'a rien donné d'utile.</summary>
     Fallback,
 }
 
@@ -55,7 +50,6 @@ public sealed class FrameAnalysis
     public TimeSpan Duration { get; init; }
 }
 
-/// <summary>Capture les zones utiles, les lit par OCR, et en déduit map / type d'écran.</summary>
 public sealed class FrameAnalyzer
 {
     private readonly OcrService _ocr;
@@ -63,12 +57,10 @@ public sealed class FrameAnalyzer
     private readonly Func<IReadOnlyDictionary<string, RelativeRect>> _zones;
     private readonly Dictionary<string, (byte[] Fingerprint, IReadOnlyList<string> Lines)> _cache = new();
 
-    /// <summary>Écart d'empreinte en dessous duquel une zone est considérée inchangée (pas de nouvel OCR).</summary>
     public double UnchangedThreshold { get; set; } = 2.5;
 
     public OcrMode Mode { get; set; } = OcrMode.Fallback;
 
-    /// <summary>En dessous de cette part de pixels "texte blanc", la zone n'est pas lue.</summary>
     public double MinWhiteTextRatio { get; set; } = 0.0015;
 
     public FrameAnalyzer(OcrService ocr, Func<MapMatcher> matcher, Func<IReadOnlyDictionary<string, RelativeRect>> zones)
@@ -80,21 +72,14 @@ public sealed class FrameAnalyzer
 
     public void ClearCache() => _cache.Clear();
 
-    /// <summary>Nombre d'appels OCR depuis la création (pour mesurer le coût de la détection).</summary>
     public int OcrCalls { get; private set; }
 
-    /// <summary>Agrandissement imposé avant l'OCR (tests) ; sinon <see cref="ScaleFor"/>.</summary>
     public double? ScaleOverride { get; set; }
 
-    /// <summary>Lecture de secours (texte isolé) une fois sur deux quand la 1re lecture n'est pas prometteuse.</summary>
     public bool ThrottleRescue { get; set; } = true;
 
     private long _frame;
 
-    /// <param name="readRoleCue">
-    /// Lire l'indice « TAB MATCH DETAILS » en haut à droite (outil en ligne de commande seulement) :
-    /// le Survivant l'a aussi désormais, l'appli ne s'en sert donc plus pour deviner le rôle.
-    /// </param>
     public async Task<FrameAnalysis> AnalyzeAsync(IFrameSource source, bool readIntro, bool readEscMenu, bool readBottomRight,
         bool readRoleCue = false)
     {
@@ -104,9 +89,6 @@ public sealed class FrameAnalyzer
 
         _frame++;
 
-        // Lecture d'une zone : OCR direct, puis si ça n'a rien donné d'utile, OCR sur le texte blanc isolé.
-        // Cette 2e lecture est faite à chaque fois si la 1re est prometteuse (rien lu, ou un nom presque reconnu),
-        // sinon une fois sur deux seulement : c'est elle qui coûte le plus dans les menus et en partie.
         async Task<IReadOnlyList<string>> Read(string zone, Func<IReadOnlyList<string>, bool> isUseful,
             Func<IReadOnlyList<string>, bool>? isPromising = null)
         {
@@ -122,10 +104,8 @@ public sealed class FrameAnalyzer
             }
 
             var lines = new List<string>();
-            // Écran noir ou aucun pixel de texte blanc : rien à lire, on économise l'OCR.
             if (crop.MeanLuminance() >= 4 && crop.WhiteTextRatio() >= MinWhiteTextRatio)
             {
-                // Le texte du menu Tab est 2 fois plus petit que celui de l'intro : on l'agrandit un peu plus.
                 var scale = (ScaleOverride ?? ScaleFor(source.Height)) * (zone == Zones.EscMenu ? 4.0 / 3 : 1);
                 var scaled = crop.Scale(scale);
                 if (Mode != OcrMode.MaskOnly)
@@ -152,11 +132,8 @@ public sealed class FrameAnalyzer
         var screen = ScreenKind.Unknown;
 
         if (readBottomRight)
-            // Rien lu sur le bouton : il est peut-être rouge (PLAY du lobby tueur), la lecture du texte isolé est utile.
             screen = ScreenClassifier.Classify(await Read(Zones.BottomRight, l => ScreenClassifier.Classify(l) != ScreenKind.Unknown,
                 l => l.Count == 0));
-        // Une lecture de nom de map n'est "suffisante" que si elle est quasi certaine ; sinon la 2e lecture
-        // (texte isolé) peut faire mieux, et le matcher garde la meilleure des deux.
         bool Certain(IReadOnlyList<string> l) => matcher.Match(l) is { Accepted: true, Score: >= 0.95 };
         bool NearlyAName(IReadOnlyList<string> l) => matcher.Match(l).Top.FirstOrDefault()?.Score >= 0.6;
         var menuVisible = false;
@@ -175,8 +152,6 @@ public sealed class FrameAnalyzer
             esc = matcher.Match(escLines);
         }
 
-        // Un nom lu dans la zone du menu Tab ne vaut que si le menu est ouvert (QUIT en bas à droite) :
-        // on vérifie le bouton, même quand il n'était pas prévu de le lire.
         var escTitle = esc is { Accepted: true } || UnknownMapDetector.LooksLikeEscMenuTitle(escLines);
         if (!readBottomRight && escTitle)
             screen = ScreenClassifier.Classify(await Read(Zones.BottomRight, l => ScreenClassifier.Classify(l) != ScreenKind.Unknown,
@@ -200,10 +175,6 @@ public sealed class FrameAnalyzer
         };
     }
 
-    /// <summary>
-    /// L'OCR de Windows lit bien un texte d'environ 30-60 px de haut : on agrandit sous la 4K.
-    /// (1080p : ×1,5 lit aussi bien que ×2 sur toutes les captures de test, pour ~35 % de calcul en moins.)
-    /// </summary>
     public static double ScaleFor(int frameHeight) => frameHeight switch
     {
         <= 800 => 2.0,

@@ -5,7 +5,6 @@ using Windows.Storage.Streams;
 
 namespace DbdCallouts.Detection;
 
-/// <summary>Lecture/écriture d'images via WIC (PNG, JPG, WebP si l'extension Windows est installée...).</summary>
 public static class ImageFiles
 {
     public static async Task<BgraImage> LoadAsync(string path)

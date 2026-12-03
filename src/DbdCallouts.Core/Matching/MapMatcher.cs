@@ -5,15 +5,10 @@ namespace DbdCallouts.Core.Matching;
 
 public sealed class MatcherOptions
 {
-    /// <summary>Score minimal pour accepter une map.</summary>
     public double MinScore { get; set; } = 0.82;
-    /// <summary>Écart minimal avec la 2e map la plus proche (sauf si le score est quasi parfait).</summary>
     public double MinMargin { get; set; } = 0.04;
-    /// <summary>Au-dessus de ce score, l'écart n'est plus exigé.</summary>
     public double CertainScore { get; set; } = 0.97;
-    /// <summary>Score minimal pour qu'une ligne soit considérée comme un nom de royaume.</summary>
     public double RealmScore { get; set; } = 0.85;
-    /// <summary>Bonus/malus selon que la map appartient au royaume lu à l'écran.</summary>
     public double SameRealmBonus { get; set; } = 0.03;
     public double OtherRealmPenalty { get; set; } = 0.06;
 }
@@ -37,10 +32,6 @@ public sealed class MatchResult
             : $"{(Accepted ? "OK" : "REFUSÉ")} {Map.En} score={Score:0.000} écart={Margin:0.000} ({Reason})";
 }
 
-/// <summary>
-/// Retrouve la map à partir des lignes de texte lues par l'OCR. Tolérant aux fautes de lecture,
-/// il donne un score de confiance et refuse de répondre quand c'est ambigu.
-/// </summary>
 public sealed class MapMatcher
 {
     private static readonly Regex Separator = new(@"\s+[-–—:|]\s+", RegexOptions.Compiled);
@@ -85,8 +76,6 @@ public sealed class MapMatcher
         if (candidates.Count == 0)
             return new MatchResult { Reason = "aucun texte lu" };
 
-        // 1) Repérer les lignes qui sont des noms de royaume, pour ne pas les prendre pour des maps
-        //    (en FR, "Forêt profonde de Dvarka" contient "Forêt profonde" = Shelter Woods).
         RealmEntry? realm = null;
         double realmScore = 0;
         var mapLines = new List<string>();
@@ -106,7 +95,6 @@ public sealed class MapMatcher
             }
         }
 
-        // 2) Meilleur score par map.
         var perMap = new Dictionary<MapEntry, MatchCandidate>();
         foreach (var text in mapLines)
         {
@@ -126,8 +114,6 @@ public sealed class MapMatcher
         var ranked = perMap.Values.OrderByDescending(c => c.Score).ToList();
         var top = ranked.FirstOrDefault();
 
-        // 3) Royaume lu mais nom de map illisible : si le royaume n'a qu'une seule map, on la déduit.
-        //    Pas si un autre nom est bien lisible mais inconnu : c'est sans doute une nouvelle map de ce royaume.
         var legibleUnknownName = mapLines.Any(text =>
             text.Count(char.IsLetter) >= 6 && _mapNames.Max(n => NameScore(text, n.Folded)) < 0.55);
         if ((top is null || top.Score < _options.MinScore) && realm is { Maps.Count: 1 } && !legibleUnknownName)
@@ -183,12 +169,6 @@ public sealed class MapMatcher
         };
     }
 
-    /// <summary>
-    /// Score d'une ligne lue face à un nom connu. Si la ligne est plus longue que le nom,
-    /// on cherche le nom à l'intérieur (texte parasite autour), avec une petite pénalité.
-    /// Si elle est plus courte, seule la comparaison globale compte : un morceau de nom
-    /// ("RACCOON CITY") ne doit pas valoir le nom entier.
-    /// </summary>
     private static double NameScore(string text, string name)
     {
         var ratio = Fuzzy.Ratio(text, name);
@@ -209,7 +189,6 @@ public sealed class MapMatcher
         return (best, bestScore);
     }
 
-    /// <summary>Lignes, morceaux séparés par " - " (menu Tab) et paires de lignes consécutives (noms sur 2 lignes).</summary>
     private static List<string> BuildCandidates(IEnumerable<string> lines)
     {
         var folded = new List<string>();

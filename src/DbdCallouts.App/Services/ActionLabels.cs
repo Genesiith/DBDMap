@@ -2,9 +2,6 @@ using DbdCallouts.Core;
 
 namespace DbdCallouts.App.Services;
 
-/// <summary>
-/// Noms des actions à raccourci, les mêmes partout (guide, réglages, menu de l'icône, messages de conflit).
-/// </summary>
 public static class ActionLabels
 {
     public static string ToggleOverlay => Loc.T("Map on / off", "Activer / désactiver la map");

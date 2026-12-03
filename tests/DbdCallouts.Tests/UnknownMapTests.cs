@@ -41,7 +41,7 @@ public class UnknownMapTests
     }
 
     [Fact]
-    public void Intro_NoRealm_IsNotReported() // texte quelconque (astuce de chargement…) : pas d'alerte
+    public void Intro_NoRealm_IsNotReported()
     {
         string[] lines = { "Hooks can be sabotaged with a toolbox", "TIP" };
         Assert.Null(UnknownMapDetector.FromIntro(lines, _matcher.Match(lines)));

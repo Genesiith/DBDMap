@@ -6,12 +6,6 @@ using DbdCallouts.Core.Detection;
 using DbdCallouts.Core.Imaging;
 using DbdCallouts.Detection;
 
-// Outil de test en ligne de commande (sans jeu, sans interface).
-//   dbdcallouts-cli scan   [dossier maps]          -> rapport des packs d'images
-//   dbdcallouts-cli match  "ligne 1" "ligne 2" ... -> teste le matching sur du texte
-//   dbdcallouts-cli search "coa"                   -> teste la recherche manuelle
-// L'étape (b) ajoutera : detect <dossier de captures>
-
 Console.OutputEncoding = System.Text.Encoding.UTF8;
 
 if (args.Length == 0)
@@ -52,7 +46,6 @@ switch (args[0])
         return await Bench(catalog, args.Skip(1).ToArray());
     case "bg":
     {
-        // bg <dossier de sortie> : applique le retrait de fond à toutes les images des packs.
         var output = args.Length > 1 ? args[1] : Path.Combine(Path.GetTempPath(), "dbdcallouts-bg");
         var index = PackIndex.Scan(Path.Combine(mapsFolder, MapsFolder.PacksFolderName), catalog);
         foreach (var pack in index.Packs)
@@ -90,8 +83,6 @@ switch (args[0])
         return 1;
 }
 
-// bench <fichiers...> : coût d'un tick de détection "recherche de map" (comme dans le lobby / les menus),
-// écran supposé animé (pas de cache). Affiche le temps moyen, le temps CPU et le nombre d'OCR par tick.
 static async Task<int> Bench(MapCatalog catalog, string[] files)
 {
     const int Iterations = 12;
@@ -114,7 +105,7 @@ static async Task<int> Bench(MapCatalog catalog, string[] files)
         var source = new ImageFrameSource(image);
 
         analyzer.ClearCache();
-        await analyzer.AnalyzeAsync(source, true, true, false); // échauffement
+        await analyzer.AnalyzeAsync(source, true, true, false);
 
         var calls = analyzer.OcrCalls;
         process.Refresh();
@@ -134,8 +125,6 @@ static async Task<int> Bench(MapCatalog catalog, string[] files)
     return 0;
 }
 
-// detect <dossier ou fichier> [--crops <dossier>] [--lang en|fr]
-// Lance la même analyse que l'appli sur des captures d'écran, sans jouer.
 static async Task<int> Detect(MapCatalog catalog, string[] args)
 {
     if (args.Length == 0)
@@ -179,7 +168,6 @@ static async Task<int> Detect(MapCatalog catalog, string[] args)
             continue;
         }
 
-        // --height 1080 : simule une autre résolution (les captures 4K réduites en 1080p, par exemple).
         if (height is not null && image.Height != height) image = image.Scale((double)height / image.Height);
         analyzer.ClearCache();
         var analysis = await analyzer.AnalyzeAsync(new ImageFrameSource(image), readIntro: true, readEscMenu: true, readBottomRight: true, readRoleCue: true);

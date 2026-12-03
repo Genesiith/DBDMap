@@ -4,19 +4,10 @@ using Microsoft.Win32;
 
 namespace DbdCallouts.App.Services;
 
-/// <summary>
-/// Inscrit DBDMap dans la liste des applications de Windows (Paramètres > Applications, Programmes et fonctionnalités),
-/// pour l'utilisateur seulement (pas besoin de droits admin). Clic droit sur DBDMap dans le menu Démarrer, puis
-/// Désinstaller, mène à cette liste ; « Désinstaller » y lance « DBDMap.exe --uninstall ».
-/// </summary>
 public static class UninstallRegistration
 {
     private const string KeyPath = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\" + AppInfo.Name;
 
-    /// <summary>
-    /// Crée ou met à jour l'inscription (l'exe a pu être déplacé ou mis à jour). Renvoie true si DBDMap n'était pas
-    /// inscrit : première installation, ou réinstallation après une désinstallation.
-    /// </summary>
     public static bool Refresh()
     {
         try

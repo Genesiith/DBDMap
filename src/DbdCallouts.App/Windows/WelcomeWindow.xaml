@@ -22,7 +22,6 @@
                 <RowDefinition Height="Auto"/>
             </Grid.RowDefinitions>
 
-            <!-- Barre de titre -->
             <Grid Background="Transparent" MouseLeftButtonDown="OnDrag">
                 <Border BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,0,0,1" Padding="12,0,6,0" Height="36">
                     <Grid>
@@ -39,7 +38,6 @@
                 </Border>
             </Grid>
 
-            <!-- Corps : colonne produit à gauche, réglages à droite -->
             <Grid Grid.Row="1">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="170"/>
@@ -59,7 +57,6 @@
                 <StackPanel Grid.Column="1" Margin="24,20,24,20">
                     <TextBlock x:Name="Heading" FontFamily="{StaticResource TitleFont}" FontWeight="SemiBold" FontSize="16" Margin="0,0,0,16"/>
 
-                    <!-- Mêmes lignes que dans les Réglages : nom à gauche, choix à droite -->
                     <Border Style="{StaticResource Group}" Margin="0">
                         <StackPanel>
                             <Border Style="{StaticResource RowFirst}">
@@ -101,7 +98,6 @@
                         </StackPanel>
                     </Border>
 
-                    <!-- Consigne indispensable : encadrée pour qu'on ne la rate pas -->
                     <Border Margin="0,14,0,0" Padding="12,10" CornerRadius="7" Background="{StaticResource Surface2Brush}"
                             BorderBrush="{StaticResource BorderBrush}" BorderThickness="1">
                         <DockPanel>
@@ -116,7 +112,6 @@
                 </StackPanel>
             </Grid>
 
-            <!-- Pied -->
             <Border Grid.Row="2" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,1,0,0" Background="#111114"
                     CornerRadius="0,0,14,14" Padding="16,11">
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">

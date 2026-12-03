@@ -32,7 +32,6 @@ public class BackgroundRemoverTests
     [Fact]
     public void PatternedBackground_IsRemoved_AndMapKept()
     {
-        // Fond bleu nuit avec des "croix" plus claires (comme Hens333), carte claire cernée de noir.
         var img = Filled(200, 200, (38, 42, 68));
         for (var k = 0; k < 200; k += 25) Rect(img, k, k / 2, k + 8, k / 2 + 3, (78, 84, 130));
         Rect(img, 48, 48, 152, 152, (0, 0, 0));
@@ -43,7 +42,7 @@ public class BackgroundRemoverTests
         Assert.True(result.Applied, result.Reason);
         Assert.Equal(0, Alpha(img, 5, 190));
         Assert.Equal(255, Alpha(img, 100, 100));
-        Assert.Equal(255, Alpha(img, 49, 100)); // contour conservé
+        Assert.Equal(255, Alpha(img, 49, 100));
         Assert.InRange(result.CropX, 40, 48);
         Assert.InRange(result.CropWidth, 104, 120);
     }
@@ -51,7 +50,6 @@ public class BackgroundRemoverTests
     [Fact]
     public void ImageWithoutUniformBorder_IsLeftUntouched()
     {
-        // Rendu "3D" : chaque pixel du bord a une couleur différente.
         var img = new BgraImage(120, 120);
         var rng = new Random(1);
         rng.NextBytes(img.Pixels);

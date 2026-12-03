@@ -1,6 +1,5 @@
 namespace DbdCallouts.Core.Imaging;
 
-/// <summary>Rectangle en coordonnées relatives (0..1), indépendant de la résolution.</summary>
 public sealed record RelativeRect(double X, double Y, double Width, double Height)
 {
     public (int X, int Y, int Width, int Height) ToPixels(int imageWidth, int imageHeight)
@@ -15,7 +14,6 @@ public sealed record RelativeRect(double X, double Y, double Width, double Heigh
     }
 }
 
-/// <summary>Image en mémoire, pixels BGRA 8 bits (4 octets par pixel, sans marge de ligne).</summary>
 public sealed class BgraImage
 {
     public int Width { get; }
@@ -45,7 +43,6 @@ public sealed class BgraImage
         return result;
     }
 
-    /// <summary>Agrandissement bilinéaire (l'OCR lit mieux les petits textes agrandis).</summary>
     public BgraImage Scale(double factor)
     {
         if (Math.Abs(factor - 1) < 0.01) return this;
@@ -87,7 +84,6 @@ public sealed class BgraImage
         return result;
     }
 
-    /// <summary>Petite empreinte en niveaux de gris, pour savoir si une zone a changé depuis la dernière lecture.</summary>
     public byte[] Fingerprint(int columns = 48, int rows = 12)
     {
         var result = new byte[columns * rows];
@@ -112,7 +108,6 @@ public sealed class BgraImage
         return result;
     }
 
-    /// <summary>Différence moyenne (0..255) entre deux empreintes.</summary>
     public static double FingerprintDistance(byte[]? a, byte[]? b)
     {
         if (a is null || b is null || a.Length != b.Length) return 255;
@@ -121,10 +116,6 @@ public sealed class BgraImage
         return (double)sum / a.Length;
     }
 
-    /// <summary>
-    /// Isole le texte blanc/gris clair du jeu : pixels clairs et peu colorés -> noir, tout le reste -> blanc.
-    /// Aide l'OCR quand le texte est posé sur un décor chargé (herbe, bouton rouge...).
-    /// </summary>
     public BgraImage ToWhiteTextMask(int minLuminance = 165, int maxSaturation = 70)
     {
         var result = new BgraImage(Width, Height);
@@ -144,10 +135,6 @@ public sealed class BgraImage
         return result;
     }
 
-    /// <summary>
-    /// Part de pixels "texte blanc du jeu" (clairs et peu colorés), sur un échantillon.
-    /// Quasi nulle -> aucun texte possible, inutile de lancer l'OCR.
-    /// </summary>
     public double WhiteTextRatio(int minLuminance = 165, int maxSaturation = 70)
     {
         var hits = 0;
@@ -163,7 +150,6 @@ public sealed class BgraImage
         return (double)hits / Math.Max(1, count);
     }
 
-    /// <summary>Luminosité moyenne (0..255) : une image presque noire ne vaut pas la peine d'être lue.</summary>
     public double MeanLuminance()
     {
         long sum = 0;

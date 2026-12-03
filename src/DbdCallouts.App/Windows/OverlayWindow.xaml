@@ -8,9 +8,7 @@
         ResizeMode="NoResize" MinWidth="140" MinHeight="140"
         FontFamily="{StaticResource UiFont}">
     <Grid x:Name="Root" Opacity="0">
-        <!-- Juste l'image : le nom de la map est déjà dessus. -->
         <Image x:Name="MapImage" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality"/>
-        <!-- Animation d'apparition : trait lumineux qui balaie la map (découpé à la forme de l'image) -->
         <Rectangle x:Name="SweepLayer" Visibility="Collapsed" IsHitTestVisible="False"/>
 
         <Border x:Name="MessageBox" Visibility="Collapsed" HorizontalAlignment="Center" VerticalAlignment="Center"
@@ -20,7 +18,6 @@
                        TextAlignment="Center" FontSize="13"/>
         </Border>
 
-        <!-- Mode édition : cadre rouge, zone de déplacement, poignée de redimensionnement -->
         <Border x:Name="EditLayer" CornerRadius="10" BorderThickness="2" BorderBrush="{StaticResource AccentHotBrush}"
                 Background="#33000000" Visibility="Collapsed" Cursor="SizeAll">
             <Border VerticalAlignment="Bottom" HorizontalAlignment="Center" Margin="12,0,12,14"

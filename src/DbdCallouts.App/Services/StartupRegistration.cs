@@ -3,12 +3,10 @@ using DbdCallouts.Core;
 
 namespace DbdCallouts.App.Services;
 
-/// <summary>"Lancer avec Windows" via la clé Run de l'utilisateur (pas besoin de droits admin).</summary>
 public static class StartupRegistration
 {
     private const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
     private const string ValueName = AppInfo.Name;
-
 
     public static bool IsEnabled()
     {
@@ -33,10 +31,6 @@ public static class StartupRegistration
         }
     }
 
-    /// <summary>
-    /// Au démarrage : si le lancement avec Windows est activé, la clé pointe vers l'exe actuel
-    /// (l'exe a pu être déplacé, ou une version portant un ancien nom était inscrite).
-    /// </summary>
     public static void Refresh(bool wanted)
     {
         if (wanted) Set(true);
@@ -47,7 +41,7 @@ public static class StartupRegistration
                 using var key = Registry.CurrentUser.CreateSubKey(RunKey);
                 foreach (var legacy in AppInfo.LegacyNames) key.DeleteValue(legacy, throwOnMissingValue: false);
             }
-            catch { /* ignoré */ }
+            catch {  }
         }
     }
 }

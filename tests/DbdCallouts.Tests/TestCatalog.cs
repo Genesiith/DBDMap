@@ -3,7 +3,6 @@ using DbdCallouts.Core.Catalog;
 
 namespace DbdCallouts.Tests;
 
-/// <summary>Charge le vrai maps.json du dépôt (les tests valident donc aussi la base).</summary>
 public static class TestCatalog
 {
     private static readonly Lazy<MapCatalog> Lazy = new(() =>

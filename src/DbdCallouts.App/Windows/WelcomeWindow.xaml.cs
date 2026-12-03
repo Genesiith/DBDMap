@@ -6,11 +6,6 @@ using DbdCallouts.Core.Settings;
 
 namespace DbdCallouts.App.Windows;
 
-/// <summary>
-/// Premier lancement : langue de l'appli (anglais par défaut), langue du jeu, lancement avec Windows.
-/// La détection automatique ne marche que si le jeu est en anglais ou en français ;
-/// pour une autre langue, elle est désactivée et la recherche manuelle reste disponible.
-/// </summary>
 public partial class WelcomeWindow : Window
 {
     private const int GameOther = 2;
@@ -61,7 +56,6 @@ public partial class WelcomeWindow : Window
     {
         _settings.UiLanguage = UiLanguageBox.SelectedIndex == 1 ? Loc.French : Loc.English;
         _settings.MapNameLanguage = GameLanguageBox.SelectedIndex == 1 ? "fr" : "en";
-        // Jeu dans une autre langue : la détection ne peut pas lire les noms, on la coupe.
         _settings.Detection.Enabled = GameLanguageBox.SelectedIndex != GameOther;
         _settings.StartWithWindows = StartWithWindowsBox.IsChecked == true;
         DialogResult = true;

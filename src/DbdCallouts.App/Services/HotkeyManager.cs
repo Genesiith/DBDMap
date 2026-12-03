@@ -5,7 +5,6 @@ using DbdCallouts.Core;
 
 namespace DbdCallouts.App.Services;
 
-/// <summary>Combinaison de touches, ex. "Ctrl+Alt+M".</summary>
 public readonly record struct HotkeyGesture(ModifierKeys Modifiers, Key Key)
 {
     public static bool TryParse(string? text, out HotkeyGesture gesture)
@@ -51,10 +50,6 @@ public readonly record struct HotkeyGesture(ModifierKeys Modifiers, Key Key)
     }
 }
 
-/// <summary>
-/// Raccourcis globaux via RegisterHotKey (API Windows standard, pas de hook clavier bas niveau).
-/// Les messages arrivent sur une fenêtre invisible qui nous appartient.
-/// </summary>
 public sealed class HotkeyManager : IDisposable
 {
     private readonly HwndSource _source;
@@ -70,14 +65,13 @@ public sealed class HotkeyManager : IDisposable
         _source.AddHook(WndProc);
     }
 
-    /// <summary>Remplace tous les raccourcis. Renvoie les noms de ceux qui n'ont pas pu être enregistrés.</summary>
     public IReadOnlyList<string> SetAll(IEnumerable<(string Name, string Gesture, Action Action)> hotkeys)
     {
         _definitions.Clear();
         var invalid = new List<string>();
         foreach (var (name, text, action) in hotkeys)
         {
-            if (string.IsNullOrWhiteSpace(text)) continue; // raccourci désactivé
+            if (string.IsNullOrWhiteSpace(text)) continue;
             if (HotkeyGesture.TryParse(text, out var gesture)) _definitions.Add((name, gesture, action));
             else invalid.Add(Core.Loc.T($"{name} ({text}: invalid combination)", $"{name} ({text} : combinaison invalide)"));
         }
@@ -85,7 +79,6 @@ public sealed class HotkeyManager : IDisposable
         return invalid;
     }
 
-    /// <summary>Coupe temporairement les raccourcis (pendant la saisie d'un raccourci dans les réglages).</summary>
     public void Suspend()
     {
         if (_suspended) return;

@@ -6,16 +6,11 @@ using DbdCallouts.Core;
 
 namespace DbdCallouts.App.Services;
 
-/// <summary>
-/// Raccourci "DBDMap" dans le menu Démarrer de l'utilisateur (pas besoin de droits admin) :
-/// touche Windows puis "DBDMap" pour lancer l'appli. Recréé au lancement s'il manque ou si l'exe a été déplacé.
-/// </summary>
 public static class StartMenuShortcut
 {
     public static string ShortcutPath => Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.Programs), AppInfo.Name + ".lnk");
 
-    /// <summary>Crée ou met à jour le raccourci (ou le supprime si <paramref name="wanted"/> est faux).</summary>
     public static void Refresh(bool wanted)
     {
         try

@@ -9,11 +9,6 @@ using DbdCallouts.Core.Imaging;
 
 namespace DbdCallouts.App.Services;
 
-/// <summary>
-/// Prépare les images de maps : décodage, retrait du fond (option), recadrage.
-/// Le résultat détouré est mis en cache sur disque (%LocalAppData%\DbdCallouts\cache) :
-/// le calcul n'est fait qu'une fois par image.
-/// </summary>
 public sealed class MapImageCache
 {
     private const int MaxPixelWidth = 1600;
@@ -24,7 +19,6 @@ public sealed class MapImageCache
     private readonly ConcurrentDictionary<string, Task<BitmapSource>> _memory = new();
     private readonly ConcurrentQueue<string> _memoryOrder = new();
 
-    /// <summary>Charge l'image (en arrière-plan). Lève une exception si le fichier est illisible.</summary>
     public Task<BitmapSource> GetAsync(string path, bool removeBackground)
     {
         var key = Key(path, removeBackground);
@@ -37,7 +31,6 @@ public sealed class MapImageCache
 
         if (added)
         {
-            // Seules les dernières images restent en mémoire ; les autres sont relues depuis le cache disque.
             _memoryOrder.Enqueue(key);
             while (_memoryOrder.Count > MemoryEntries && _memoryOrder.TryDequeue(out var old))
                 _memory.TryRemove(old, out _);
@@ -45,10 +38,6 @@ public sealed class MapImageCache
         return task;
     }
 
-    /// <summary>
-    /// Prépare à l'avance le détourage des images (écrit sur disque, ne garde rien en mémoire),
-    /// pour que l'affichage soit instantané en partie.
-    /// </summary>
     public void Prewarm(IEnumerable<string> paths, bool removeBackground)
     {
         if (!removeBackground) return;
@@ -61,9 +50,9 @@ public sealed class MapImageCache
                 {
                     if (!File.Exists(Path.Combine(_folder, Key(path, true) + ".png"))) Load(path, true);
                 }
-                catch { /* signalé au moment de l'affichage */ }
+                catch {  }
             }
-            GC.Collect(); // libère tout de suite les gros tampons temporaires
+            GC.Collect();
         });
     }
 
@@ -75,7 +64,7 @@ public sealed class MapImageCache
         if (File.Exists(cacheFile))
         {
             try { return Decode(cacheFile); }
-            catch { /* cache abîmé : on recalcule */ }
+            catch {  }
         }
 
         var source = new FormatConvertedBitmap(Decode(path), PixelFormats.Bgra32, null, 0);
@@ -110,14 +99,13 @@ public sealed class MapImageCache
         var bitmap = new BitmapImage();
         bitmap.BeginInit();
         bitmap.UriSource = new Uri(path);
-        bitmap.CacheOption = BitmapCacheOption.OnLoad;   // le fichier n'est pas verrouillé
+        bitmap.CacheOption = BitmapCacheOption.OnLoad;
         bitmap.CreateOptions = BitmapCreateOptions.IgnoreColorProfile;
         bitmap.EndInit();
         bitmap.Freeze();
 
         if (bitmap.PixelWidth <= MaxPixelWidth) return bitmap;
 
-        // Très grandes images : on réduit pour limiter la mémoire.
         var scale = (double)MaxPixelWidth / bitmap.PixelWidth;
         var scaled = new TransformedBitmap(bitmap, new ScaleTransform(scale, scale));
         scaled.Freeze();

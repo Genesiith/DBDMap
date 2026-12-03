@@ -2,17 +2,11 @@ using DbdCallouts.Core.Matching;
 
 namespace DbdCallouts.Core.Detection;
 
-/// <summary>
-/// Reconnaît le rôle joué d'après un indice affiché à l'écran :
-/// pendant l'intro, le Tueur voit « TAB MATCH DETAILS » en haut à droite, le Survivant non.
-/// (« TAB ABANDON », visible par les deux camps au même endroit, n'est pas un indice.)
-/// </summary>
 public static class RoleClassifier
 {
     private static readonly string[] KillerKeywords =
     {
         "MATCH DETAILS",
-        // Interface du jeu en français (formulations possibles).
         "DETAILS DU MATCH", "DETAILS DE LA PARTIE", "DETAILS DE MATCH",
     };
 

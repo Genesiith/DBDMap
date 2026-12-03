@@ -8,10 +8,6 @@ using DbdCallouts.Core.Settings;
 
 namespace DbdCallouts.App.Windows;
 
-/// <summary>
-/// Petit guide affiché après la configuration du premier lancement : comment DBDMap marche et ses raccourcis.
-/// On peut le rouvrir depuis le menu de l'icône (« Comment ça marche »).
-/// </summary>
 public partial class GuideWindow : Window
 {
     public GuideWindow(AppSettings settings)
@@ -51,7 +47,7 @@ public partial class GuideWindow : Window
 
     private static string Key(string gesture) =>
         string.IsNullOrWhiteSpace(gesture) ? Loc.T("the icon menu", "le menu de l'icône")
-            : gesture.Replace("+", "⁠+⁠"); // « Alt+S » ne se coupe pas en fin de ligne
+            : gesture.Replace("+", "⁠+⁠");
 
     private void Step(int number, string title, string text)
     {
@@ -93,7 +89,6 @@ public partial class GuideWindow : Window
         DockPanel.SetDock(key, Dock.Left);
         row.Children.Add(key);
         row.Children.Add(new TextBlock { Text = label, FontSize = 12.5, VerticalAlignment = VerticalAlignment.Center, TextWrapping = TextWrapping.Wrap });
-        // Mêmes lignes séparées par un filet que dans les Réglages
         KeysPanel.Children.Add(new Border
         {
             Style = (Style)FindResource(KeysPanel.Children.Count == 0 ? "RowFirst" : "Row"),

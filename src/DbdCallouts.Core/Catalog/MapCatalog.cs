@@ -9,7 +9,6 @@ public sealed class RealmEntry
     public string Id { get; set; } = "";
     public string En { get; set; } = "";
     public string Fr { get; set; } = "";
-    /// <summary>Autres écritures possibles du royaume (anciens noms, fautes fréquentes).</summary>
     public List<string> Aliases { get; set; } = new();
 
     [JsonIgnore] public List<MapEntry> Maps { get; } = new();
@@ -25,18 +24,11 @@ public sealed class MapEntry
     public string Realm { get; set; } = "";
     public string En { get; set; } = "";
     public string Fr { get; set; } = "";
-    /// <summary>Autres noms que l'OCR peut rencontrer (ex. "Badham Preschool III", "RPD").</summary>
     public List<string> Aliases { get; set; } = new();
-    /// <summary>
-    /// Noms de fichiers d'images utilisés par certains packs, qui ne ressemblent pas au nom du jeu
-    /// (ex. "Gideon Meat Plant.gif" pour The Game). Utilisés uniquement pour ranger les images,
-    /// jamais pour l'OCR (sinon un nom de royaume serait pris pour une map).
-    /// </summary>
     public List<string> FileAliases { get; set; } = new();
 
     [JsonIgnore] public RealmEntry RealmEntry { get; internal set; } = null!;
 
-    /// <summary>Noms reconnus à l'écran (EN, FR, alias).</summary>
     public IEnumerable<string> AllNames() => new[] { En, Fr }.Concat(Aliases).Where(n => !string.IsNullOrWhiteSpace(n));
 
     public string DisplayName(string language) => language == "fr" && Fr.Length > 0 ? Fr : En;
@@ -52,7 +44,6 @@ public sealed class MapCatalogFile
     public List<MapEntry> Maps { get; set; } = new();
 }
 
-/// <summary>Base des royaumes et des maps, chargée depuis maps.json.</summary>
 public sealed class MapCatalog
 {
     public static readonly JsonSerializerOptions JsonOptions = new()
@@ -123,7 +114,6 @@ public sealed class MapCatalog
     public MapEntry? FindMap(string id) => _mapsById.GetValueOrDefault(id);
     public RealmEntry? FindRealm(string id) => _realmsById.GetValueOrDefault(id);
 
-    /// <summary>Cherche une map par nom exact (après normalisation), en EN, FR ou alias.</summary>
     public MapEntry? FindMapByName(string name)
     {
         var key = TextNormalizer.Normalize(name);

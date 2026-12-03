@@ -13,7 +13,6 @@ using DbdCallouts.Core.Settings;
 
 namespace DbdCallouts.App.Services;
 
-/// <summary>Chef d'orchestre : réglages, base des maps, overlay, détection, raccourcis, recherche, icône.</summary>
 public sealed class AppController : IDisposable
 {
     private readonly SettingsStore _store;
@@ -29,9 +28,7 @@ public sealed class AppController : IDisposable
     private MapMatcher _matcher = null!;
 
     private MapEntry? _currentMap;
-    /// <summary>Map en cours (ou la dernière affichée), pour l'aperçu des réglages.</summary>
     public MapEntry? CurrentMap => _currentMap;
-    /// <summary>Interrupteur Alt+M : coupé, la map détectée n'est plus affichée (jusqu'au prochain Alt+M ou une recherche).</summary>
     public bool MapOn { get; private set; } = true;
     private bool _currentIsAuto;
     private IReadOnlyList<MapImage> _mapImages = Array.Empty<MapImage>();
@@ -48,24 +45,19 @@ public sealed class AppController : IDisposable
     public string DetectionStatus => _detection?.Status ?? "arrêtée";
     public ThumbnailCache Thumbnails { get; } = new();
     private UpdateChecker? _updates;
-    /// <summary>Nouvelle version disponible sur GitHub (null si à jour, pas vérifié ou vérification désactivée).</summary>
     public UpdateChecker.Release? AvailableUpdate => _updates?.Available;
 
-    /// <summary>Image principale d'une map dans le pack choisi (ou le plus complet), null si aucune.</summary>
     public string? ImagePathFor(MapEntry map) => Packs.Resolve(map.Id, Settings.PreferredPack).FirstOrDefault()?.Path;
 
     public AppController()
     {
         _store = new SettingsStore(Path.Combine(SettingsStore.DefaultDirectory, "settings.json"));
         Settings = _store.Load();
-        // La map s'affiche toujours par défaut : le mode Tueur ne dure que jusqu'à la fermeture de DBDMap,
-        // sinon un Alt+K oublié la cache à chaque lancement sans que l'on comprenne pourquoi.
         Settings.Role = PlayerRole.Survivor;
         _saveTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(600) };
         _saveTimer.Tick += (_, _) => { _saveTimer.Stop(); SaveNow(); };
     }
 
-    /// <summary>Démarre l'appli. Renvoie false si l'utilisateur abandonne (pas de dossier maps).</summary>
     public bool Start(bool startDetection = true)
     {
         if (!LoadMapsWithPrompt()) return false;
@@ -97,17 +89,10 @@ public sealed class AppController : IDisposable
         return true;
     }
 
-    // ================================================================ jeu au premier plan
-
     private DispatcherTimer? _focusTimer;
     private DbdCallouts.Detection.GameProcess.RunningGame? _game;
     private DateTime _lastGameLookup = DateTime.MinValue;
 
-    /// <summary>
-    /// 4 fois par seconde : quelle fenêtre est devant ? Si ce n'est ni le jeu ni DBDMap (navigateur, Discord...),
-    /// la map est cachée, puis réaffichée au retour dans le jeu. Seulement quand le jeu tourne : sans le jeu,
-    /// une map choisie à la main reste affichée normalement.
-    /// </summary>
     private void StartFocusWatcher()
     {
         _focusTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(250) };
@@ -133,15 +118,9 @@ public sealed class AppController : IDisposable
         _overlay.SetSuppressed(hide);
     }
 
-    // ================================================================ mises à jour
-
-    /// <summary>
-    /// Demande à GitHub la dernière version ; si elle est plus récente, le signale deux fois : notification
-    /// de DBDMap (toujours visible) et notification Windows cliquable (que Windows peut cacher : ne pas déranger, jeu...).
-    /// </summary>
     public async Task CheckForUpdatesAsync(TimeSpan delay)
     {
-        await Task.Delay(delay); // laisse l'appli démarrer tranquillement
+        await Task.Delay(delay);
         _updates ??= new UpdateChecker();
         var release = await _updates.CheckAsync();
         if (release is null) return;
@@ -156,8 +135,6 @@ public sealed class AppController : IDisposable
     }
 
     public static void OpenUrl(string url) => Process.Start(new ProcessStartInfo(url) { UseShellExecute = true });
-
-    // ================================================================ maps et packs
 
     private bool LoadMapsWithPrompt()
     {
@@ -234,7 +211,6 @@ public sealed class AppController : IDisposable
         return true;
     }
 
-    /// <summary>Prépare en arrière-plan les images du pack choisi (détourage mis en cache).</summary>
     public void PrewarmImages()
     {
         var paths = Catalog.Maps.Select(m => Packs.Resolve(m.Id, Settings.PreferredPack).FirstOrDefault()?.Path)
@@ -242,18 +218,13 @@ public sealed class AppController : IDisposable
         _images.Prewarm(paths, Settings.Overlay.RemoveImageBackground);
     }
 
-    // ================================================================ détection
-
     private void OnDetection(DetectionEvent e)
     {
         switch (e.Kind)
         {
             case DetectionEventKind.MapDetected when e.Map is not null:
-                // Le rôle n'est plus deviné à l'écran : depuis que le Survivant a aussi « TAB MATCH DETAILS »,
-                // cet indice cachait la map à tort. Seul le mode Tueur (Alt+K) la retient.
                 if (Settings.Role == PlayerRole.Killer || !MapOn)
                 {
-                    // Mode Tueur ou map coupée (Alt+M) : on retient la map sans l'afficher (Alt+M l'affiche).
                     _currentMap = e.Map;
                     _currentIsAuto = true;
                     _mapImages = Packs.Resolve(e.Map.Id, Settings.PreferredPack);
@@ -269,7 +240,6 @@ public sealed class AppController : IDisposable
                 break;
 
             case DetectionEventKind.UnknownMap:
-                // Nouveau chapitre sorti après cette version : on le dit plutôt que de ne rien afficher.
                 Log.Info("Map inconnue lue à l'écran : " + e.Detail);
                 var update = _updates?.Available is { } available
                     ? Loc.T($" DBDMap {available.Version} is available.", $" DBDMap {available.Version} est disponible.")
@@ -280,7 +250,6 @@ public sealed class AppController : IDisposable
 
             case DetectionEventKind.MatchEnded:
             case DetectionEventKind.GameClosed:
-                // On ne cache que ce que la détection a affiché, pas une map choisie à la main.
                 if (_currentIsAuto && !_overlay.IsEditMode)
                 {
                     if (_overlay.IsShown)
@@ -288,7 +257,7 @@ public sealed class AppController : IDisposable
                         _overlay.FadeOut();
                         Log.Info("Overlay caché : " + e.Detail);
                     }
-                    _currentMap = null; // la partie est finie : Alt+M au lobby ne réaffiche pas l'ancienne map
+                    _currentMap = null;
                 }
                 break;
         }
@@ -306,7 +275,6 @@ public sealed class AppController : IDisposable
         Toast(Loc.T("Detecting again...", "Nouvelle détection..."));
     }
 
-    /// <summary>Raccourci : mode Tueur (la map ne s'affiche pas toute seule), ou retour au mode Survivant.</summary>
     public void ToggleRole()
     {
         Settings.Role = Settings.Role == PlayerRole.Killer ? PlayerRole.Auto : PlayerRole.Killer;
@@ -339,13 +307,10 @@ public sealed class AppController : IDisposable
                       : Loc.T("Debug mode off", "Mode debug désactivé"));
     }
 
-    // ================================================================ overlay
-
-    /// <summary>Affiche une map (détection auto ou recherche manuelle).</summary>
     public void ShowMap(MapEntry map, bool auto, string source)
     {
         var sameMap = map == _currentMap;
-        if (!auto) MapOn = true; // une map choisie à la main rallume l'affichage
+        if (!auto) MapOn = true;
         _currentMap = map;
         _currentIsAuto = auto;
         _mapImages = Packs.Resolve(map.Id, Settings.PreferredPack);
@@ -356,7 +321,6 @@ public sealed class AppController : IDisposable
             if (index >= 0) _variantIndex = index;
         }
 
-        // Nouvelle apparition (overlay caché) : petite animation depuis le centre de l'écran.
         var reveal = Settings.Overlay.AnimateReveal && !_overlay.IsShown;
         _ = UpdateOverlayImageAsync(fadeIn: true, reveal);
         Log.Info($"Map affichée : {map.En} ({source}), {_mapImages.Count} image(s)");
@@ -379,7 +343,6 @@ public sealed class AppController : IDisposable
         _ = UpdateOverlayImageAsync(fadeIn: false);
     }
 
-    /// <summary>Charge l'image (détourée, en arrière-plan) puis l'affiche. Les demandes dépassées sont ignorées.</summary>
     private async Task UpdateOverlayImageAsync(bool fadeIn, bool reveal = false)
     {
         if (_currentMap is null) return;
@@ -424,8 +387,6 @@ public sealed class AppController : IDisposable
 
     public void ToggleOverlay()
     {
-        // Interrupteur : une notification dit toujours si la map est maintenant activée ou désactivée,
-        // même au lobby quand aucune map n'est à l'écran.
         var key = HotkeyText(Settings.Hotkeys.ToggleOverlay);
         if (MapOn && (_overlay.IsShown || _currentMap is null))
         {
@@ -518,9 +479,6 @@ public sealed class AppController : IDisposable
         _ = UpdateOverlayImageAsync(fadeIn: false);
     }
 
-    // ================================================================ fenêtres
-
-    /// <summary>Ouvre la recherche, ou la referme si elle est déjà ouverte.</summary>
     public void OpenSearch()
     {
         if (_searchWindow.IsVisible) _searchWindow.Hide();
@@ -529,7 +487,6 @@ public sealed class AppController : IDisposable
 
     private GuideWindow? _guideWindow;
 
-    /// <summary>Petit guide : comment ça marche et les raccourcis (après le premier lancement, ou depuis le menu de l'icône).</summary>
     public void OpenGuide()
     {
         if (_guideWindow is { IsLoaded: true })
@@ -565,8 +522,6 @@ public sealed class AppController : IDisposable
 
     public void Toast(string message, double seconds = 2.2) => _toast?.ShowMessage(message, seconds);
 
-    // ================================================================ raccourcis
-
     public IReadOnlyList<string> ApplyHotkeys()
     {
         var h = Settings.Hotkeys;
@@ -585,9 +540,6 @@ public sealed class AppController : IDisposable
     private static string HotkeyText(string gesture) =>
         string.IsNullOrWhiteSpace(gesture) ? Loc.T("the tray icon menu", "le menu de l'icône") : gesture;
 
-    // ================================================================ réglages et sortie
-
-    /// <summary>Un réglage a changé : sauvegarde automatique (regroupée).</summary>
     public void SettingsChanged()
     {
         _saveTimer.Stop();
@@ -602,10 +554,6 @@ public sealed class AppController : IDisposable
 
     public void Quit() => Application.Current.Shutdown();
 
-    /// <summary>
-    /// Ouvre la fenêtre de désinstallation (un autre DBDMap lancé avec --uninstall, comme depuis la liste des
-    /// applications de Windows). Celui-ci reste ouvert tant que l'utilisateur n'a pas confirmé.
-    /// </summary>
     public void Uninstall()
     {
         SaveNow();
@@ -613,7 +561,6 @@ public sealed class AppController : IDisposable
             Process.Start(new ProcessStartInfo(exe, "--uninstall") { UseShellExecute = false });
     }
 
-    /// <summary>Relance l'appli (changement de langue de l'interface).</summary>
     public void Restart()
     {
         _saveTimer.Stop();
@@ -623,7 +570,6 @@ public sealed class AppController : IDisposable
         Quit();
     }
 
-    /// <summary>La langue du jeu a changé : noms de maps affichés et langue de l'OCR.</summary>
     public void GameLanguageChanged()
     {
         _detection?.RecreateAnalyzer();
@@ -639,16 +585,12 @@ public sealed class AppController : IDisposable
         _tray?.Dispose();
     }
 
-    /// <summary>
-    /// Outil de développement (--render-ui dossier) : enregistre l'overlay, la recherche et les réglages
-    /// en PNG, hors écran, pour vérifier le rendu sans manipuler l'appli.
-    /// </summary>
     public async Task RenderSnapshotsAsync(string folder)
     {
         Directory.CreateDirectory(folder);
         var savedRole = Settings.Role;
         var savedAnimate = Settings.Overlay.AnimateReveal;
-        Settings.Overlay.AnimateReveal = false; // l'animation déplacerait l'overlay à l'écran
+        Settings.Overlay.AnimateReveal = false;
 
         foreach (var (pack, id) in new[] { ("Hens333", "greenville-square"), ("KaiserAleex", "coal-tower"), ("SamoelColt", "coal-tower") })
         {
@@ -683,10 +625,9 @@ public sealed class AppController : IDisposable
         foreach (var panel in SettingsWindow.SectionNames)
         {
             settings.ShowSection(panel);
-            await Task.Delay(700); // vignettes des packs décodées en arrière-plan
+            await Task.Delay(700);
             Snapshot((FrameworkElement)settings.Content, Path.Combine(folder, $"reglages-{panel[5..].ToLowerInvariant()}.png"));
         }
-        // Pages entières (fenêtre agrandie), pour voir ce qui est sous la ligne de flottaison.
         settings.Height = 1400;
         foreach (var panel in SettingsWindow.SectionNames)
         {
@@ -727,10 +668,6 @@ public sealed class AppController : IDisposable
         Settings.Overlay.AnimateReveal = savedAnimate;
     }
 
-    /// <summary>
-    /// Outil de développement (--demo-reveal id) : joue l'animation d'apparition, visible dans les captures
-    /// d'écran (le temps de la démo seulement, rien n'est enregistré).
-    /// </summary>
     public async Task DemoRevealAsync(string mapId)
     {
         var map = Catalog.FindMap(mapId) ?? Catalog.Maps[0];
@@ -762,7 +699,6 @@ public sealed class AppController : IDisposable
         var height = Math.Max(1, (int)Math.Ceiling(element.ActualHeight));
         var bitmap = new System.Windows.Media.Imaging.RenderTargetBitmap(width, height, 96, 96, System.Windows.Media.PixelFormats.Pbgra32);
 
-        // Fond "jeu" (herbe sombre) derrière, pour juger la transparence.
         var visual = new System.Windows.Media.DrawingVisual();
         using (var dc = visual.RenderOpen())
         {

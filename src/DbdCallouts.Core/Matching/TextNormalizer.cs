@@ -3,13 +3,8 @@ using System.Text;
 
 namespace DbdCallouts.Core.Matching;
 
-/// <summary>
-/// Met un texte sous une forme comparable : majuscules, sans accents, sans apostrophes,
-/// ponctuation remplacée par des espaces, espaces fusionnés.
-/// </summary>
 public static class TextNormalizer
 {
-    /// <summary>"Léry's  Memorial-Institute" -> "LERYS MEMORIAL INSTITUTE"</summary>
     public static string Normalize(string? text)
     {
         if (string.IsNullOrWhiteSpace(text)) return string.Empty;
@@ -24,7 +19,6 @@ public static class TextNormalizer
 
             switch (raw)
             {
-                // Les apostrophes disparaissent sans laisser d'espace : "Wreckers' Yard" = "Wreckers Yard".
                 case '\'': case '’': case '‘': case '`': case '´': case 'ʼ':
                     continue;
                 case 'œ': case 'Œ':
@@ -56,10 +50,6 @@ public static class TextNormalizer
         }
     }
 
-    /// <summary>
-    /// Normalise puis replie les confusions classiques de l'OCR (0/O, 1/I, 5/S, 8/B).
-    /// Appliqué des deux côtés de la comparaison, ça rend "lRONW0RKS" égal à "IRONWORKS".
-    /// </summary>
     public static string Fold(string? text)
     {
         var normalized = Normalize(text?.Replace('|', 'I'));
@@ -80,7 +70,6 @@ public static class TextNormalizer
         return new string(chars);
     }
 
-    /// <summary>Retire un article initial ("THE ", "LE ", "LA ", "L ") d'un texte déjà normalisé.</summary>
     public static string StripLeadingArticle(string normalized)
     {
         foreach (var article in new[] { "THE ", "LE ", "LA ", "LES ", "L " })

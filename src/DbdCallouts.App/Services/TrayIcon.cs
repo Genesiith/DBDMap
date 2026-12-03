@@ -5,7 +5,6 @@ using Forms = System.Windows.Forms;
 
 namespace DbdCallouts.App.Services;
 
-/// <summary>Icône dans la zone de notification, avec son menu (sombre, raccourcis affichés à droite).</summary>
 public sealed class TrayIcon : IDisposable
 {
     private readonly Forms.NotifyIcon _icon;
@@ -35,7 +34,6 @@ public sealed class TrayIcon : IDisposable
         menu.Items.Add(header);
         menu.Items.Add(new Forms.ToolStripSeparator());
 
-        // Nouvelle version sur GitHub : en tête du menu, seulement quand il y en a une.
         var update = new Forms.ToolStripMenuItem { ForeColor = Color.FromArgb(240, 90, 96), Padding = new Forms.Padding(0, 3, 0, 3), Visible = false };
         update.Click += (_, _) => { if (app.AvailableUpdate is { } release) AppController.OpenUrl(release.Url); };
         var updateSeparator = new Forms.ToolStripSeparator { Visible = false };
@@ -110,14 +108,12 @@ public sealed class TrayIcon : IDisposable
 
     private Action? _balloonClick;
 
-    /// <summary>Notification Windows ; <paramref name="onClick"/> est appelé si l'utilisateur clique dessus.</summary>
     public void ShowBalloon(string title, string text, Action? onClick = null)
     {
         _balloonClick = onClick;
         _icon.ShowBalloonTip(6000, title, text, Forms.ToolTipIcon.None);
     }
 
-    /// <summary>Le logo DBDMap (Assets\DBDMap.ico, intégré à l'exe), à la taille voulue.</summary>
     public static Icon LoadIcon(Size size)
     {
         var resource = System.Windows.Application.GetResourceStream(new Uri("pack://application:,,,/Assets/DBDMap.ico"));
@@ -138,7 +134,6 @@ public sealed class TrayIcon : IDisposable
 
         protected override void OnRenderItemText(Forms.ToolStripItemTextRenderEventArgs e)
         {
-            // Texte clair ; raccourcis (à droite) en gris.
             var isShortcut = e.Item is Forms.ToolStripMenuItem item && item.ShortcutKeyDisplayString == e.Text && e.Text != item.Text;
             if (e.Item is not Forms.ToolStripLabel)
                 e.TextColor = isShortcut ? Color.FromArgb(142, 140, 147) : Color.FromArgb(236, 232, 228);
@@ -148,7 +143,6 @@ public sealed class TrayIcon : IDisposable
         protected override void OnRenderMenuItemBackground(Forms.ToolStripItemRenderEventArgs e)
         {
             if (!e.Item.Selected || !e.Item.Enabled) return;
-            // Survol : fond rouge sombre arrondi, sans bordure.
             var r = new Rectangle(4, 1, e.Item.Width - 8, e.Item.Height - 2);
             using var path = Rounded(r, 5);
             using var brush = new SolidBrush(Color.FromArgb(59, 14, 18));
@@ -158,7 +152,6 @@ public sealed class TrayIcon : IDisposable
 
         protected override void OnRenderItemCheck(Forms.ToolStripItemImageRenderEventArgs e)
         {
-            // Coche rouge discrète à gauche du texte.
             var r = e.ImageRectangle;
             using var pen = new Pen(Color.FromArgb(215, 32, 44), 2f) { StartCap = LineCap.Round, EndCap = LineCap.Round };
             e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;

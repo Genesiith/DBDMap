@@ -1,26 +1,17 @@
 namespace DbdCallouts.Core.Imaging;
 
-/// <summary>
-/// Retire le fond uni (ou à motif simple) autour d'une carte de callouts : on part des bords de l'image
-/// et on efface tout ce qui ressemble aux couleurs du bord, jusqu'au contour de la carte.
-/// Les textes posés sur le fond (titre, signature) restent. Puis on recadre sur ce qui reste.
-/// Par sécurité, si le bord n'est pas un fond net (rendu 3D qui touche le bord...), on ne touche à rien.
-/// </summary>
 public static class BackgroundRemover
 {
     public sealed record Result(bool Applied, int CropX, int CropY, int CropWidth, int CropHeight, double RemovedFraction, string Reason);
 
-    public const int Version = 3; // à incrémenter si l'algorithme change (invalide le cache)
+    public const int Version = 3;
 
-    private const int Tolerance = 40;          // distance RGB max pour être "du fond"
+    private const int Tolerance = 40;
     private const double MinBorderCoverage = 0.85;
     private const int MaxPaletteColors = 6;
-    /// <summary>En dessous de cet écart moyen avec le fond, un îlot isolé est un motif du fond.</summary>
     private const double IslandContrast = 95;
-    /// <summary>La carte (plus grand morceau gardé) doit couvrir au moins cette part de l'image.</summary>
     private const double MinMapFraction = 0.12;
 
-    /// <summary>Modifie l'alpha de <paramref name="image"/> en place. Renvoie la zone utile à garder.</summary>
     public static Result Process(BgraImage image)
     {
         int w = image.Width, h = image.Height;
@@ -29,13 +20,12 @@ public static class BackgroundRemover
 
         if (w < 16 || h < 16) return full with { Reason = "image trop petite" };
 
-        // 1) Couleurs du bord, regroupées grossièrement.
         var buckets = new Dictionary<int, (long R, long G, long B, int Count)>();
         var borderCount = 0;
         void Sample(int x, int y)
         {
             var i = (y * w + x) * 4;
-            if (px[i + 3] < 128) return; // déjà transparent
+            if (px[i + 3] < 128) return;
             int b = px[i], g = px[i + 1], r = px[i + 2];
             var key = (r >> 4) << 8 | (g >> 4) << 4 | (b >> 4);
             buckets.TryGetValue(key, out var acc);
@@ -52,19 +42,16 @@ public static class BackgroundRemover
         {
             if (palette.Count >= MaxPaletteColors || covered >= borderCount * 0.97) break;
             var c = (R: (int)(bucket.R / bucket.Count), G: (int)(bucket.G / bucket.Count), B: (int)(bucket.B / bucket.Count));
-            // Les seaux voisins d'une même teinte se fondent dans une seule couleur.
             if (!palette.Any(p => Distance2(p, c) <= Tolerance * Tolerance / 4)) palette.Add(c);
             covered += bucket.Count;
         }
 
-        // Le bord doit être surtout fait de ces quelques couleurs, sinon ce n'est pas un fond.
         var matching = 0;
         for (var x = 0; x < w; x++) { matching += IsBg(x, 0) ? 1 : 0; matching += IsBg(x, h - 1) ? 1 : 0; }
         for (var y = 1; y < h - 1; y++) { matching += IsBg(0, y) ? 1 : 0; matching += IsBg(w - 1, y) ? 1 : 0; }
         var coverage = (double)matching / borderCount;
         if (coverage < MinBorderCoverage) return full with { Reason = $"bord non uniforme ({coverage:P0})" };
 
-        // 2) Remplissage depuis les bords.
         var removed = new bool[w * h];
         var queue = new Queue<int>();
         void Seed(int x, int y)
@@ -96,17 +83,12 @@ public static class BackgroundRemover
         if (fraction < 0.08) return full with { RemovedFraction = fraction, Reason = "pas de fond net détecté" };
         if (fraction > 0.92) return full with { RemovedFraction = fraction, Reason = "le fond couvrirait toute l'image : ignoré" };
 
-        // 2 bis) Îlots restés sur le fond : la carte (le plus grand) est gardée, les textes contrastés
-        // (titre, signature) aussi, mais les motifs peu contrastés (croix de Hens333...) partent avec le fond.
         var largestIsland = RemoveLowContrastIslands();
         fraction = (double)removed.Count(r => r) / (w * h);
 
-        // Garde-fous : si le "fond" a débordé dans la carte (fond et contour de la même couleur, rendu 3D...),
-        // il ne reste qu'un petit morceau. Dans ce cas on laisse l'image intacte.
         if (fraction > 0.85 || largestIsland < MinMapFraction * w * h)
             return full with { RemovedFraction = fraction, Reason = $"détourage peu sûr (il resterait {1 - fraction:P0}) : image laissée intacte" };
 
-        // 3) Application : transparent, avec un bord adouci contre les pixels de transition.
         int minX = w, minY = h, maxX = -1, maxY = -1;
         for (var y = 0; y < h; y++)
         {
@@ -146,7 +128,7 @@ public static class BackgroundRemover
 
         int RemoveLowContrastIslands()
         {
-            var label = new int[w * h]; // 0 = pas encore visité
+            var label = new int[w * h];
             var components = new List<(int Size, double Contrast, List<int> Pixels)>();
             var stack = new Stack<int>();
 

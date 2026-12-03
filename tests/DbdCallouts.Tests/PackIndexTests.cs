@@ -15,13 +15,12 @@ public class PackIndexTests : IDisposable
 
     public void Dispose()
     {
-        try { Directory.Delete(_root, recursive: true); } catch { /* ignoré */ }
+        try { Directory.Delete(_root, recursive: true); } catch {  }
     }
 
     [Fact]
     public void RealPackFileNames_AreResolved()
     {
-        // Noms réels (fautes comprises) relevés dans les packs.
         Touch("A/Coldwind Farm/Rancid Abbatoir.webp");
         Touch("A/Springwood/Badham Preeschool.png");
         Touch("A/Hawkins National Laboratory/The Undrground Complex.jpg");

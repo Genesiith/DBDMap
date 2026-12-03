@@ -5,10 +5,9 @@ using DbdCallouts.Core.Matching;
 
 namespace DbdCallouts.App.Windows;
 
-/// <summary>Barre de recherche manuelle : quelques lettres, flèches, Entrée.</summary>
 public partial class SearchWindow : Window
 {
-    private const int ThumbWidth = 112; // pixels décodés (affichée en 56 px : nette sur écran 200 %)
+    private const int ThumbWidth = 112;
 
     public sealed class ResultItem : System.ComponentModel.INotifyPropertyChanged
     {
@@ -33,7 +32,6 @@ public partial class SearchWindow : Window
     private readonly Services.ThumbnailCache _thumbnails;
     private bool _closing;
 
-    /// <summary>Map choisie par l'utilisateur.</summary>
     public event Action<MapEntry>? MapChosen;
 
     public SearchWindow(Func<MapSearch> search, Func<string> language, Func<MapEntry, string?> imagePath,
@@ -58,7 +56,7 @@ public partial class SearchWindow : Window
         Top = work.Top + work.Height * 0.16;
 
         Show();
-        Activate();      // la recherche a besoin du clavier : c'est le seul moment où l'appli prend le focus
+        Activate();
         QueryBox.Focus();
         Keyboard.Focus(QueryBox);
     }
@@ -67,7 +65,7 @@ public partial class SearchWindow : Window
     {
         if (_closing || !IsVisible) return;
         _closing = true;
-        Hide(); // Windows redonne alors la main à la fenêtre précédente (le jeu)
+        Hide();
     }
 
     private void OnQueryChanged(object sender, System.Windows.Controls.TextChangedEventArgs e) => Refresh();
@@ -82,7 +80,6 @@ public partial class SearchWindow : Window
         {
             var map = hit.Map;
             var otherName = map.DisplayName(other);
-            // Le nom dans l'autre langue n'aide que les francophones (jeu en anglais, ou l'inverse).
             var showOther = Core.Loc.IsFrench || language == "fr";
             var subtitle = map.RealmEntry.DisplayName(language)
                            + (showOther && otherName != map.DisplayName(language) ? $" / {otherName}" : "");
@@ -117,7 +114,6 @@ public partial class SearchWindow : Window
         QueryBox.Focus();
     }
 
-    /// <summary>Vignette tout de suite si elle est prête, sinon dès qu'elle est décodée (sans bloquer la frappe).</summary>
     private async void LoadThumb(ResultItem item, string path)
     {
         item.Thumb = _thumbnails.TryGet(path, ThumbWidth);

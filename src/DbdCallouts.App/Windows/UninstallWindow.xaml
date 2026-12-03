@@ -15,7 +15,6 @@
                 <RowDefinition Height="Auto"/>
             </Grid.RowDefinitions>
 
-            <!-- Barre de titre -->
             <Grid Background="Transparent" MouseLeftButtonDown="OnDrag">
                 <Border BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,0,0,1" Padding="12,0,6,0" Height="36">
                     <Grid>
@@ -32,7 +31,6 @@
                 </Border>
             </Grid>
 
-            <!-- Corps -->
             <StackPanel Grid.Row="1" Margin="24,22,24,22">
                 <Grid Margin="0,0,0,18">
                     <Grid.ColumnDefinitions>
@@ -47,7 +45,6 @@
                     </StackPanel>
                 </Grid>
 
-                <!-- Avant : le choix pour les réglages -->
                 <Border x:Name="ConfirmPanel" Style="{StaticResource Group}" Margin="0">
                     <Border Style="{StaticResource RowFirst}">
                         <CheckBox x:Name="RemoveSettingsBox" Style="{StaticResource ToggleSwitch}" IsChecked="True">
@@ -59,14 +56,12 @@
                     </Border>
                 </Border>
 
-                <!-- Pendant et après : chaque étape avec son état -->
                 <Border x:Name="StepsGroup" Style="{StaticResource Group}" Margin="0" Visibility="Collapsed">
                     <StackPanel x:Name="StepsPanel"/>
                 </Border>
                 <TextBlock x:Name="DoneNote" Style="{StaticResource MutedText}" FontSize="12.5" Margin="2,12,0,0" Visibility="Collapsed"/>
             </StackPanel>
 
-            <!-- Pied -->
             <Border Grid.Row="2" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,1,0,0" Background="#111114"
                     CornerRadius="0,0,14,14" Padding="16,11">
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">

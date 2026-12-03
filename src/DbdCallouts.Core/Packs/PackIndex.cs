@@ -5,17 +5,11 @@ using DbdCallouts.Core.Matching;
 
 namespace DbdCallouts.Core.Packs;
 
-/// <summary>Une image de callouts pour une map, dans un pack donné.</summary>
 public sealed record MapImage(string Pack, string MapId, string Path, string Variant)
 {
     public bool IsBase => Variant.Length == 0;
 }
 
-/// <summary>
-/// Index des packs d'images. Un pack = un sous-dossier de maps/packs (Hens333, KaiserAleex...),
-/// rangé librement (Royaume/Map.ext en général). Les fichiers sont reconnus par leur nom,
-/// avec la même tolérance aux fautes que l'OCR ("Rancid Abbatoir", "Badham Preeschool"...).
-/// </summary>
 public sealed class PackIndex
 {
     public static readonly string[] ImageExtensions = { ".png", ".jpg", ".jpeg", ".webp", ".gif", ".bmp" };
@@ -87,9 +81,6 @@ public sealed class PackIndex
 
     public int MapCount(string pack) => _byPack.TryGetValue(pack, out var maps) ? maps.Count : 0;
 
-    /// <summary>
-    /// Images à afficher pour une map : celles du pack préféré, sinon celles du pack le plus complet qui l'a.
-    /// </summary>
     public IReadOnlyList<MapImage> Resolve(string mapId, string? preferredPack)
     {
         if (!string.IsNullOrEmpty(preferredPack))
@@ -108,7 +99,6 @@ public sealed class PackIndex
 
     public bool HasAnyImage(string mapId) => Packs.Any(p => Get(p, mapId).Count > 0);
 
-    /// <summary>Nom de variante affiché dans la langue de l'interface ("Upper floor" -> "Étage haut").</summary>
     public static string VariantLabel(string variant) => !Loc.IsFrench ? variant : variant switch
     {
         "Upper floor" => "Étage haut",
@@ -116,7 +106,6 @@ public sealed class PackIndex
         _ => variant,
     };
 
-    /// <summary>Rapport lisible : ce que chaque pack couvre, ce qui manque, les fichiers non reconnus.</summary>
     public string BuildReport(MapCatalog catalog)
     {
         var sb = new StringBuilder();
@@ -157,7 +146,6 @@ public sealed class PackIndex
         return sb.ToString();
     }
 
-    /// <summary>Transforme un nom de fichier en (maps, variante).</summary>
     internal sealed class FileNameResolver
     {
         private readonly List<(MapEntry Map, string Norm)> _names = new();
@@ -187,15 +175,12 @@ public sealed class PackIndex
         {
             var stem = fileStem.Replace('_', ' ');
 
-            // "Coal Tower 1 - Istari" : ce qui suit " - " est la signature de l'auteur.
             var dash = stem.IndexOf(" - ", StringComparison.Ordinal);
             if (dash > 0) stem = stem[..dash];
 
-            // "Midwich (Upper Floor)" : la parenthèse décrit la variante.
             var parenthesized = Parenthesis.Matches(stem).Select(m => m.Groups[1].Value.Trim()).Where(v => v.Length > 0).ToList();
             stem = Parenthesis.Replace(stem, " ");
 
-            // "Coal Tower 2", "Dead Dawg Saloon EU", "Badham Preschool III" : suffixes de variante.
             var words = TextNormalizer.Normalize(stem).Split(' ', StringSplitOptions.RemoveEmptyEntries).ToList();
             var suffixes = new List<string>();
             while (words.Count > 1 && VariantToken.IsMatch(words[^1]))

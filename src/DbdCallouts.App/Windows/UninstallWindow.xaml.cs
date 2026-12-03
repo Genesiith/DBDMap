@@ -8,10 +8,6 @@ using DbdCallouts.Core;
 
 namespace DbdCallouts.App.Windows;
 
-/// <summary>
-/// Désinstallation (« DBDMap.exe --uninstall », lancé depuis la liste des applications de Windows) :
-/// une confirmation, puis chaque étape s'affiche avec une coche quand elle est faite.
-/// </summary>
 public partial class UninstallWindow : Window
 {
     private static readonly Brush DoneBrush = Frozen(Color.FromRgb(0x3F, 0xB9, 0x50));
@@ -20,7 +16,6 @@ public partial class UninstallWindow : Window
     private bool _running;
     private bool _finished;
 
-    /// <param name="preview">Outil de dev (captures) : montre les étapes sans rien supprimer.</param>
     public UninstallWindow(bool preview = false)
     {
         InitializeComponent();
@@ -40,7 +35,6 @@ public partial class UninstallWindow : Window
 
     private async void OnUninstall(object sender, RoutedEventArgs e) => await RunAsync();
 
-    /// <summary>Lance les étapes une par une, avec leur état à l'écran.</summary>
     public async Task RunAsync()
     {
         if (_running || _finished) return;
@@ -62,7 +56,7 @@ public partial class UninstallWindow : Window
         for (var i = 0; i < steps.Count; i++)
         {
             rows[i].SetRunning();
-            await Task.Delay(250); // pour qu'on voie chaque étape passer
+            await Task.Delay(250);
             try
             {
                 if (!_preview)
@@ -81,7 +75,6 @@ public partial class UninstallWindow : Window
             }
         }
 
-        // L'exe ne peut pas s'effacer lui-même : ses fichiers partent quand cette fenêtre se ferme.
         rows[^1].SetDone(Loc.T("When you close this window.", "À la fermeture de cette fenêtre."));
 
         _running = false;
@@ -130,7 +123,6 @@ public partial class UninstallWindow : Window
         return brush;
     }
 
-    /// <summary>Une ligne d'étape : un rond (à faire), un rond rouge (en cours), une coche (fait) ou une croix (échec).</summary>
     private sealed class StepRow
     {
         private readonly Grid _icon = new() { Width = 16, Height = 16, Margin = new Thickness(0, 0, 12, 0), VerticalAlignment = VerticalAlignment.Top };

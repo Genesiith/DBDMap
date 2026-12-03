@@ -1,5 +1,3 @@
-# Construit la version à distribuer : dist\DBDMap\DBDMap.exe (autonome, un seul fichier, sans obfuscation)
-# + le dossier maps à côté. Usage : powershell -File tools\publish.ps1
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
 $out = Join-Path $root "dist\DBDMap"
@@ -15,7 +13,6 @@ Copy-Item (Join-Path $root "dist-README.txt") (Join-Path $out "README.txt")
 Copy-Item (Join-Path $root "LICENSE") (Join-Path $out "LICENSE.txt")
 Copy-Item (Join-Path $root "THIRD-PARTY-NOTICES.md") (Join-Path $out "THIRD-PARTY-NOTICES.md")
 
-# Zip prêt à mettre dans une release GitHub : dist\DBDMap-v<version>-win-x64.zip
 $version = (Get-Item (Join-Path $out "DBDMap.exe")).VersionInfo.ProductVersion -replace '\+.*$', ''
 $zip = Join-Path $root "dist\DBDMap-v$version-win-x64.zip"
 if (Test-Path $zip) { Remove-Item $zip }

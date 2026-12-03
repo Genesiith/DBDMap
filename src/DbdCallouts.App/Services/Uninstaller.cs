@@ -4,14 +4,8 @@ using DbdCallouts.Core;
 
 namespace DbdCallouts.App.Services;
 
-/// <summary>
-/// Désinstallation de DBDMap, étape par étape. Ne touche qu'à ce que DBDMap a créé : son raccourci, son lancement
-/// avec Windows, son inscription dans la liste des applications, ses données et ses propres fichiers
-/// (jamais le reste du dossier où l'utilisateur l'a mis).
-/// </summary>
 public static class Uninstaller
 {
-    /// <summary>Fichiers livrés dans le zip, à côté de l'exe.</summary>
     private static readonly string[] BundledFiles = { "README.txt", "LICENSE.txt", "THIRD-PARTY-NOTICES.md" };
     private const string BundledMapsFolder = "maps";
 
@@ -33,10 +27,6 @@ public static class Uninstaller
         return steps;
     }
 
-    /// <summary>
-    /// L'exe ne peut pas se supprimer lui-même : un cmd caché attend la fermeture de DBDMap, puis efface ses fichiers,
-    /// le dossier maps livré avec lui et le dossier s'il est vide.
-    /// </summary>
     public static void ScheduleFileDeletion()
     {
         if (Environment.ProcessPath is not { } exe) return;
@@ -46,21 +36,19 @@ public static class Uninstaller
 
         var maps = Path.Combine(folder, BundledMapsFolder);
         if (File.Exists(Path.Combine(maps, MapsFolder.CatalogFileName))) commands.Add($"rmdir /s /q {Quote(maps)}");
-        // Bibliothèques natives extraites par l'exe autonome (%TEMP%\.net\DBDMap)
         var extracted = Path.Combine(Path.GetTempPath(), ".net", Path.GetFileNameWithoutExtension(exe));
         if (Directory.Exists(extracted)) commands.Add($"rmdir /s /q {Quote(extracted)}");
-        commands.Add($"rmdir {Quote(folder)}"); // seulement s'il est vide
+        commands.Add($"rmdir {Quote(folder)}");
 
         Process.Start(new ProcessStartInfo("cmd.exe", "/d /c " + string.Join(" & ", commands))
         {
             CreateNoWindow = true,
             UseShellExecute = false,
             WindowStyle = ProcessWindowStyle.Hidden,
-            WorkingDirectory = Path.GetTempPath(), // pas dans le dossier à supprimer
+            WorkingDirectory = Path.GetTempPath(),
         });
     }
 
-    /// <summary>Taille de l'exe et du dossier maps livré, pour la liste des applications.</summary>
     public static long AppFilesSize(string folder)
     {
         try
@@ -77,7 +65,6 @@ public static class Uninstaller
         }
     }
 
-    /// <summary>Demande à DBDMap lancé de se fermer (son icône part proprement), sinon le ferme de force.</summary>
     private static void CloseOtherInstances()
     {
         if (EventWaitHandle.TryOpenExisting(QuitEventName, out var quit))
@@ -96,10 +83,8 @@ public static class Uninstaller
         }
     }
 
-    /// <summary>Signal « ferme-toi » écouté par DBDMap lancé (voir App).</summary>
     public const string QuitEventName = @"Local\DBDMap.Quit";
 
-    /// <summary>Supprime un dossier, en réessayant si un fichier est encore ouvert (antivirus, appli qui vient d'être fermée).</summary>
     private static void DeleteFolder(string path)
     {
         for (var attempt = 1; Directory.Exists(path); attempt++)

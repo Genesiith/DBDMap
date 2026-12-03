@@ -10,7 +10,6 @@
     <Border x:Name="Card" Margin="24" CornerRadius="16" Background="{StaticResource SurfaceBrush}"
             BorderBrush="#34343B" BorderThickness="1" Effect="{StaticResource SoftShadow}">
         <StackPanel>
-            <!-- Champ de recherche -->
             <Grid Height="60" Margin="20,0,12,0">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto"/>
@@ -38,7 +37,6 @@
 
             <Border Height="1" Background="{StaticResource BorderBrush}" x:Name="Separator" Visibility="Collapsed"/>
 
-            <!-- Résultats -->
             <StackPanel x:Name="ResultsPanel" Visibility="Collapsed">
                 <DockPanel Margin="22,12,22,4">
                     <TextBlock x:Name="ResultsCount" DockPanel.Dock="Right" FontSize="11.5" Foreground="#6E6C73"/>
@@ -60,7 +58,6 @@
                                                     <ColumnDefinition Width="Auto"/>
                                                     <ColumnDefinition Width="*"/>
                                                 </Grid.ColumnDefinitions>
-                                                <!-- Repère rouge de la ligne choisie -->
                                                 <Border x:Name="Bar" Width="3" CornerRadius="1.5" Margin="-6,4,7,4"
                                                         Background="{StaticResource AccentHotBrush}" Visibility="Hidden"/>
                                                 <ContentPresenter Grid.Column="1"/>
@@ -88,7 +85,6 @@
                                     <ColumnDefinition Width="*"/>
                                     <ColumnDefinition Width="Auto"/>
                                 </Grid.ColumnDefinitions>
-                                <!-- Vignette de la map (pack choisi) -->
                                 <Border Width="64" Height="46" CornerRadius="7" Margin="0,0,14,0" Background="#0B0B0D" ClipToBounds="True">
                                     <Border.OpacityMask>
                                         <VisualBrush>
@@ -108,7 +104,6 @@
                                 <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,0,0">
                                     <TextBlock Text="{Binding Badge}" Foreground="{StaticResource MutedBrush}" FontSize="11.5"
                                                VerticalAlignment="Center"/>
-                                    <!-- Entrée, sur la ligne choisie seulement -->
                                     <Border x:Name="EnterHint" Style="{StaticResource KeyCap}" Visibility="Collapsed" Margin="10,0,0,0">
                                         <TextBlock Style="{StaticResource KeyCapText}" Text="{app:T Enter, Entrée}"/>
                                     </Border>
@@ -124,7 +119,6 @@
                 </ListBox>
             </StackPanel>
 
-            <!-- Aucun résultat -->
             <StackPanel x:Name="EmptyPanel" Visibility="Collapsed" Margin="24,26,24,28" HorizontalAlignment="Center">
                 <TextBlock HorizontalAlignment="Center" FontSize="14" FontWeight="SemiBold" Foreground="{StaticResource TextBrush}"
                            Text="{app:T 'No map found', 'Aucune map trouvée'}"/>
@@ -132,7 +126,6 @@
                            Text="{app:T 'Check the spelling or try the realm name.', 'Vérifie l\'orthographe ou essaie le nom du royaume.'}"/>
             </StackPanel>
 
-            <!-- Pied : aide clavier -->
             <Border BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,1,0,0" Background="#111114"
                     CornerRadius="0,0,16,16" Padding="16,9">
                 <DockPanel>
