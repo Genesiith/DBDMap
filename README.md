@@ -15,8 +15,8 @@
 </p>
 
 <p align="center">
-  <img src="docs/images/settings.png" width="560" alt="DBDMap settings: choosing the image pack">
-  <img src="docs/images/map.png" width="200" alt="A callout map as it appears over the game">
+  <img src="docs/images/styles.png" width="820" alt="Coal Tower in the six included callout styles"><br>
+  <sub>Coal Tower in the six included styles. Pick yours in Settings.</sub>
 </p>
 
 ## Features
