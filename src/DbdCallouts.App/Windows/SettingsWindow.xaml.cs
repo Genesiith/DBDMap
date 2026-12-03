@@ -178,6 +178,8 @@ public partial class SettingsWindow : Window
 
     private void OnOpenLogs(object sender, RoutedEventArgs e) => _app.OpenLogsFolder();
 
+    private void OnUninstall(object sender, RoutedEventArgs e) => _app.Uninstall();
+
     private void UpdateRoleHint() =>
         RoleHint.Text = _settings.Role switch
         {

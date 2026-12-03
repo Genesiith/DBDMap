@@ -77,19 +77,27 @@ public static class Uninstaller
         }
     }
 
+    /// <summary>Demande à DBDMap lancé de se fermer (son icône part proprement), sinon le ferme de force.</summary>
     private static void CloseOtherInstances()
     {
+        if (EventWaitHandle.TryOpenExisting(QuitEventName, out var quit))
+            using (quit) quit.Set();
+
         using var current = Process.GetCurrentProcess();
         foreach (var process in Process.GetProcessesByName(current.ProcessName))
         {
             using (process)
             {
                 if (process.Id == current.Id) continue;
+                if (process.WaitForExit(4000)) continue;
                 process.Kill();
                 process.WaitForExit(5000);
             }
         }
     }
+
+    /// <summary>Signal « ferme-toi » écouté par DBDMap lancé (voir App).</summary>
+    public const string QuitEventName = @"Local\DBDMap.Quit";
 
     /// <summary>Supprime un dossier, en réessayant si un fichier est encore ouvert (antivirus, appli qui vient d'être fermée).</summary>
     private static void DeleteFolder(string path)

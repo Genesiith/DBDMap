@@ -60,6 +60,7 @@ public sealed class TrayIcon : IDisposable
         Item(Loc.T("Settings", "Réglages"), null, app.OpenSettings);
         Item(Loc.T("How it works", "Comment ça marche"), null, app.OpenGuide);
         Item(Loc.T("Open logs folder", "Ouvrir le dossier des logs"), null, app.OpenLogsFolder);
+        Item(Loc.T("Uninstall DBDMap", "Désinstaller DBDMap"), null, app.Uninstall);
         menu.Items.Add(new Forms.ToolStripSeparator());
         Item(Loc.T("Quit", "Quitter"), null, app.Quit);
 

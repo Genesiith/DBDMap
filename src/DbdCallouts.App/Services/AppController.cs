@@ -593,6 +593,17 @@ public sealed class AppController : IDisposable
 
     public void Quit() => Application.Current.Shutdown();
 
+    /// <summary>
+    /// Ouvre la fenêtre de désinstallation (un autre DBDMap lancé avec --uninstall, comme depuis la liste des
+    /// applications de Windows). Celui-ci reste ouvert tant que l'utilisateur n'a pas confirmé.
+    /// </summary>
+    public void Uninstall()
+    {
+        SaveNow();
+        if (Environment.ProcessPath is { } exe)
+            Process.Start(new ProcessStartInfo(exe, "--uninstall") { UseShellExecute = false });
+    }
+
     /// <summary>Relance l'appli (changement de langue de l'interface).</summary>
     public void Restart()
     {

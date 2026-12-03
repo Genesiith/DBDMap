@@ -423,6 +423,21 @@
                                                        Text="{app:T 'Callout images by DbD League, SamoelColt, Hens333, EagerFace, KaiserAleex and StanleyWav. DBDMap is a fan-made tool, not affiliated with Behaviour Interactive.', 'Images de callouts : DbD League, SamoelColt, Hens333, EagerFace, KaiserAleex et StanleyWav. DBDMap est un outil de fan, sans lien avec Behaviour Interactive.'}"/>
                                         </StackPanel>
                                     </Border>
+                                    <Border Style="{StaticResource Row}">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <StackPanel Margin="0,0,16,0" VerticalAlignment="Center">
+                                                <TextBlock Style="{StaticResource SettingLabel}" Text="{app:T 'Uninstall DBDMap', 'Désinstaller DBDMap'}"/>
+                                                <TextBlock Style="{StaticResource RowHint}"
+                                                           Text="{app:T 'Removes DBDMap from this PC. You can keep your settings.', 'Retire DBDMap de ce PC. Tu peux garder tes réglages.'}"/>
+                                            </StackPanel>
+                                            <Button Grid.Column="1" Style="{StaticResource GhostButton}" VerticalAlignment="Center"
+                                                    Content="{app:T 'Uninstall...', 'Désinstaller...'}" Click="OnUninstall"/>
+                                        </Grid>
+                                    </Border>
                                 </StackPanel>
                             </Border>
                         </StackPanel>

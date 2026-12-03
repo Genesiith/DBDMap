@@ -20,8 +20,9 @@ It only reads small areas of the screen, like OBS, and checks the game process n
 
 Settings and logs: %AppData%\DBDMap
 DBDMap adds itself to the Start menu: press the Windows key and type DBDMap to launch it.
-Uninstall: right click DBDMap in the Start menu, then Uninstall (or Settings > Apps > Installed apps > DBDMap).
-DBDMap removes its shortcut, Start with Windows and its files, and asks whether to keep your settings.
+Uninstall: right click the DBDMap icon next to the clock, then Uninstall DBDMap (also in Settings > Application,
+and in Windows' installed apps). DBDMap removes its shortcut, Start with Windows and its files, and asks whether to
+keep your settings.
 
 Callout images belong to their authors (DbD League, SamoelColt, Hens333, EagerFace, KaiserAleex,
 StanleyWav). DBDMap is a fan-made tool, not affiliated with Behaviour Interactive.
@@ -45,8 +46,8 @@ pas de touches envoyées). Il lit seulement de petites zones de l'écran, comme 
 
 Réglages et logs : %AppData%\DBDMap
 DBDMap s'ajoute au menu Démarrer : appuie sur la touche Windows et tape DBDMap pour le lancer.
-Désinstaller : clic droit sur DBDMap dans le menu Démarrer, puis Désinstaller (ou Paramètres > Applications >
-Applications installées > DBDMap). DBDMap retire son raccourci, le lancement avec Windows et ses fichiers, et te demande
-si tu veux garder tes réglages.
+Désinstaller : clic droit sur l'icône DBDMap près de l'horloge, puis Désinstaller DBDMap (aussi dans Réglages >
+Application, et dans la liste des applications de Windows). DBDMap retire son raccourci, le lancement avec Windows et
+ses fichiers, et te demande si tu veux garder tes réglages.
 
 Les images de callouts appartiennent à leurs auteurs. DBDMap est un outil de fan, sans lien avec Behaviour Interactive.

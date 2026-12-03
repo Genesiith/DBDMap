@@ -95,7 +95,9 @@ public partial class App : Application
         if (renderIndex < 0 && demoIndex < 0)
         {
             StartMenuShortcut.Refresh(_controller.Settings.StartMenuShortcut);
-            UninstallRegistration.Refresh();
+            // Nouvelle installation (ou réinstallation) avec des réglages gardés : pas d'accueil, mais le guide.
+            if (UninstallRegistration.Refresh()) showGuide = true;
+            ListenForQuit();
         }
         if (!_controller.Start(startDetection: renderIndex < 0 && demoIndex < 0))
         {
@@ -107,6 +109,18 @@ public partial class App : Application
             _ = RenderAndQuit(e.Args[renderIndex + 1]);
         if (demoIndex >= 0 && demoIndex + 1 < e.Args.Length)
             _ = DemoAndQuit(e.Args[demoIndex + 1]);
+    }
+
+    /// <summary>La désinstallation demande à DBDMap lancé de se fermer proprement (icône retirée, réglages enregistrés).</summary>
+    private void ListenForQuit()
+    {
+        var quit = new EventWaitHandle(false, EventResetMode.AutoReset, Uninstaller.QuitEventName);
+        new Thread(() =>
+        {
+            quit.WaitOne();
+            Log.Info("Fermeture demandée par la désinstallation.");
+            Dispatcher.BeginInvoke(() => Shutdown());
+        }) { IsBackground = true, Name = "QuitListener" }.Start();
     }
 
     private void Uninstall()

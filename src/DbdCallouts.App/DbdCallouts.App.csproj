@@ -18,7 +18,7 @@
     <Description>Callout / clock maps for Dead by Daylight, for competitive play and experienced squads.</Description>
     <Company>DBDMap</Company>
     <Copyright>Copyright (c) 2026 Genesiith</Copyright>
-    <Version>1.1.7</Version>
+    <Version>1.1.8</Version>
     <!-- WFAC010 concerne les applis WinForms ; ici c'est WPF, le manifeste DPI est voulu. -->
     <NoWarn>$(NoWarn);WFAC010</NoWarn>
   </PropertyGroup>
