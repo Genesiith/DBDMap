@@ -5,12 +5,18 @@
 <h1 align="center">DBDMap</h1>
 
 <p align="center">
-  Callout / clock maps for Dead by Daylight, made for competitive play and experienced squads.<br>
-  The map of your current match shows up on screen automatically.
+  Callout and clock maps for Dead by Daylight, shown automatically at the start of each match.<br>
+  Made for competitive play and experienced squads.
 </p>
 
 <p align="center">
-  <a href="../../releases/latest"><b>Download the latest version</b></a>
+  <a href="../../releases/latest"><img src="https://img.shields.io/github/v/release/Genesiith/DBDMap?style=for-the-badge&label=Download&color=b3141f" alt="Download the latest version"></a><br>
+  <sub>Windows 10 / 11, 64-bit. Free.</sub>
+</p>
+
+<p align="center">
+  <img src="docs/images/settings.png" width="560" alt="DBDMap settings: choosing the image pack">
+  <img src="docs/images/map.png" width="200" alt="A callout map as it appears over the game">
 </p>
 
 ## Features
