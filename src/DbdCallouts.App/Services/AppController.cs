@@ -135,7 +135,10 @@ public sealed class AppController : IDisposable
 
     // ================================================================ mises à jour
 
-    /// <summary>Demande à GitHub la dernière version ; si elle est plus récente, le signale (notification cliquable).</summary>
+    /// <summary>
+    /// Demande à GitHub la dernière version ; si elle est plus récente, le signale deux fois : notification
+    /// de DBDMap (toujours visible) et notification Windows cliquable (que Windows peut cacher : ne pas déranger, jeu...).
+    /// </summary>
     public async Task CheckForUpdatesAsync(TimeSpan delay)
     {
         await Task.Delay(delay); // laisse l'appli démarrer tranquillement
@@ -143,8 +146,11 @@ public sealed class AppController : IDisposable
         var release = await _updates.CheckAsync();
         if (release is null) return;
 
+        var version = release.Version.ToString(3);
+        Toast(Loc.T($"DBDMap {version} is available. To download it, right click the DBDMap icon near the clock.",
+                    $"DBDMap {version} est disponible. Pour la télécharger, clic droit sur l'icône DBDMap près de l'horloge."), 9);
         _tray?.ShowBalloon(
-            Loc.T($"DBDMap {release.Version} is available", $"DBDMap {release.Version} est disponible"),
+            Loc.T($"DBDMap {version} is available", $"DBDMap {version} est disponible"),
             Loc.T("Click here to open the download page.", "Clique ici pour ouvrir la page de téléchargement."),
             () => OpenUrl(release.Url));
     }
