@@ -13,7 +13,7 @@
         </Style>
     </Window.Resources>
 
-    <Border Margin="16" CornerRadius="8" Background="{StaticResource SurfaceBrush}"
+    <Border Margin="16" CornerRadius="14" Background="{StaticResource SurfaceBrush}"
             BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" Effect="{StaticResource SoftShadow}">
         <Grid>
             <Grid.RowDefinitions>
@@ -59,29 +59,66 @@
                 <StackPanel Grid.Column="1" Margin="24,20,24,20">
                     <TextBlock x:Name="Heading" FontFamily="{StaticResource TitleFont}" FontWeight="SemiBold" FontSize="16" Margin="0,0,0,16"/>
 
-                    <TextBlock x:Name="LanguageLabel" Style="{StaticResource FieldLabel}"/>
-                    <ComboBox x:Name="UiLanguageBox" Style="{StaticResource DarkComboBox}" Margin="0,0,0,14" SelectionChanged="OnUiLanguage">
-                        <ComboBoxItem Content="English"/>
-                        <ComboBoxItem Content="Français"/>
-                    </ComboBox>
+                    <!-- Mêmes lignes que dans les Réglages : nom à gauche, choix à droite -->
+                    <Border Style="{StaticResource Group}" Margin="0">
+                        <StackPanel>
+                            <Border Style="{StaticResource RowFirst}">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock x:Name="LanguageLabel" Style="{StaticResource SettingLabel}" VerticalAlignment="Center"/>
+                                    <ComboBox x:Name="UiLanguageBox" Grid.Column="1" Style="{StaticResource DarkComboBox}" Width="150" SelectionChanged="OnUiLanguage">
+                                        <ComboBoxItem Content="English"/>
+                                        <ComboBoxItem Content="Français"/>
+                                    </ComboBox>
+                                </Grid>
+                            </Border>
+                            <Border Style="{StaticResource Row}">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Margin="0,0,14,0" VerticalAlignment="Center">
+                                        <TextBlock x:Name="GameLabel" Style="{StaticResource SettingLabel}"/>
+                                        <TextBlock x:Name="GameHint" Style="{StaticResource MutedText}" Margin="0,2,0,0"/>
+                                    </StackPanel>
+                                    <ComboBox x:Name="GameLanguageBox" Grid.Column="1" Style="{StaticResource DarkComboBox}" Width="150"
+                                              VerticalAlignment="Center" SelectionChanged="OnGameLanguage">
+                                        <ComboBoxItem Content="English"/>
+                                        <ComboBoxItem Content="Français"/>
+                                        <ComboBoxItem x:Name="GameOtherItem"/>
+                                    </ComboBox>
+                                </Grid>
+                            </Border>
+                            <Border Style="{StaticResource Row}">
+                                <CheckBox x:Name="StartWithWindowsBox" Style="{StaticResource ToggleSwitch}">
+                                    <TextBlock x:Name="StartLabel" Style="{StaticResource SettingLabel}"/>
+                                </CheckBox>
+                            </Border>
+                        </StackPanel>
+                    </Border>
 
-                    <TextBlock x:Name="GameLabel" Style="{StaticResource FieldLabel}"/>
-                    <ComboBox x:Name="GameLanguageBox" Style="{StaticResource DarkComboBox}" SelectionChanged="OnGameLanguage">
-                        <ComboBoxItem Content="English"/>
-                        <ComboBoxItem Content="Français"/>
-                        <ComboBoxItem x:Name="GameOtherItem"/>
-                    </ComboBox>
-                    <TextBlock x:Name="GameHint" Style="{StaticResource MutedText}" Margin="0,6,0,16"/>
-
-                    <CheckBox x:Name="StartWithWindowsBox" Style="{StaticResource DarkCheckBox}"/>
-
-                    <TextBlock x:Name="Tip" Style="{StaticResource MutedText}" Margin="0,18,0,0"/>
+                    <!-- Consigne indispensable : encadrée pour qu'on ne la rate pas -->
+                    <Border Margin="0,14,0,0" Padding="12,10" CornerRadius="7" Background="{StaticResource Surface2Brush}"
+                            BorderBrush="{StaticResource BorderBrush}" BorderThickness="1">
+                        <DockPanel>
+                            <Grid DockPanel.Dock="Left" Width="16" Height="16" Margin="0,1,10,0" VerticalAlignment="Top">
+                                <Ellipse Stroke="{StaticResource AccentHotBrush}" StrokeThickness="1.4"/>
+                                <Path Data="M 8,7 L 8,11.5 M 8,4.6 L 8,4.8" Stroke="{StaticResource AccentHotBrush}" StrokeThickness="1.6"
+                                      StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                            </Grid>
+                            <TextBlock x:Name="Tip" FontSize="12.5" TextWrapping="Wrap" Foreground="{StaticResource TextBrush}" LineHeight="17"/>
+                        </DockPanel>
+                    </Border>
                 </StackPanel>
             </Grid>
 
             <!-- Pied -->
             <Border Grid.Row="2" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,1,0,0" Background="#111114"
-                    CornerRadius="0,0,8,8" Padding="16,11">
+                    CornerRadius="0,0,14,14" Padding="16,11">
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                     <Button x:Name="QuitButton" Style="{StaticResource GhostButton}" Margin="0,0,8,0" MinWidth="88" Click="OnCancel"/>
                     <Button x:Name="ContinueButton" Style="{StaticResource PrimaryButton}" MinWidth="104" IsDefault="True" Click="OnContinue"/>

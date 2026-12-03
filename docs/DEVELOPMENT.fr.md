@@ -1,7 +1,7 @@
 # DBDMap : notes de développement
 
 Overlay Windows pour Dead by Daylight : affiche la carte de callouts de la map en cours par-dessus le jeu.
-Interface en anglais ou en français (choix au premier lancement, puis Réglages > Général).
+Interface en anglais ou en français (choix au premier lancement, puis Réglages > Application).
 
 ## Version à distribuer
 
@@ -56,7 +56,7 @@ Modifiables dans Réglages (clic gauche sur l'icône près de l'horloge = recher
 
 1. Dans `maps/maps.json`, ajouter le royaume s'il est nouveau, puis la map (`id`, `realm`, `en`, `fr`).
 2. Déposer l'image dans `maps/packs/<Pack>/<Royaume>/<Nom de la map>.png` (ou .jpg/.webp).
-3. Réglages > **Rescanner**, puis **Rapport des packs** pour vérifier qu'elle est reconnue.
+3. Réglages > Application > **Rescanner**, puis **Rapport des packs** pour vérifier qu'elle est reconnue.
 
 Variantes : `Nom (Upper Floor).png`, `Nom (Lower Floor).png`, `Nom 1.png` / `Nom 2.png`, `Nom EU.png` / `Nom NA.png`.
 

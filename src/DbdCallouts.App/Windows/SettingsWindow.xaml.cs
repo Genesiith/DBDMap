@@ -21,13 +21,14 @@ public partial class SettingsWindow : Window
         _app = app;
         _settings = app.Settings;
 
-        NavMaps.IsChecked = true;
+        NavGame.IsChecked = true;
         VersionText.Text = $"Version {typeof(SettingsWindow).Assembly.GetName().Version?.ToString(3)}";
         BuildPackPills();
         MapsFolderText.Text = _app.MapsFolderPath ?? Loc.T("No folder chosen.", "Aucun dossier choisi.");
+        var editKey = _settings.Hotkeys.EditMode.Replace("+", "⁠+⁠"); // « Alt+E » ne se coupe pas en fin de ligne
         EditHintText.Text = Loc.T(
-            $"Drag the map to move it, pull the corner to resize it, mouse wheel for opacity. Shortcut: {_settings.Hotkeys.EditMode}.",
-            $"Glisse la map pour la déplacer, tire le coin pour la redimensionner, molette pour l'opacité. Raccourci : {_settings.Hotkeys.EditMode}.");
+            $"Drag the map to move it, pull the corner to resize it, mouse wheel for opacity. Shortcut: {editKey}.",
+            $"Glisse la map pour la déplacer, tire le coin pour la redimensionner, molette pour l'opacité. Raccourci : {editKey}.");
         (Loc.IsFrench ? UiLangFr : UiLangEn).IsChecked = true;
         (_settings.MapNameLanguage == "fr" ? LangFr : LangEn).IsChecked = true;
         OpacitySlider.Value = _settings.Overlay.Opacity;
@@ -38,7 +39,7 @@ public partial class SettingsWindow : Window
         ExcludeCaptureBox.IsChecked = _settings.ExcludeOverlayFromCapture;
         DetectionBox.IsChecked = _settings.Detection.Enabled;
         DebugBox.IsChecked = _settings.DebugMode;
-        BuildMonitorPills();
+        BuildMonitorChoices();
         (_settings.Role switch
         {
             PlayerRole.Killer => RoleKiller,
@@ -68,19 +69,17 @@ public partial class SettingsWindow : Window
 
     // ------------------------------------------------------------ navigation
 
+    /// <summary>Les rubriques, rangées par ce qu'on veut faire (et non par fonctionnement interne).</summary>
+    public static readonly string[] SectionNames = { "PanelGame", "PanelMap", "PanelHotkeys", "PanelApp" };
+
     private static Dictionary<string, (string Title, string Description)> Sections => new()
     {
-        ["PanelMaps"] = (Loc.T("Maps & packs", "Maps et packs"),
-                         Loc.T("The style of the callout maps and the language of the names.", "Le style des cartes de callouts et la langue des noms.")),
-        ["PanelDisplay"] = (Loc.T("Display", "Affichage"),
-                            Loc.T("How the map shows up over the game.", "Comment la map apparaît par-dessus le jeu.")),
-        ["PanelDetection"] = (Loc.T("Detection", "Détection"),
-                              Loc.T("The map shows up by itself when a match starts and goes away at the end.",
-                                    "La map s'affiche toute seule en début de partie et disparaît à la fin.")),
+        ["PanelGame"] = (Loc.T("In game", "En partie"), ""),
+        ["PanelMap"] = (Loc.T("The map", "La map"), ""),
         ["PanelHotkeys"] = (Loc.T("Shortcuts", "Raccourcis"),
-                            Loc.T("Click a box, then press the key combination. Backspace = turn off.",
-                                  "Clique dans une case puis appuie sur la combinaison. Retour arrière = désactiver.")),
-        ["PanelGeneral"] = (Loc.T("General", "Général"), Loc.T("Language, startup and about.", "Langue, démarrage et informations.")),
+                            Loc.T("Click a box, then press the key combination. Backspace turns it off.",
+                                  "Clique dans une case puis appuie sur la combinaison. Retour arrière pour le désactiver.")),
+        ["PanelApp"] = (Loc.T("Application", "Application"), ""),
     };
 
     private void OnNav(object sender, RoutedEventArgs e)
@@ -89,13 +88,14 @@ public partial class SettingsWindow : Window
         foreach (var name in Sections.Keys)
             ((FrameworkElement)FindName(name)).Visibility = name == target ? Visibility.Visible : Visibility.Collapsed;
         (SectionTitle.Text, SectionDescription.Text) = Sections[target];
+        SectionDescription.Visibility = SectionDescription.Text.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
         ContentScroll?.ScrollToTop();
     }
 
     /// <summary>Ouvre directement une section (ex. depuis le menu de l'icône).</summary>
     public void ShowSection(string panel)
     {
-        foreach (var nav in new[] { NavMaps, NavDisplay, NavDetection, NavHotkeys, NavGeneral })
+        foreach (var nav in new[] { NavGame, NavMap, NavHotkeys, NavApp })
             if ((string)nav.Tag == panel) nav.IsChecked = true;
     }
 
@@ -118,41 +118,58 @@ public partial class SettingsWindow : Window
             "en attente du jeu" => ("#6E6C73", Loc.T("Waiting for the game", "En attente du jeu"),
                 Loc.T("Nothing is captured until Dead by Daylight is running.", "Rien n'est capturé tant que Dead by Daylight n'est pas lancé.")),
             _ when status.StartsWith("erreur") => ("#D7202C", Loc.T("Detection error", "Erreur de détection"), status),
-            "arrêtée" => ("#6E6C73", Loc.T("Stopped", "Arrêtée"), ""),
+            "arrêtée" => ("#6E6C73", Loc.T("Stopped", "Arrêtée"),
+                Loc.T("Restart DBDMap to start it again.", "Relance DBDMap pour la redémarrer.")),
             _ => ("#6E6C73", Loc.T("Starting...", "Démarrage..."), ""),
         };
         var brush = (System.Windows.Media.SolidColorBrush)new System.Windows.Media.BrushConverter().ConvertFromString(color)!;
         StatusDot.Fill = brush;
-        StatusHalo.Fill = brush;
         DetectionStatusText.Text = title;
         DetectionStatusDetail.Text = detail;
         DetectionStatusDetail.Visibility = detail.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
+        UpdatePreview(inMatch: status.StartsWith("en partie"));
     }
 
-    private void BuildMonitorPills()
+    private string? _previewPath;
+
+    /// <summary>Aperçu de la map en cours (ou de la dernière affichée), dans le pack choisi.</summary>
+    private async void UpdatePreview(bool inMatch)
+    {
+        var map = _app.CurrentMap;
+        var path = map is null ? null : _app.ImagePathFor(map);
+        PreviewCaption.Text = map is null || inMatch ? ""
+            : Loc.T($"Last map: {map.DisplayName(_settings.MapNameLanguage)}", $"Dernière map : {map.DisplayName(_settings.MapNameLanguage)}");
+        PreviewCaption.Visibility = PreviewCaption.Text.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
+        PreviewEmpty.Visibility = path is null ? Visibility.Visible : Visibility.Collapsed;
+        if (path == _previewPath) return;
+        _previewPath = path;
+        PreviewImage.Source = path is null ? null : await _app.Thumbnails.GetAsync(path, 300);
+    }
+
+    /// <summary>Choix de l'écran du jeu (affiché seulement s'il y a plusieurs écrans).</summary>
+    private void BuildMonitorChoices()
     {
         var monitors = DbdCallouts.Detection.ScreenCapture.Monitors();
         MonitorSection.Visibility = monitors.Count > 1 ? Visibility.Visible : Visibility.Collapsed;
-        MonitorPanel.Children.Clear();
+        MonitorBox.Items.Clear();
         var current = DbdCallouts.Detection.ScreenCapture.FindMonitor(_settings.Detection.Monitor);
         for (var i = 0; i < monitors.Count; i++)
         {
             var monitor = monitors[i];
-            var pill = new RadioButton
+            MonitorBox.Items.Add(new ComboBoxItem
             {
-                Style = (Style)FindResource("PillRadio"),
-                GroupName = "Monitor",
                 Content = $"{Loc.T("Screen", "Écran")} {i + 1} ({monitor.Width}x{monitor.Height}{(monitor.IsPrimary ? Loc.T(", main", ", principal") : "")})",
-                IsChecked = monitor.DeviceName == current.DeviceName,
-            };
-            pill.Checked += (_, _) =>
-            {
-                if (_loading) return;
-                _settings.Detection.Monitor = monitor.IsPrimary ? null : monitor.DeviceName;
-                _app.SettingsChanged();
-            };
-            MonitorPanel.Children.Add(pill);
+                Tag = monitor,
+            });
+            if (monitor.DeviceName == current.DeviceName) MonitorBox.SelectedIndex = i;
         }
+    }
+
+    private void OnMonitorChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (_loading || MonitorBox.SelectedItem is not ComboBoxItem { Tag: DbdCallouts.Detection.ScreenCapture.MonitorInfo monitor }) return;
+        _settings.Detection.Monitor = monitor.IsPrimary ? null : monitor.DeviceName;
+        _app.SettingsChanged();
     }
 
     private void OnDetectionChanged(object sender, RoutedEventArgs e) => _app.SetDetectionEnabled(DetectionBox.IsChecked == true);
@@ -299,6 +316,7 @@ public partial class SettingsWindow : Window
 
     private void OnOpacityChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
     {
+        if (OpacityValue is null) return; // pendant le chargement du XAML
         OpacityValue.Text = $"{Math.Round(e.NewValue * 100)} %";
         if (_loading) return;
         _settings.Overlay.Opacity = Math.Round(e.NewValue, 2);
@@ -352,46 +370,46 @@ public partial class SettingsWindow : Window
 
     private static (string Key, string Label)[] HotkeyLabels => new[]
     {
-        (nameof(HotkeySettings.ToggleOverlay), Loc.T("Map on / off", "Activer / désactiver la map")),
-        (nameof(HotkeySettings.Search), Loc.T("Manual search", "Recherche manuelle")),
-        (nameof(HotkeySettings.NextVariant), Loc.T("Next variant (floor, version)", "Variante suivante (étage, version)")),
-        (nameof(HotkeySettings.EditMode), Loc.T("Edit mode (move, resize)", "Mode édition (déplacer, redimensionner)")),
-        (nameof(HotkeySettings.Redetect), Loc.T("Detect again", "Forcer une nouvelle détection")),
-        (nameof(HotkeySettings.ToggleRole), Loc.T("Killer mode on / off", "Mode Tueur activé / désactivé")),
+        (nameof(HotkeySettings.ToggleOverlay), ActionLabels.ToggleOverlay),
+        (nameof(HotkeySettings.Search), ActionLabels.Search),
+        (nameof(HotkeySettings.NextVariant), ActionLabels.NextVariant),
+        (nameof(HotkeySettings.EditMode), ActionLabels.EditMode),
+        (nameof(HotkeySettings.Redetect), ActionLabels.Redetect),
+        (nameof(HotkeySettings.ToggleRole), ActionLabels.ToggleRole),
     };
 
     private void BuildHotkeyRows()
     {
-        HotkeyGrid.RowDefinitions.Clear();
-        HotkeyGrid.Children.Clear();
+        HotkeyList.Children.Clear();
         _hotkeyBoxes.Clear();
 
         for (var i = 0; i < HotkeyLabels.Length; i++)
         {
             var (key, label) = HotkeyLabels[i];
-            HotkeyGrid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+            var line = new Grid();
+            line.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            line.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            HotkeyList.Children.Add(new Border
+            {
+                Style = (Style)FindResource(i == 0 ? "RowFirst" : "Row"),
+                Padding = new Thickness(16, 9, 16, 9),
+                Child = line,
+            });
 
-            var text = new TextBlock { Text = label, FontSize = 13, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 4, 0, 4) };
-            Grid.SetRow(text, i);
-            HotkeyGrid.Children.Add(text);
+            line.Children.Add(new TextBlock { Text = label, FontSize = 13, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 12, 0) });
 
             var box = new TextBox
             {
-                Style = (Style)FindResource("DarkTextBox"),
-                IsReadOnly = true,
-                IsReadOnlyCaretVisible = false,
-                Cursor = Cursors.Hand,
+                Style = (Style)FindResource("HotkeyBox"),
                 Text = Display(GetHotkey(key)),
-                Margin = new Thickness(0, 4, 0, 4),
                 Tag = key,
-                HorizontalContentAlignment = HorizontalAlignment.Center,
+                HorizontalAlignment = HorizontalAlignment.Right,
             };
             box.GotKeyboardFocus += (_, _) => { _app.Hotkeys.Suspend(); box.Text = Loc.T("Press the keys...", "Appuie sur les touches..."); };
             box.LostKeyboardFocus += (_, _) => { box.Text = Display(GetHotkey(key)); ApplyHotkeys(); };
             box.PreviewKeyDown += OnHotkeyKeyDown;
-            Grid.SetRow(box, i);
             Grid.SetColumn(box, 1);
-            HotkeyGrid.Children.Add(box);
+            line.Children.Add(box);
             _hotkeyBoxes[key] = box;
         }
     }

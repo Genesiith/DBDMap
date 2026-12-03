@@ -26,6 +26,6 @@ Every signing request is approved manually after checking that it comes from a t
 
 DBDMap does not collect or transfer any personal data. Its only network access is an optional update check at
 startup: one request to the GitHub API (api.github.com) to read the latest release version, without any identifier.
-It can be turned off in Settings > General. There is no telemetry.
+It can be turned off in Settings > Application. There is no telemetry.
 Screen captures used for map detection stay in memory; they are only written to disk (in
 `%AppData%\DBDMap\logs\debug`) when the user turns on Debug mode.

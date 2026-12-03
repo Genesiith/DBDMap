@@ -2,6 +2,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
+using DbdCallouts.App.Services;
 using DbdCallouts.Core;
 using DbdCallouts.Core.Settings;
 
@@ -18,7 +19,7 @@ public partial class GuideWindow : Window
         InitializeComponent();
         var h = settings.Hotkeys;
 
-        WindowTitle.Text = Loc.T("How DBDMap works", "Comment marche DBDMap");
+        WindowTitle.Text = Loc.T("DBDMap guide", "Guide de DBDMap");
         StepsHeading.Text = Loc.T("How it works", "Comment ça marche");
         KeysHeading.Text = Loc.T("Shortcuts", "Raccourcis");
         KeysHint.Text = Loc.T("They work in game. You can change them in Settings.",
@@ -40,12 +41,12 @@ public partial class GuideWindow : Window
                 Loc.T($"{Key(h.ToggleRole)} turns on Killer mode: the map stops showing up by itself.",
                       $"{Key(h.ToggleRole)} active le mode Tueur : la map ne s'affiche plus toute seule."));
 
-        Shortcut(h.ToggleOverlay, Loc.T("Map on / off", "Activer / désactiver la map"));
-        Shortcut(h.Search, Loc.T("Search a map", "Chercher une map"));
-        Shortcut(h.NextVariant, Loc.T("Next floor / version", "Étage / version suivant"));
-        Shortcut(h.EditMode, Loc.T("Move / resize the map", "Déplacer / redimensionner"));
-        Shortcut(h.Redetect, Loc.T("Detect again", "Relancer la détection"));
-        Shortcut(h.ToggleRole, Loc.T("Killer mode on / off", "Mode Tueur on / off"));
+        Shortcut(h.ToggleOverlay, ActionLabels.ToggleOverlay);
+        Shortcut(h.Search, ActionLabels.Search);
+        Shortcut(h.NextVariant, ActionLabels.NextVariant);
+        Shortcut(h.EditMode, ActionLabels.EditMode);
+        Shortcut(h.Redetect, ActionLabels.Redetect);
+        Shortcut(h.ToggleRole, ActionLabels.ToggleRole);
     }
 
     private static string Key(string gesture) =>
@@ -81,21 +82,24 @@ public partial class GuideWindow : Window
     {
         var chip = new Border
         {
-            Background = (Brush)FindResource("Surface2Brush"), BorderBrush = (Brush)FindResource("BorderBrush"),
-            BorderThickness = new Thickness(1, 1, 1, 2), CornerRadius = new CornerRadius(4), Padding = new Thickness(7, 2, 7, 2),
-            MinWidth = 58, HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Center,
+            Style = (Style)FindResource("KeyCap"), MinWidth = 58, HorizontalAlignment = HorizontalAlignment.Left,
             Child = new TextBlock
             {
-                Text = string.IsNullOrWhiteSpace(gesture) ? "-" : gesture, FontSize = 11.5, FontWeight = FontWeights.SemiBold,
-                HorizontalAlignment = HorizontalAlignment.Center,
+                Style = (Style)FindResource("KeyCapText"), Text = string.IsNullOrWhiteSpace(gesture) ? "-" : gesture,
             },
         };
-        var row = new DockPanel { Margin = new Thickness(0, 5, 0, 5) };
+        var row = new DockPanel();
         var key = new Border { Width = 76, Child = chip };
         DockPanel.SetDock(key, Dock.Left);
         row.Children.Add(key);
         row.Children.Add(new TextBlock { Text = label, FontSize = 12.5, VerticalAlignment = VerticalAlignment.Center, TextWrapping = TextWrapping.Wrap });
-        KeysPanel.Children.Add(row);
+        // Mêmes lignes séparées par un filet que dans les Réglages
+        KeysPanel.Children.Add(new Border
+        {
+            Style = (Style)FindResource(KeysPanel.Children.Count == 0 ? "RowFirst" : "Row"),
+            Padding = new Thickness(12, 7, 12, 7),
+            Child = row,
+        });
     }
 
     private void OnClose(object sender, RoutedEventArgs e) => Close();

@@ -35,16 +35,16 @@ public sealed class TrayIcon : IDisposable
         menu.Items.Add(header);
         menu.Items.Add(new Forms.ToolStripSeparator());
 
-        Item(Loc.T("Search a map", "Rechercher une map"), hotkeys.Search, app.OpenSearch);
+        Item(ActionLabels.Search, hotkeys.Search, app.OpenSearch);
         var mapOn = Check(Loc.T("Show the map", "Afficher la map"), hotkeys.ToggleOverlay);
         mapOn.Click += (_, _) => app.ToggleOverlay();
-        Item(Loc.T("Move / resize the map", "Déplacer / redimensionner"), hotkeys.EditMode, app.ToggleEditMode);
-        Item(Loc.T("Detect again", "Relancer la détection"), hotkeys.Redetect, app.Redetect);
+        Item(ActionLabels.EditMode, hotkeys.EditMode, app.ToggleEditMode);
+        Item(ActionLabels.Redetect, hotkeys.Redetect, app.Redetect);
         menu.Items.Add(new Forms.ToolStripSeparator());
 
         var detection = Check(Loc.T("Automatic detection", "Détection automatique"), null);
         detection.Click += (_, _) => app.SetDetectionEnabled(detection.Checked);
-        var killer = Check(Loc.T("Killer mode (no map)", "Mode Tueur (pas de map)"), hotkeys.ToggleRole);
+        var killer = Check(Loc.T("Killer mode", "Mode Tueur"), hotkeys.ToggleRole);
         killer.Click += (_, _) => app.ToggleRole();
         var debug = Check(Loc.T("Debug mode", "Mode debug"), null);
         debug.Click += (_, _) => app.SetDebugMode(debug.Checked);

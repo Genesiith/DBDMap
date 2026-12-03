@@ -29,6 +29,8 @@ public sealed class AppController : IDisposable
     private MapMatcher _matcher = null!;
 
     private MapEntry? _currentMap;
+    /// <summary>Map en cours (ou la dernière affichée), pour l'aperçu des réglages.</summary>
+    public MapEntry? CurrentMap => _currentMap;
     /// <summary>Interrupteur Alt+M : coupé, la map détectée n'est plus affichée (jusqu'au prochain Alt+M ou une recherche).</summary>
     public bool MapOn { get; private set; } = true;
     private bool _currentIsAuto;
@@ -355,8 +357,8 @@ public sealed class AppController : IDisposable
                         $"{CurrentVariantLabel()}. {HotkeyText(Settings.Hotkeys.NextVariant)} pour changer d'étage/version"), 3);
 
         if (NativeMethods.IsExclusiveFullscreenRunning())
-            Toast(Loc.T("The game seems to be in exclusive fullscreen: switch it to \"Borderless windowed\" to see the overlay.",
-                        "Le jeu semble en plein écran exclusif : passe-le en « Fenêtré sans bordure » pour voir l'overlay."), 5);
+            Toast(Loc.T("The game seems to be in exclusive fullscreen: switch it to \"Borderless windowed\" to see the map.",
+                        "Le jeu semble en plein écran exclusif : passe-le en « Fenêtré sans bordure » pour voir la map."), 5);
     }
 
     public void RefreshCurrentMap()
@@ -561,12 +563,12 @@ public sealed class AppController : IDisposable
         var h = Settings.Hotkeys;
         HotkeyErrors = Hotkeys.SetAll(new (string, string, Action)[]
         {
-            (Loc.T("Map on / off", "Activer / désactiver la map"), h.ToggleOverlay, ToggleOverlay),
-            (Loc.T("Edit mode", "Mode édition"), h.EditMode, ToggleEditMode),
-            (Loc.T("Search", "Recherche"), h.Search, OpenSearch),
-            (Loc.T("Next variant", "Variante suivante"), h.NextVariant, NextVariant),
-            (Loc.T("Detect again", "Nouvelle détection"), h.Redetect, Redetect),
-            (Loc.T("Killer mode", "Mode Tueur"), h.ToggleRole, ToggleRole),
+            (ActionLabels.ToggleOverlay, h.ToggleOverlay, ToggleOverlay),
+            (ActionLabels.EditMode, h.EditMode, ToggleEditMode),
+            (ActionLabels.Search, h.Search, OpenSearch),
+            (ActionLabels.NextVariant, h.NextVariant, NextVariant),
+            (ActionLabels.Redetect, h.Redetect, Redetect),
+            (ActionLabels.ToggleRole, h.ToggleRole, ToggleRole),
         });
         return HotkeyErrors;
     }
@@ -652,11 +654,19 @@ public sealed class AppController : IDisposable
 
         var settings = new SettingsWindow(this) { WindowStartupLocation = WindowStartupLocation.Manual, Left = -8000, Top = 0 };
         settings.Show();
-        foreach (var panel in new[] { "PanelMaps", "PanelDisplay", "PanelDetection", "PanelHotkeys", "PanelGeneral" })
+        foreach (var panel in SettingsWindow.SectionNames)
         {
             settings.ShowSection(panel);
             await Task.Delay(700); // vignettes des packs décodées en arrière-plan
             Snapshot((FrameworkElement)settings.Content, Path.Combine(folder, $"reglages-{panel[5..].ToLowerInvariant()}.png"));
+        }
+        // Pages entières (fenêtre agrandie), pour voir ce qui est sous la ligne de flottaison.
+        settings.Height = 1400;
+        foreach (var panel in SettingsWindow.SectionNames)
+        {
+            settings.ShowSection(panel);
+            await Task.Delay(300);
+            Snapshot((FrameworkElement)settings.Content, Path.Combine(folder, $"reglages-{panel[5..].ToLowerInvariant()}-complet.png"));
         }
         settings.Close();
 

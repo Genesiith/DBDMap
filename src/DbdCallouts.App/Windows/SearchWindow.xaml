@@ -14,7 +14,6 @@
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto"/>
                     <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
                 <Path Data="M 7,0 A 7,7 0 1 1 6.99,0 Z M 12,12 L 17,17" Stroke="{StaticResource AccentHotBrush}" StrokeThickness="2"
                       Width="18" Height="18" Stretch="Uniform" VerticalAlignment="Center" Margin="2,0,12,0"/>
@@ -22,13 +21,10 @@
                     <TextBox x:Name="QueryBox" Background="Transparent" BorderThickness="0" Foreground="{StaticResource TextBrush}"
                              CaretBrush="{StaticResource AccentHotBrush}" FontSize="18" VerticalContentAlignment="Center"
                              TextChanged="OnQueryChanged" PreviewKeyDown="OnQueryKeyDown"/>
-                    <TextBlock x:Name="Placeholder" IsHitTestVisible="False" FontSize="18" Foreground="#5E5C63"
+                    <TextBlock x:Name="Placeholder" IsHitTestVisible="False" FontSize="18" Foreground="{StaticResource MutedBrush}"
                                VerticalAlignment="Center" Margin="2,0,0,0"
                                Text="{app:T 'Map name... (coal, rpd, gideon, ironworks)', 'Nom d\'une map... (coal, rpd, gidéon, fonderie)'}"/>
                 </Grid>
-                <Border Grid.Column="2" CornerRadius="5" Padding="7,2" Background="{StaticResource Surface2Brush}" VerticalAlignment="Center">
-                    <TextBlock Text="{app:T Esc, Échap}" Foreground="{StaticResource MutedBrush}" FontSize="11"/>
-                </Border>
             </Grid>
 
             <Border Height="1" Background="{StaticResource BorderBrush}" x:Name="Separator" Visibility="Collapsed"/>
@@ -42,7 +38,7 @@
                         <Setter Property="Template">
                             <Setter.Value>
                                 <ControlTemplate TargetType="ListBoxItem">
-                                    <Border x:Name="Bd" CornerRadius="9" Padding="8,6" Margin="0,1" Background="Transparent">
+                                    <Border x:Name="Bd" CornerRadius="8" Padding="8,6" Margin="0,1" Background="Transparent">
                                         <ContentPresenter/>
                                     </Border>
                                     <ControlTemplate.Triggers>
@@ -91,11 +87,8 @@
             <Border BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,1,0,0" Padding="16,8">
                 <StackPanel Orientation="Horizontal">
                     <StackPanel.Resources>
-                        <Style x:Key="Key" TargetType="Border">
-                            <Setter Property="CornerRadius" Value="4"/>
-                            <Setter Property="Padding" Value="6,1"/>
+                        <Style x:Key="Key" TargetType="Border" BasedOn="{StaticResource KeyCap}">
                             <Setter Property="Margin" Value="0,0,6,0"/>
-                            <Setter Property="Background" Value="{StaticResource Surface2Brush}"/>
                         </Style>
                         <Style TargetType="TextBlock">
                             <Setter Property="Foreground" Value="{StaticResource MutedBrush}"/>
@@ -103,11 +96,11 @@
                             <Setter Property="VerticalAlignment" Value="Center"/>
                         </Style>
                     </StackPanel.Resources>
-                    <Border Style="{StaticResource Key}"><TextBlock Text="↑ ↓"/></Border>
+                    <Border Style="{StaticResource Key}"><TextBlock Style="{StaticResource KeyCapText}" Text="↑ ↓"/></Border>
                     <TextBlock Text="{app:T choose, choisir}" Margin="0,0,16,0"/>
-                    <Border Style="{StaticResource Key}"><TextBlock Text="{app:T Enter, Entrée}"/></Border>
+                    <Border Style="{StaticResource Key}"><TextBlock Style="{StaticResource KeyCapText}" Text="{app:T Enter, Entrée}"/></Border>
                     <TextBlock Text="{app:T 'show the map', 'afficher la map'}" Margin="0,0,16,0"/>
-                    <Border Style="{StaticResource Key}"><TextBlock Text="{app:T Esc, Échap}"/></Border>
+                    <Border Style="{StaticResource Key}"><TextBlock Style="{StaticResource KeyCapText}" Text="{app:T Esc, Échap}"/></Border>
                     <TextBlock Text="{app:T close, fermer}"/>
                 </StackPanel>
             </Border>

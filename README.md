@@ -70,7 +70,7 @@ It only uses its own always-on-top window, Windows global hotkeys, a capture of 
 ## Privacy
 
 DBDMap does not collect or send any personal data: no account, no telemetry. At startup it asks GitHub for the
-latest version number (a single request to api.github.com, which you can turn off in Settings > General).
+latest version number (a single request to api.github.com, which you can turn off in Settings > Application).
 Screen captures stay in memory and are only saved to disk when you turn on Debug mode.
 
 ## Code signing

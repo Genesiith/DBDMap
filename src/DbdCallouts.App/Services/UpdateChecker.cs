@@ -7,7 +7,7 @@ namespace DbdCallouts.App.Services;
 /// <summary>
 /// Au lancement, demande à GitHub quelle est la dernière version publiée de DBDMap.
 /// Une seule requête vers api.github.com, sans aucune donnée personnelle (pas d'identifiant, pas de statistiques).
-/// Désactivable dans Réglages > Général.
+/// Désactivable dans Réglages > Application.
 /// </summary>
 public sealed class UpdateChecker
 {

@@ -40,7 +40,7 @@ public partial class WelcomeWindow : Window
 
         WindowTitle.Text = Loc.T("DBDMap setup", "Configuration de DBDMap");
         SideText.Text = Loc.T("Callout / clock maps for Dead by Daylight, shown at the start of each match.",
-                              "Les callout / clock maps de Dead by Daylight, affichées au début de chaque partie.");
+                              "Les callouts / clock maps de Dead by Daylight, affichées au début de chaque partie.");
         Heading.Text = Loc.T("Before you start", "Avant de commencer");
         LanguageLabel.Text = Loc.T("Language", "Langue");
         GameLabel.Text = Loc.T("Game language", "Langue du jeu");
@@ -50,7 +50,7 @@ public partial class WelcomeWindow : Window
                     "La détection automatique ne marche qu'en anglais ou en français. Elle sera désactivée : utilise la recherche (Alt+S) pour afficher une map.")
             : Loc.T("DBDMap reads the map name on screen in this language.",
                     "DBDMap lit le nom de la map à l'écran dans cette langue.");
-        StartWithWindowsBox.Content = Loc.T("Start with Windows", "Lancer avec Windows");
+        StartLabel.Text = Loc.T("Start with Windows", "Lancer avec Windows");
         Tip.Text = Loc.T("In the game, set Display mode to Borderless windowed so the map can appear over it.",
                          "Dans le jeu, mets le mode d'affichage en Fenêtré sans bordure pour que la map s'affiche par-dessus.");
         QuitButton.Content = Loc.T("Quit", "Quitter");

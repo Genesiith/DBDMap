@@ -3,10 +3,10 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="DBDMap" Icon="pack://application:,,,/Assets/DBDMap.ico"
         WindowStyle="None" AllowsTransparency="True" Background="Transparent"
-        ResizeMode="NoResize" Width="640" SizeToContent="Height" WindowStartupLocation="CenterScreen"
+        ResizeMode="NoResize" Width="700" SizeToContent="Height" WindowStartupLocation="CenterScreen"
         FontFamily="{StaticResource UiFont}" Foreground="{StaticResource TextBrush}">
 
-    <Border Margin="16" CornerRadius="8" Background="{StaticResource SurfaceBrush}"
+    <Border Margin="16" CornerRadius="14" Background="{StaticResource SurfaceBrush}"
             BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" Effect="{StaticResource SoftShadow}">
         <Grid>
             <Grid.RowDefinitions>
@@ -37,7 +37,7 @@
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/>
                     <ColumnDefinition Width="24"/>
-                    <ColumnDefinition Width="262"/>
+                    <ColumnDefinition Width="310"/>
                 </Grid.ColumnDefinitions>
 
                 <StackPanel>
@@ -47,7 +47,7 @@
 
                 <StackPanel Grid.Column="2">
                     <TextBlock x:Name="KeysHeading" FontFamily="{StaticResource TitleFont}" FontWeight="SemiBold" FontSize="16" Margin="0,0,0,14"/>
-                    <Border Background="#111114" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="12,6">
+                    <Border Style="{StaticResource Group}" Margin="0">
                         <StackPanel x:Name="KeysPanel"/>
                     </Border>
                     <TextBlock x:Name="KeysHint" Style="{StaticResource MutedText}" Margin="0,8,0,0"/>
@@ -56,7 +56,7 @@
 
             <!-- Pied -->
             <Border Grid.Row="2" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,1,0,0" Background="#111114"
-                    CornerRadius="0,0,8,8" Padding="16,11">
+                    CornerRadius="0,0,14,14" Padding="16,11">
                 <Grid>
                     <TextBlock x:Name="FooterText" Style="{StaticResource MutedText}" VerticalAlignment="Center"/>
                     <Button x:Name="OkButton" Style="{StaticResource PrimaryButton}" MinWidth="104" HorizontalAlignment="Right"
