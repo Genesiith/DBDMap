@@ -72,6 +72,7 @@ public sealed class TrayIcon : IDisposable
         menu.Items.Add(new Forms.ToolStripSeparator());
         Item(Loc.T("Settings", "Réglages"), null, app.OpenSettings).Image = Glyph('', iconSize);
         Item(Loc.T("How it works", "Comment ça marche"), null, app.OpenGuide).Image = Glyph('', iconSize);
+        Item(Loc.T("Send feedback", "Donner mon avis"), null, () => AppController.OpenUrl(AppInfo.FeedbackUrl)).Image = Glyph('', iconSize);
         Item(Loc.T("Open logs folder", "Ouvrir le dossier des logs"), null, app.OpenLogsFolder);
         Item(Loc.T("Uninstall DBDMap", "Désinstaller DBDMap"), null, app.Uninstall);
         menu.Items.Add(new Forms.ToolStripSeparator());

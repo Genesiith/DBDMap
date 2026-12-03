@@ -7,6 +7,7 @@ public static class AppInfo
     public const string RepositoryOwner = "Genesiith";
     public const string RepositoryName = "DBDMap";
     public const string RepositoryUrl = "https://github.com/" + RepositoryOwner + "/" + RepositoryName;
+    public const string FeedbackUrl = "https://forms.gle/2hYk7VDLAe6ffroH6";
 
     public static readonly string[] LegacyNames = { "Fogwise", "DbdCallouts" };
 

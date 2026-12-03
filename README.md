@@ -155,6 +155,12 @@ request to api.github.com, which you can turn off in Settings > Application). Sc
 are only saved to disk when you turn on Debug mode.
 </details>
 
+## Feedback
+
+Using DBDMap? [Tell me what you think](https://forms.gle/2hYk7VDLAe6ffroH6): what works, what doesn't, what you'd like
+next. It takes a minute and needs no account. You can also open it from the DBDMap icon menu: **Send feedback**.
+Found a bug? An [issue](https://github.com/Genesiith/DBDMap/issues) works too.
+
 ## Code signing
 
 Release builds are made by GitHub Actions from this repository. Code signing is being set up with SignPath
@@ -168,7 +174,8 @@ expérimentés. La map s'affiche toute seule au début de la partie (en Survivan
 Télécharge le zip de la [dernière version](https://github.com/Genesiith/DBDMap/releases/latest), dézippe-le et lance
 `DBDMap.exe`, puis choisis « Français ». Mets le jeu en Fenêtré sans bordure. La détection automatique marche si le
 jeu est en anglais ou en français ; pour une autre langue, utilise la recherche (Alt+S). Si Windows SmartScreen
-bloque l'exe, clique sur « Informations complémentaires » puis « Exécuter quand même ».
+bloque l'exe, clique sur « Informations complémentaires » puis « Exécuter quand même ». Ton avis m'aide beaucoup :
+[donne-le ici](https://forms.gle/2hYk7VDLAe6ffroH6) (une minute, sans compte), ou depuis le menu de l'icône, « Donner mon avis ».
 
 ## Build from source
 
