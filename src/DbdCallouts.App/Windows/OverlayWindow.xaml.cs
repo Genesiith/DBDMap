@@ -106,8 +106,7 @@ public partial class OverlayWindow : Window
 
         IsShown = true;
         var version = ++_fadeVersion;
-        StopReveal();
-        ApplyGeometry();
+        SnapToPlace();
         var target = new Rect(Left, Top, Width, Height);
 
         var dpi = VisualTreeHelper.GetDpi(this);
@@ -130,27 +129,41 @@ public partial class OverlayWindow : Window
                                       Colors.Transparent })
             sweep.GradientStops.Add(new GradientStop(color, 0));
 
+        var pad = new Vector(center.Width * 0.04, center.Height * 0.04);
+        var bounds = Rect.Union(new Rect(center.X - pad.X, center.Y - pad.Y, center.Width + 2 * pad.X, center.Height + 2 * pad.Y), target);
+        var pixels = new System.Drawing.Rectangle((int)Math.Floor(bounds.X * dpi.DpiScaleX), (int)Math.Floor(bounds.Y * dpi.DpiScaleY), 0, 0);
+        pixels.Width = (int)Math.Ceiling(bounds.Right * dpi.DpiScaleX) - pixels.X;
+        pixels.Height = (int)Math.Ceiling(bounds.Bottom * dpi.DpiScaleY) - pixels.Y;
+        var origin = new Point(pixels.X / dpi.DpiScaleX, pixels.Y / dpi.DpiScaleY);
+
+        var stage = new RevealWindow(MapImage.Source, MapImage.Opacity, _excludeFromCapture);
+        var transform = new MatrixTransform();
+        stage.Stage.Width = center.Width;
+        stage.Stage.Height = center.Height;
+        stage.Stage.RenderTransform = transform;
+        stage.Stage.Opacity = 0;
+        stage.Map.Effect = blur;
+        stage.Map.OpacityMask = wipe;
+        stage.Sweep.Fill = sweep;
+        _stage = stage;
+
         Root.BeginAnimation(OpacityProperty, null);
         Root.Opacity = 0;
-        MapImage.Effect = blur;
-        MapImage.OpacityMask = wipe;
-        SweepLayer.Fill = sweep;
-        SweepLayer.OpacityMask = new ImageBrush(MapImage.Source) { Stretch = Stretch.Uniform };
-        SweepLayer.Opacity = MapImage.Opacity;
-        SweepLayer.Visibility = Visibility.Visible;
-
-        const double appear = 560, hold = 680, travel = 560;
-        var clock = System.Diagnostics.Stopwatch.StartNew();
-        Place(Scale(center, 0.86));
         if (!IsVisible) Show();
         NativeMethods.BringToTopNoActivate(_hwnd);
         _topmostTimer.Start();
+
+        const double appear = 560, hold = 680, travel = 560;
+        Draw(Scale(center, 0.86));
+        stage.ShowAt(new Rect(origin, new Size(pixels.Width / dpi.DpiScaleX, pixels.Height / dpi.DpiScaleY)), pixels);
+        var clock = System.Diagnostics.Stopwatch.StartNew();
+        var landed = -1;
 
         _revealFrame = (_, _) =>
         {
             if (version != _fadeVersion)
             {
-                SnapToPlace();
+                StopReveal();
                 return;
             }
 
@@ -158,8 +171,8 @@ public partial class OverlayWindow : Window
             if (t < appear)
             {
                 var p = t / appear;
-                Root.Opacity = Math.Min(1, t / 110);
-                Place(Scale(center, 0.86 + 0.14 * EaseOutBack(p)));
+                stage.Stage.Opacity = Math.Min(1, t / 110);
+                Draw(Scale(center, 0.86 + 0.14 * EaseOutBack(p)));
                 blur.Radius = 18 * (1 - EaseOut(Math.Min(1, p * 1.25)));
 
                 var front = -0.2 + 1.45 * EaseInOutSine(p);
@@ -168,32 +181,42 @@ public partial class OverlayWindow : Window
             }
             else if (t < appear + hold)
             {
-                if (SweepLayer.Visibility == Visibility.Visible)
+                if (stage.Sweep.Visibility == Visibility.Visible)
                 {
-                    SweepLayer.Visibility = Visibility.Collapsed;
-                    MapImage.OpacityMask = null;
-                    MapImage.Effect = null;
-                    Root.Opacity = 1;
-                    Place(center);
+                    stage.Sweep.Visibility = Visibility.Collapsed;
+                    stage.Map.OpacityMask = null;
+                    stage.Map.Effect = null;
+                    stage.Stage.Opacity = 1;
+                    stage.Stage.CacheMode = new BitmapCache { RenderAtScale = dpi.DpiScaleX, SnapsToDevicePixels = false };
+                    Draw(center);
                 }
             }
             else if (t < appear + hold + travel)
             {
-                var p = EaseInOut((t - appear - hold) / travel);
-                Place(Lerp(center, target, p));
+                Draw(Lerp(center, target, EaseInOut((t - appear - hold) / travel)));
             }
-            else
+            else if (landed < 0)
             {
+                Draw(target);
+                stage.Stage.CacheMode = null;
                 Root.Opacity = 1;
-                SnapToPlace();
+                landed = 0;
+            }
+            else if (++landed >= 3)
+            {
+                StopReveal();
             }
         };
         CompositionTarget.Rendering += _revealFrame;
 
-        void Place(Rect r) => NativeMethods.MoveResizeNoActivate(_hwnd,
-            (int)Math.Round(r.X * dpi.DpiScaleX), (int)Math.Round(r.Y * dpi.DpiScaleY),
-            (int)Math.Round(r.Width * dpi.DpiScaleX), (int)Math.Round(r.Height * dpi.DpiScaleY));
+        void Draw(Rect r)
+        {
+            var k = r.Width / center.Width;
+            transform.Matrix = new Matrix(k, 0, 0, k, r.X - origin.X, r.Y - origin.Y);
+        }
     }
+
+    private RevealWindow? _stage;
 
     private static readonly Color RevealRed = Color.FromRgb(0xE3, 0x26, 0x1E);
 
@@ -244,14 +267,10 @@ public partial class OverlayWindow : Window
 
     private void StopReveal()
     {
-        if (_revealFrame is null) return;
-        CompositionTarget.Rendering -= _revealFrame;
+        if (_revealFrame is not null) CompositionTarget.Rendering -= _revealFrame;
         _revealFrame = null;
-        MapImage.Effect = null;
-        MapImage.OpacityMask = null;
-        SweepLayer.Visibility = Visibility.Collapsed;
-        SweepLayer.Fill = null;
-        SweepLayer.OpacityMask = null;
+        _stage?.Close();
+        _stage = null;
     }
 
     private static Rect Scale(Rect r, double k) =>
@@ -294,6 +313,12 @@ public partial class OverlayWindow : Window
 
     public void SetEditMode(bool enabled)
     {
+        if (enabled && _revealFrame is not null)
+        {
+            StopReveal();
+            Root.BeginAnimation(OpacityProperty, null);
+            Root.Opacity = 1;
+        }
         _editMode = enabled;
         EditLayer.Visibility = enabled ? Visibility.Visible : Visibility.Collapsed;
         ResizeGrip.Visibility = enabled ? Visibility.Visible : Visibility.Collapsed;
