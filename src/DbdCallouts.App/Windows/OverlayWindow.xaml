@@ -10,6 +10,8 @@
     <Grid x:Name="Root" Opacity="0">
         <!-- Juste l'image : le nom de la map est déjà dessus. -->
         <Image x:Name="MapImage" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality"/>
+        <!-- Animation d'apparition : trait lumineux qui balaie la map (découpé à la forme de l'image) -->
+        <Rectangle x:Name="SweepLayer" Visibility="Collapsed" IsHitTestVisible="False"/>
 
         <Border x:Name="MessageBox" Visibility="Collapsed" HorizontalAlignment="Center" VerticalAlignment="Center"
                 Margin="12" Padding="16,12" CornerRadius="10" Background="#E60D0D0F"

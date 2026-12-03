@@ -6,7 +6,7 @@ DBDMap: callout maps for Dead by Daylight
 2. Double-click DBDMap.exe. The first time, pick your language and the language of your game.
 3. In Dead by Daylight, set the display mode to "Borderless windowed".
 4. Play: the map shows up by itself during the match intro and goes away at the end.
-   Playing Killer? Alt+K turns on Killer mode: the map no longer shows up by itself.
+   Playing Killer? Alt+K turns on Killer mode: the map no longer shows up by itself until you press Alt+K again or restart DBDMap.
 
 Game language: automatic detection works when the game is in English or French. With another language
 (Russian, German...), pick "Other" at the first launch and use the search (Alt+S) to show a map.

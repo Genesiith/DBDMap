@@ -56,7 +56,7 @@ If a map is missing from your pack, DBDMap falls back to the most complete pack 
 | **Search** | `Alt+S` opens a search bar for any map, by map or realm name. |
 | **Floors and variants** | `Alt+V` cycles through floors and versions (Hawkins, RPD, Badham...). |
 | **Your layout** | Size, position and opacity are yours: `Alt+E`, then drag, resize, and use the mouse wheel for opacity. |
-| **Killer mode** | `Alt+K` stops the map from showing up by itself. `Alt+K` again to go back. |
+| **Killer mode** | `Alt+K` stops the map from showing up by itself. `Alt+K` again to go back. DBDMap always starts in Survivor mode. |
 | **Honest about new maps** | A new chapter it doesn't know yet? It tells you which map instead of staying silent, and lets you know when an update is out. |
 | **Lightweight** | Nothing runs while the game is closed or in the background. |
 | **Two languages** | English and French interface. |
@@ -142,7 +142,8 @@ Settings, and open maps with the search (`Alt+S`).
 <br>
 
 Press `Alt+K` before your Killer games: the map stops showing up by itself, and `Alt+S` still works if you want
-one. Press `Alt+K` again when you go back to Survivor.
+one. Press `Alt+K` again when you go back to Survivor. Killer mode lasts until you close DBDMap: it always starts
+in Survivor mode, with the map on.
 </details>
 
 <details>

@@ -183,8 +183,8 @@ public partial class SettingsWindow : Window
     private void UpdateRoleHint() =>
         RoleHint.Text = _settings.Role switch
         {
-            PlayerRole.Killer => Loc.T($"The map never shows up by itself ({_settings.Hotkeys.ToggleOverlay} still shows it). {_settings.Hotkeys.ToggleRole} to switch back to Survivor.",
-                                       $"La map ne s'affiche jamais toute seule ({_settings.Hotkeys.ToggleOverlay} la montre quand même). {_settings.Hotkeys.ToggleRole} pour repasser en Survivant."),
+            PlayerRole.Killer => Loc.T($"The map never shows up by itself ({_settings.Hotkeys.ToggleOverlay} still shows it). {_settings.Hotkeys.ToggleRole} to switch back to Survivor. DBDMap starts in Survivor mode every time.",
+                                       $"La map ne s'affiche jamais toute seule ({_settings.Hotkeys.ToggleOverlay} la montre quand même). {_settings.Hotkeys.ToggleRole} pour repasser en Survivant. DBDMap démarre toujours en mode Survivant."),
             _ => Loc.T($"The map shows up in every match. Playing Killer? {_settings.Hotkeys.ToggleRole} switches to Killer mode.",
                        $"La map s'affiche à chaque partie. Tu joues Tueur ? {_settings.Hotkeys.ToggleRole} passe en mode Tueur."),
         };

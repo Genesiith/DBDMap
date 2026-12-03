@@ -38,8 +38,8 @@ public partial class GuideWindow : Window
                 Loc.T($"When the match starts, and it hides at the end. Not found? {Key(h.Search)} to search it.",
                       $"Au début de la partie, et elle se cache à la fin. Pas trouvée ? {Key(h.Search)} pour la chercher."));
         Step(4, Loc.T("Killer mode", "Mode Tueur"),
-                Loc.T($"Playing Killer? {Key(h.ToggleRole)} and the map stops showing up by itself. Same key to switch back.",
-                      $"Tu joues Tueur ? {Key(h.ToggleRole)} et la map ne s'affiche plus toute seule. Même touche pour revenir."));
+                Loc.T($"Playing Killer? {Key(h.ToggleRole)} and the map stops showing up by itself. Same key to switch back, and DBDMap always starts in Survivor mode.",
+                      $"Tu joues Tueur ? {Key(h.ToggleRole)} et la map ne s'affiche plus toute seule. Même touche pour revenir, et DBDMap démarre toujours en mode Survivant."));
 
         Shortcut(h.ToggleOverlay, ActionLabels.ToggleOverlay);
         Shortcut(h.Search, ActionLabels.Search);

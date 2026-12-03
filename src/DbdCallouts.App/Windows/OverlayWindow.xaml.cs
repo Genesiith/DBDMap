@@ -3,7 +3,9 @@ using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Media.Animation;
+using System.Windows.Media.Effects;
 using System.Windows.Media;
+using System.Windows.Shapes;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 using DbdCallouts.App.Native;
@@ -109,9 +111,11 @@ public partial class OverlayWindow : Window
     }
 
     /// <summary>
-    /// Apparition animée : la map arrive au centre de l'écran en grand, reste un instant,
-    /// puis glisse et rétrécit jusqu'à sa place. C'est la fenêtre de l'overlay elle-même qui bouge
-    /// (rien n'est dessiné dans le jeu). Annulée proprement par un FadeOut ou un autre FadeIn.
+    /// Apparition animée : la map arrive au centre de l'écran en grand, dévoilée par un trait lumineux rouge
+    /// qui la balaie en diagonale (flou qui se dissipe, léger rebond), reste un instant,
+    /// puis glisse et rétrécit jusqu'à sa place. C'est la fenêtre de l'overlay
+    /// elle-même qui bouge et se dessine (rien n'est dessiné dans le jeu). Annulée proprement par un FadeOut
+    /// ou un autre FadeIn.
     /// </summary>
     public void Reveal()
     {
@@ -139,11 +143,29 @@ public partial class OverlayWindow : Window
         var center = new Rect(screen.X + (screen.Width - target.Width * zoom) / 2, screen.Y + (screen.Height - target.Height * zoom) / 2,
                               target.Width * zoom, target.Height * zoom);
 
-        const double appear = 260, hold = 650, travel = 560;
-        var clock = System.Diagnostics.Stopwatch.StartNew();
+        // Effets, seulement le temps de l'animation (retirés à la fin : la map posée ne coûte rien de plus).
+        var blur = new BlurEffect { Radius = 18, KernelType = KernelType.Gaussian };
+        var wipe = new LinearGradientBrush { StartPoint = new Point(0, 0), EndPoint = new Point(1, 1) };
+        wipe.GradientStops.Add(new GradientStop(Colors.Black, 0));
+        wipe.GradientStops.Add(new GradientStop(Colors.Transparent, 0));
+        var sweep = new LinearGradientBrush { StartPoint = new Point(0, 0), EndPoint = new Point(1, 1) };
+        foreach (var color in new[] { Colors.Transparent, Color.FromArgb(0xC0, RevealRed.R, RevealRed.G, RevealRed.B),
+                                      Color.FromRgb(0xFF, 0xEC, 0xE6), Color.FromArgb(0xC0, RevealRed.R, RevealRed.G, RevealRed.B),
+                                      Colors.Transparent })
+            sweep.GradientStops.Add(new GradientStop(color, 0));
+
         Root.BeginAnimation(OpacityProperty, null);
         Root.Opacity = 0;
-        Place(Scale(center, 0.92));
+        MapImage.Effect = blur;
+        MapImage.OpacityMask = wipe;
+        SweepLayer.Fill = sweep;
+        SweepLayer.OpacityMask = new ImageBrush(MapImage.Source) { Stretch = Stretch.Uniform };
+        SweepLayer.Opacity = MapImage.Opacity;
+        SweepLayer.Visibility = Visibility.Visible;
+
+        const double appear = 560, hold = 680, travel = 560;
+        var clock = System.Diagnostics.Stopwatch.StartNew();
+        Place(Scale(center, 0.86));
         if (!IsVisible) Show();
         NativeMethods.BringToTopNoActivate(_hwnd);
         _topmostTimer.Start();
@@ -153,22 +175,33 @@ public partial class OverlayWindow : Window
             if (version != _fadeVersion)
             {
                 // Interrompue (cachée ou réaffichée entre-temps) : la fenêtre reprend sa place.
-                StopReveal();
-                ApplyGeometry();
+                SnapToPlace();
                 return;
             }
 
             var t = clock.Elapsed.TotalMilliseconds;
             if (t < appear)
             {
-                var p = EaseOut(t / appear);
-                Root.Opacity = p;
-                Place(Scale(center, 0.92 + 0.08 * p));
+                var p = t / appear;
+                Root.Opacity = Math.Min(1, t / 110);
+                Place(Scale(center, 0.86 + 0.14 * EaseOutBack(p)));
+                blur.Radius = 18 * (1 - EaseOut(Math.Min(1, p * 1.25)));
+
+                // Le trait part du coin en haut à gauche et dévoile la map derrière lui.
+                var front = -0.2 + 1.45 * EaseInOutSine(p);
+                SetStops(wipe, front - 0.07, front + 0.05);
+                SetStops(sweep, front - 0.11, front - 0.035, front, front + 0.035, front + 0.09);
             }
             else if (t < appear + hold)
             {
-                Root.Opacity = 1;
-                Place(center);
+                if (SweepLayer.Visibility == Visibility.Visible)
+                {
+                    SweepLayer.Visibility = Visibility.Collapsed;
+                    MapImage.OpacityMask = null;
+                    MapImage.Effect = null;
+                    Root.Opacity = 1;
+                    Place(center);
+                }
             }
             else if (t < appear + hold + travel)
             {
@@ -177,9 +210,8 @@ public partial class OverlayWindow : Window
             }
             else
             {
-                StopReveal();
                 Root.Opacity = 1;
-                ApplyGeometry();
+                SnapToPlace();
             }
         };
         CompositionTarget.Rendering += _revealFrame;
@@ -187,6 +219,13 @@ public partial class OverlayWindow : Window
         void Place(Rect r) => NativeMethods.MoveResizeNoActivate(_hwnd,
             (int)Math.Round(r.X * dpi.DpiScaleX), (int)Math.Round(r.Y * dpi.DpiScaleY),
             (int)Math.Round(r.Width * dpi.DpiScaleX), (int)Math.Round(r.Height * dpi.DpiScaleY));
+    }
+
+    private static readonly Color RevealRed = Color.FromRgb(0xE3, 0x26, 0x1E);
+
+    private static void SetStops(GradientBrush brush, params double[] offsets)
+    {
+        for (var i = 0; i < offsets.Length; i++) brush.GradientStops[i].Offset = offsets[i];
     }
 
     private EventHandler? _revealFrame;
@@ -205,8 +244,7 @@ public partial class OverlayWindow : Window
         if (suppressed)
         {
             _fadeVersion++; // interrompt une animation d'apparition en cours
-            StopReveal();
-            ApplyGeometry();
+            SnapToPlace();
             Root.BeginAnimation(OpacityProperty, null);
             Root.Opacity = 1;
             _topmostTimer.Stop();
@@ -223,11 +261,32 @@ public partial class OverlayWindow : Window
         }
     }
 
+    /// <summary>
+    /// Fin (ou arrêt) de l'animation : la fenêtre reprend exactement sa place. L'animation l'a déplacée
+    /// directement côté Windows, donc on la replace aussi côté Windows : WPF ne le refait pas si Left, Top,
+    /// Width et Height n'ont pas changé.
+    /// </summary>
+    private void SnapToPlace()
+    {
+        StopReveal();
+        ApplyGeometry();
+        if (_hwnd == IntPtr.Zero) return;
+        var dpi = VisualTreeHelper.GetDpi(this);
+        NativeMethods.MoveResizeNoActivate(_hwnd,
+            (int)Math.Round(Left * dpi.DpiScaleX), (int)Math.Round(Top * dpi.DpiScaleY),
+            (int)Math.Round(Width * dpi.DpiScaleX), (int)Math.Round(Height * dpi.DpiScaleY));
+    }
+
     private void StopReveal()
     {
         if (_revealFrame is null) return;
         CompositionTarget.Rendering -= _revealFrame;
         _revealFrame = null;
+        MapImage.Effect = null;
+        MapImage.OpacityMask = null;
+        SweepLayer.Visibility = Visibility.Collapsed;
+        SweepLayer.Fill = null;
+        SweepLayer.OpacityMask = null;
     }
 
     private static Rect Scale(Rect r, double k) =>
@@ -237,6 +296,12 @@ public partial class OverlayWindow : Window
         new(a.X + (b.X - a.X) * p, a.Y + (b.Y - a.Y) * p, a.Width + (b.Width - a.Width) * p, a.Height + (b.Height - a.Height) * p);
 
     private static double EaseOut(double p) => 1 - Math.Pow(1 - p, 3);
+    private static double EaseInOutSine(double p) => -(Math.Cos(Math.PI * p) - 1) / 2;
+    private static double EaseOutBack(double p)
+    {
+        const double c1 = 1.1, c3 = c1 + 1; // petit rebond (~3 %)
+        return 1 + c3 * Math.Pow(p - 1, 3) + c1 * Math.Pow(p - 1, 2);
+    }
     private static double EaseInOut(double p) => p < 0.5 ? 4 * p * p * p : 1 - Math.Pow(-2 * p + 2, 3) / 2;
 
     public void FadeOut()

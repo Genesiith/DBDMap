@@ -58,6 +58,9 @@ public sealed class AppController : IDisposable
     {
         _store = new SettingsStore(Path.Combine(SettingsStore.DefaultDirectory, "settings.json"));
         Settings = _store.Load();
+        // La map s'affiche toujours par défaut : le mode Tueur ne dure que jusqu'à la fermeture de DBDMap,
+        // sinon un Alt+K oublié la cache à chaque lancement sans que l'on comprenne pourquoi.
+        Settings.Role = PlayerRole.Survivor;
         _saveTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(600) };
         _saveTimer.Tick += (_, _) => { _saveTimer.Stop(); SaveNow(); };
     }
