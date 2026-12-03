@@ -28,18 +28,18 @@ public partial class GuideWindow : Window
                                 "Tu peux revoir cette fenêtre depuis le menu de l'icône DBDMap, près de l'horloge.");
         OkButton.Content = Loc.T("Got it", "C'est parti");
 
-        Step(1, Loc.T("Leave DBDMap running", "Laisse DBDMap tourner"),
-                Loc.T("It waits in the notification area, near the clock. Right click the icon for the menu, double click for Settings.",
-                      "Il attend dans la zone de notification, près de l'horloge. Clic droit sur l'icône pour le menu, double-clic pour les Réglages."));
-        Step(2, Loc.T("Set the game to Borderless windowed", "Mets le jeu en Fenêtré sans bordure"),
+        Step(1, Loc.T("DBDMap waits near the clock", "DBDMap attend près de l'horloge"),
+                Loc.T("It has no window of its own, just an icon at the bottom right of the screen, near the clock (click the ^ arrow if you don't see it). Leave it open while you play. Right click the icon for the menu, double click for Settings.",
+                      "Il n'a pas de fenêtre à lui, juste une icône en bas à droite de l'écran, près de l'horloge (clique sur la flèche ^ si tu ne la vois pas). Laisse-le ouvert pendant que tu joues. Clic droit sur l'icône pour le menu, double-clic pour les Réglages."));
+        Step(2, Loc.T("Game in Borderless windowed", "Jeu en fenêtré sans bordure"),
                 Loc.T("In Dead by Daylight settings, Graphics, Display mode. Otherwise the map can't show over the game.",
                       "Dans les paramètres de Dead by Daylight, Graphismes, Mode d'affichage. Sinon la map ne peut pas s'afficher par-dessus."));
-        Step(3, Loc.T("Play", "Joue"),
-                Loc.T($"The map shows up by itself when the match starts and hides at the end. Not found? {Key(h.Search)} to search it.",
-                      $"La map s'affiche toute seule au début de la partie et se cache à la fin. Pas trouvée ? {Key(h.Search)} pour la chercher."));
-        Step(4, Loc.T("Playing Killer?", "Tu joues Tueur ?"),
-                Loc.T($"{Key(h.ToggleRole)} turns on Killer mode: the map stops showing up by itself.",
-                      $"{Key(h.ToggleRole)} active le mode Tueur : la map ne s'affiche plus toute seule."));
+        Step(3, Loc.T("The map shows up by itself", "La map s'affiche toute seule"),
+                Loc.T($"When the match starts, and it hides at the end. Not found? {Key(h.Search)} to search it.",
+                      $"Au début de la partie, et elle se cache à la fin. Pas trouvée ? {Key(h.Search)} pour la chercher."));
+        Step(4, Loc.T("Killer mode", "Mode Tueur"),
+                Loc.T($"Playing Killer? {Key(h.ToggleRole)} and the map stops showing up by itself. Same key to switch back.",
+                      $"Tu joues Tueur ? {Key(h.ToggleRole)} et la map ne s'affiche plus toute seule. Même touche pour revenir."));
 
         Shortcut(h.ToggleOverlay, ActionLabels.ToggleOverlay);
         Shortcut(h.Search, ActionLabels.Search);
