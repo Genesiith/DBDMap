@@ -1,0 +1,530 @@
+<Window x:Class="DbdCallouts.App.Windows.HomeWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:app="clr-namespace:DbdCallouts.App"
+        Title="DBDMap" Icon="pack://application:,,,/Assets/DBDMap.ico"
+        ResizeMode="CanMinimize" Width="600" SizeToContent="Height" WindowStartupLocation="CenterScreen"
+        FontFamily="{StaticResource UiFont}" Foreground="{DynamicResource TextBrush}" UseLayoutRounding="True"
+        PreviewTextInput="OnTypeAnywhere" PreviewKeyDown="OnWindowKeyDown">
+    <Window.Resources>
+        <Style x:Key="Glyph" TargetType="TextBlock">
+            <Setter Property="FontFamily" Value="Segoe Fluent Icons, Segoe MDL2 Assets"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+        <Style x:Key="RowHint" TargetType="TextBlock" BasedOn="{StaticResource MutedText}">
+            <Setter Property="Margin" Value="0,3,0,0"/>
+        </Style>
+        <Style x:Key="LinkButton" TargetType="Button">
+            <Setter Property="Foreground" Value="{DynamicResource MutedBrush}"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" Background="Transparent" CornerRadius="6" Padding="9,6">
+                            <ContentPresenter VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource HoverBrush}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <!-- One colour of the theme picker: a dot, ringed when it's the one in use -->
+        <Style x:Key="Swatch" TargetType="RadioButton">
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Grid Width="34" Height="34" Background="Transparent">
+                            <Ellipse x:Name="Ring" Width="31" Height="31" Stroke="{DynamicResource TextBrush}" StrokeThickness="2" Opacity="0"/>
+                            <Ellipse Width="22" Height="22" Fill="{TemplateBinding Background}"/>
+                            <TextBlock x:Name="Check" Text="&#xE73E;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="11"
+                                       Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center" Opacity="0"/>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Ring" Property="Opacity" Value="0.35"/>
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="Ring" Property="Opacity" Value="0.6"/>
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Ring" Property="Opacity" Value="1"/>
+                                <Setter TargetName="Check" Property="Opacity" Value="1"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <!-- One background of the theme picker: a small drawing of the window in it, framed with the accent when chosen -->
+        <Style x:Key="ThemeTile" TargetType="RadioButton">
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Foreground" Value="{DynamicResource MutedBrush}"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Margin" Value="0,0,6,8"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <StackPanel Background="Transparent">
+                            <Border x:Name="Frame" CornerRadius="10" BorderThickness="2" BorderBrush="Transparent" Padding="2">
+                                <ContentPresenter/>
+                            </Border>
+                            <TextBlock x:Name="Label" HorizontalAlignment="Center" Margin="0,5,0,0"
+                                       Text="{Binding Path=(AutomationProperties.Name), RelativeSource={RelativeSource TemplatedParent}}"/>
+                        </StackPanel>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Frame" Property="BorderBrush" Value="{DynamicResource EdgeHoverBrush}"/>
+                                <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="Frame" Property="BorderBrush" Value="{DynamicResource FocusRingBrush}"/>
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Frame" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+                                <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+                                <Setter TargetName="Label" Property="FontWeight" Value="SemiBold"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="RowTitle" TargetType="TextBlock">
+            <Setter Property="FontFamily" Value="{StaticResource TitleFont}"/>
+            <Setter Property="FontSize" Value="14.5"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+        </Style>
+        <!-- Map on screen lives on the preview: a small pill with a switch, the preview itself shows the state -->
+        <Style x:Key="PreviewSwitch" TargetType="CheckBox">
+            <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+            <Setter Property="FontSize" Value="11.5"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRingPill}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="CheckBox">
+                        <Border x:Name="Pill" Background="{DynamicResource PillBrush}" BorderBrush="{DynamicResource EdgeStrongBrush}" BorderThickness="1" CornerRadius="12" Padding="4,3,10,3">
+                            <StackPanel Orientation="Horizontal">
+                                <Grid Width="28" Height="16" VerticalAlignment="Center" Margin="0,0,7,0">
+                            <Border CornerRadius="8" BorderThickness="1" Background="{DynamicResource SwitchOffBrush}" BorderBrush="{DynamicResource SwitchEdgeBrush}"/>
+                            <Border x:Name="OnFill" CornerRadius="8" Background="{DynamicResource AccentBrush}" Opacity="0"/>
+                            <Grid Width="10" Height="10" HorizontalAlignment="Left" Margin="3,0,0,0" RenderTransformOrigin="0.5,0.5">
+                                <Grid.RenderTransform>
+                                    <TransformGroup>
+                                        <TranslateTransform x:Name="KnobMove"/>
+                                    </TransformGroup>
+                                </Grid.RenderTransform>
+                                <Ellipse Fill="{DynamicResource KnobOffBrush}"/>
+                                <Ellipse x:Name="KnobOn" Fill="{DynamicResource KnobOnBrush}" Opacity="0"/>
+                            </Grid>
+                        </Grid>
+                                <ContentPresenter VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                            <Trigger.EnterActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="KnobMove" Storyboard.TargetProperty="X" To="12" Duration="0:0:0.2">
+                                            <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut"/></DoubleAnimation.EasingFunction>
+                                        </DoubleAnimation>
+                                        <DoubleAnimation Storyboard.TargetName="OnFill" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.2"/>
+                                        <DoubleAnimation Storyboard.TargetName="KnobOn" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.2"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.EnterActions>
+                            <Trigger.ExitActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="KnobMove" Storyboard.TargetProperty="X" To="0" Duration="0:0:0.2">
+                                            <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut"/></DoubleAnimation.EasingFunction>
+                                        </DoubleAnimation>
+                                        <DoubleAnimation Storyboard.TargetName="OnFill" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.2"/>
+                                        <DoubleAnimation Storyboard.TargetName="KnobOn" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.2"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.ExitActions>
+                        </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Pill" Property="BorderBrush" Value="{DynamicResource EdgeHoverBrush}"/>
+                                <Setter TargetName="Pill" Property="Background" Value="{DynamicResource PillHoverBrush}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <!-- The search field: a real text box, the results show up in this window -->
+        <Style x:Key="SearchBox" TargetType="Border">
+            <Setter Property="Height" Value="46"/>
+            <Setter Property="Background" Value="{DynamicResource FieldBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource FieldBorderBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="10"/>
+            <Setter Property="Cursor" Value="IBeam"/>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="{DynamicResource FieldHoverBrush}"/>
+                    <Setter Property="BorderBrush" Value="{DynamicResource AccentEdgeBrush}"/>
+                </Trigger>
+                <Trigger Property="IsKeyboardFocusWithin" Value="True">
+                    <Setter Property="Background" Value="{DynamicResource FieldBrush}"/>
+                    <Setter Property="BorderBrush" Value="{DynamicResource AccentHotBrush}"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="ResultItem" TargetType="ListBoxItem">
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ListBoxItem">
+                        <Border x:Name="Bd" CornerRadius="8" Padding="8,6,10,6" Margin="0,1" Background="Transparent">
+                            <ContentPresenter/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource RowHoverBrush}"/>
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource SelectedBrush}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <DataTemplate x:Key="ResultTemplate">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <Border Width="56" Height="38" CornerRadius="6" Margin="0,0,13,0" Background="{DynamicResource SunkenBrush}" ClipToBounds="True">
+                    <Border.OpacityMask>
+                        <VisualBrush>
+                            <VisualBrush.Visual>
+                                <Border Width="56" Height="38" CornerRadius="6" Background="Black"/>
+                            </VisualBrush.Visual>
+                        </VisualBrush>
+                    </Border.OpacityMask>
+                    <Image Source="{Binding Thumb}" Stretch="UniformToFill" RenderOptions.BitmapScalingMode="HighQuality"/>
+                </Border>
+                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding Title}" Foreground="{DynamicResource TextBrush}" FontSize="14"
+                               FontFamily="{StaticResource TitleFont}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                    <TextBlock Text="{Binding Subtitle}" Foreground="{DynamicResource MutedBrush}" FontSize="11.5"
+                               Margin="0,1,0,0" TextTrimming="CharacterEllipsis"/>
+                </StackPanel>
+                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,0,0">
+                    <TextBlock Text="{Binding Badge}" Foreground="{DynamicResource MutedBrush}" FontSize="11.5" VerticalAlignment="Center"/>
+                    <Border x:Name="EnterHint" Style="{StaticResource KeyCap}" Visibility="Collapsed" Margin="10,0,0,0">
+                        <TextBlock Style="{StaticResource KeyCapText}" Text="{app:T Enter, Entrée}"/>
+                    </Border>
+                </StackPanel>
+            </Grid>
+            <DataTemplate.Triggers>
+                <DataTrigger Binding="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Value="True">
+                    <Setter TargetName="EnterHint" Property="Visibility" Value="Visible"/>
+                </DataTrigger>
+            </DataTemplate.Triggers>
+        </DataTemplate>
+    </Window.Resources>
+
+    <Border Background="{DynamicResource PanelBrush}">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <!-- Christmas theme: snow behind the content -->
+            <Canvas x:Name="SnowLayer" Grid.RowSpan="3" IsHitTestVisible="False" ClipToBounds="True" Visibility="Collapsed"/>
+
+            <!-- Title bar: drag to move, right click for the Windows menu -->
+            <Grid Height="44" Background="Transparent" MouseLeftButtonDown="OnDrag">
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="18,0,0,0">
+                    <Image Source="{DynamicResource LogoImage}" Width="18" Height="18" Margin="0,0,9,0"
+                           RenderOptions.BitmapScalingMode="HighQuality"/>
+                    <TextBlock Text="DBDMap" FontFamily="{StaticResource TitleFont}" FontSize="15" FontWeight="SemiBold"
+                               VerticalAlignment="Center"/>
+                    <TextBlock x:Name="VersionText" FontSize="11.5" Foreground="{DynamicResource MutedBrush}" Margin="9,2,0,0"
+                               VerticalAlignment="Center"/>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,8,0">
+                    <Button Style="{StaticResource ChromeButton}" Width="36" Height="30" Click="OnMinimize"
+                            ToolTip="{app:T Minimize, Réduire}" AutomationProperties.Name="{app:T Minimize, Réduire}">
+                        <Path Data="M 0,0 L 10,0" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                              StrokeThickness="1.2" VerticalAlignment="Center"/>
+                    </Button>
+                    <Button Style="{StaticResource IconButton}" Width="36" Height="30" Margin="2,0,0,0" Click="OnClose"
+                            ToolTip="{app:T 'Close (DBDMap keeps running near the clock)', 'Fermer (DBDMap reste lancé près de l\'horloge)'}"
+                            AutomationProperties.Name="{app:T Close, Fermer}">
+                        <Path Data="M 0,0 L 10,10 M 10,0 L 0,10" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                              StrokeThickness="1.2"/>
+                    </Button>
+                </StackPanel>
+            </Grid>
+
+            <ContentControl x:Name="PageHost" Grid.Row="1" Margin="0,6,0,0" Focusable="False" IsTabStop="False" Visibility="Collapsed"/>
+
+            <StackPanel x:Name="MainView" Grid.Row="1" Margin="24,6,24,22">
+
+                <Border x:Name="UpdateBanner" Visibility="Collapsed" Background="{DynamicResource AccentSoftBrush}"
+                        BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1" CornerRadius="8" Padding="14,8,8,8" Margin="0,0,0,18">
+                    <DockPanel>
+                        <Button DockPanel.Dock="Right" Style="{StaticResource PrimaryButton}" Padding="14,6" Click="OnDownloadUpdate"
+                                Content="{app:T Download, Télécharger}"/>
+                        <TextBlock x:Name="UpdateText" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,12,0"/>
+                    </DockPanel>
+                </Border>
+
+                <!-- What DBDMap is doing: the map (readable), where it shows up, and how far along it is -->
+                <Grid x:Name="HomePanel">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Width="236" VerticalAlignment="Top">
+                        <Grid>
+                        <!-- In a match the preview glows softly in the accent colour: the map is live -->
+                        <Border x:Name="PreviewGlow" CornerRadius="10" BorderThickness="1.5" BorderBrush="{DynamicResource AccentHotBrush}"
+                                Opacity="0" IsHitTestVisible="False">
+                            <Border.Effect>
+                                <DropShadowEffect x:Name="PreviewGlowShadow" BlurRadius="26" ShadowDepth="0" Opacity="1"/>
+                            </Border.Effect>
+                        </Border>
+                        <Border CornerRadius="10" Background="{DynamicResource SunkenBrush}" BorderBrush="{DynamicResource EdgeBrush}" BorderThickness="1">
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="150"/>
+                                    <RowDefinition Height="Auto"/>
+                                </Grid.RowDefinitions>
+                                <Image x:Name="PreviewImage" Margin="10,24,10,8" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality"/>
+                                <TextBlock x:Name="PreviewChipText" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="11,6,0,0"
+                                           FontFamily="{StaticResource TitleFont}" FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource FaintBrush}"/>
+                                <Border x:Name="PreviewVeil" CornerRadius="9,9,0,0" Background="{DynamicResource VeilBrush}" Visibility="Collapsed"/>
+                                <Border Grid.Row="1" Background="{DynamicResource StripBrush}" BorderBrush="{DynamicResource DividerBrush}" BorderThickness="0,1,0,0" CornerRadius="0,0,9,9" Padding="6">
+                                    <DockPanel>
+                                        <Border x:Name="ScreenBadge" DockPanel.Dock="Right" VerticalAlignment="Center" Width="40" Height="24"
+                                                CornerRadius="3" Background="{DynamicResource SunkenBrush}" BorderBrush="{DynamicResource FaintBrush}" BorderThickness="1"
+                                                ToolTip="{app:T 'Where the map shows up on your screen', 'Là où la map apparaît sur ton écran'}">
+                                            <Canvas x:Name="ScreenCanvas" ClipToBounds="True">
+                                                <Border x:Name="MiniMap" Background="{DynamicResource AccentHotBrush}" CornerRadius="1"/>
+                                            </Canvas>
+                                        </Border>
+                                        <CheckBox x:Name="MapOnBox" Style="{StaticResource PreviewSwitch}" HorizontalAlignment="Left"
+                                                  Checked="OnMapOnChanged" Unchecked="OnMapOnChanged">
+                                            <TextBlock x:Name="MapOnText"/>
+                                        </CheckBox>
+                                    </DockPanel>
+                                </Border>
+                            </Grid>
+                        </Border>
+                        </Grid>
+                        <DockPanel Margin="0,6,0,0">
+                            <Button x:Name="MoveButton" DockPanel.Dock="Right" Style="{StaticResource LinkButton}" Margin="0,0,-9,0" Click="OnPlaceMap">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Style="{StaticResource Glyph}" Text="&#xE7C2;" FontSize="12" Margin="0,1,6,0"/>
+                                    <TextBlock Text="{app:T Move, Déplacer}"/>
+                                </StackPanel>
+                            </Button>
+                            <TextBlock x:Name="PreviewCaption" Style="{StaticResource MutedText}" FontSize="11.5" VerticalAlignment="Center"/>
+                        </DockPanel>
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Margin="24,2,0,0">
+                        <StackPanel Orientation="Horizontal">
+                            <Grid Width="8" Height="8" Margin="0,0,8,0" VerticalAlignment="Center">
+                                <Ellipse x:Name="StatusPulse" RenderTransformOrigin="0.5,0.5" Opacity="0">
+                                    <Ellipse.RenderTransform><ScaleTransform x:Name="PulseScale"/></Ellipse.RenderTransform>
+                                </Ellipse>
+                                <Ellipse x:Name="StatusDot"/>
+                            </Grid>
+                            <TextBlock x:Name="StatusBadge" FontFamily="{StaticResource TitleFont}" FontSize="12.5" FontWeight="SemiBold"
+                                       VerticalAlignment="Center"/>
+                        </StackPanel>
+                        <TextBlock x:Name="StatusTitle" FontFamily="{StaticResource TitleFont}" FontSize="24" FontWeight="SemiBold"
+                                   TextWrapping="Wrap" LineHeight="27" Margin="0,6,0,0"/>
+                        <StackPanel x:Name="StepsPanel" Margin="0,12,0,0"/>
+                        <TextBlock x:Name="StatusDetail" Style="{StaticResource MutedText}" FontSize="12.5" Margin="0,8,0,0"/>
+                        <Button x:Name="RedetectButton" Style="{StaticResource LinkButton}" Margin="-9,4,0,0" HorizontalAlignment="Left"
+                                Click="OnRedetect">
+                            <TextBlock x:Name="RedetectText" TextWrapping="Wrap"/>
+                        </Button>
+                    </StackPanel>
+                </Grid>
+
+                <!-- Search, the main action: type here, the results take the place of the preview -->
+                <Grid x:Name="SearchRow" Margin="0,22,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <!-- While searching: back to the home view -->
+                    <Button x:Name="SearchBackButton" Style="{StaticResource GhostButton}" Width="46" Height="46" Padding="0" Margin="0,0,10,0"
+                            Visibility="Collapsed" Click="OnSearchBack"
+                            ToolTip="{app:T 'Back (Esc)', 'Retour (Échap)'}" AutomationProperties.Name="{app:T Back, Retour}">
+                        <TextBlock Style="{StaticResource Glyph}" Text="&#xE72B;" FontSize="15"/>
+                    </Button>
+                    <Border Grid.Column="1" Style="{StaticResource SearchBox}" MouseLeftButtonUp="OnSearchBoxClick">
+                        <DockPanel Margin="15,0,10,0">
+                            <TextBlock DockPanel.Dock="Left" Style="{StaticResource Glyph}" Text="&#xE721;" FontSize="16"
+                                       Foreground="{DynamicResource AccentHotBrush}" Margin="0,1,12,0"/>
+                            <Border x:Name="SearchKey" DockPanel.Dock="Right" Style="{StaticResource KeyCap}" Margin="10,0,0,0">
+                                <TextBlock x:Name="SearchKeyText" Style="{StaticResource KeyCapText}"/>
+                            </Border>
+                            <Border x:Name="EscKey" DockPanel.Dock="Right" Style="{StaticResource KeyCap}" Margin="10,0,0,0" Visibility="Collapsed"
+                                    Cursor="Hand" MouseLeftButtonUp="OnEscKey" ToolTip="{app:T 'Back to home', 'Revenir à l\'accueil'}">
+                                <TextBlock Style="{StaticResource KeyCapText}" Text="{app:T Esc, Échap}"/>
+                            </Border>
+                            <Grid VerticalAlignment="Center">
+                                <TextBox x:Name="QueryBox" Background="Transparent" BorderThickness="0" Padding="0" FontSize="13.5"
+                                         Foreground="{DynamicResource TextBrush}" CaretBrush="{DynamicResource AccentHotBrush}"
+                                         SelectionBrush="{DynamicResource AccentBrush}" FocusVisualStyle="{x:Null}" VerticalContentAlignment="Center"
+                                         AutomationProperties.Name="{app:T 'Search a map', 'Chercher une map'}"
+                                         TextChanged="OnQueryChanged" PreviewKeyDown="OnQueryKeyDown" GotKeyboardFocus="OnQueryFocused"/>
+                                <TextBlock x:Name="IdleHint" IsHitTestVisible="False" FontSize="13.5" TextTrimming="CharacterEllipsis"
+                                           Margin="2,0,0,0" VerticalAlignment="Center">
+                                    <Run Text="{app:T 'Search a map', 'Chercher une map'}" Foreground="{DynamicResource TextBrush}"/>
+                                    <Run Text="   Coal Tower, Badham, Lery&#39;s..." Foreground="{DynamicResource FaintBrush}"/>
+                                </TextBlock>
+                                <TextBlock x:Name="TypingHint" IsHitTestVisible="False" FontSize="13.5" Foreground="{DynamicResource FaintBrush}" Visibility="Collapsed"
+                                           Margin="2,0,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                                           Text="{app:T 'Name of a map or a realm', 'Nom d\'une map ou d\'un royaume'}"/>
+                            </Grid>
+                        </DockPanel>
+                    </Border>
+                    <!-- A map is on screen (a search, a test): take it away without turning the map off for the matches -->
+                    <Button x:Name="HideMapButton" Grid.Column="2" Style="{StaticResource GhostButton}" Padding="14,0" Height="46" Margin="10,0,0,0"
+                            Visibility="Collapsed" Click="OnHideMap"
+                            ToolTip="{app:T 'Takes the map off the screen. It still shows up by itself in your matches.', 'Retire la map de l\'écran. Elle s\'affichera toujours toute seule en partie.'}">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Style="{StaticResource Glyph}" Text="&#xED1A;" FontSize="15" Margin="0,1,8,0"/>
+                            <TextBlock Text="{app:T 'Remove map', 'Enlever la map'}" FontSize="13.5"/>
+                        </StackPanel>
+                    </Button>
+                    <Button x:Name="SettingsButton" Grid.Column="3" Style="{StaticResource GhostButton}" Padding="16,0" Height="46" Margin="10,0,0,0" Click="OnSettings">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Style="{StaticResource Glyph}" Text="&#xE713;" FontSize="15" Margin="0,1,9,0"/>
+                            <TextBlock Text="{app:T Settings, Réglages}" FontSize="13.5"/>
+                        </StackPanel>
+                    </Button>
+                </Grid>
+
+                <!-- Results: same height as the preview they replace, so the window doesn't jump -->
+                <Grid x:Name="ResultsPanel" Visibility="Collapsed" Margin="0,12,0,0">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+                    <DockPanel Margin="4,0,4,6">
+                        <TextBlock x:Name="ResultsCount" DockPanel.Dock="Right" FontSize="11.5" Foreground="{DynamicResource FaintBrush}"/>
+                        <TextBlock x:Name="ResultsHeading" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource MutedBrush}"/>
+                    </DockPanel>
+                    <ListBox x:Name="Results" Grid.Row="1" Background="Transparent" BorderThickness="0" Padding="0"
+                             ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                             ItemContainerStyle="{StaticResource ResultItem}" ItemTemplate="{StaticResource ResultTemplate}"
+                             MouseLeftButtonUp="OnResultClicked" PreviewKeyDown="OnResultsKeyDown"/>
+                    <StackPanel x:Name="EmptyPanel" Grid.Row="1" Visibility="Collapsed" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                Margin="0,0,0,24">
+                        <TextBlock x:Name="EmptyTitle" HorizontalAlignment="Center" FontSize="14" FontWeight="SemiBold"
+                                   FontFamily="{StaticResource TitleFont}" Foreground="{DynamicResource TextBrush}"/>
+                        <TextBlock x:Name="EmptyHint" HorizontalAlignment="Center" FontSize="12.5" Foreground="{DynamicResource MutedBrush}"
+                                   Margin="0,4,0,0" TextAlignment="Center" TextWrapping="Wrap" MaxWidth="380"/>
+                    </StackPanel>
+                </Grid>
+            </StackPanel>
+
+            <Border x:Name="Footer" Grid.Row="2" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,1,0,0" Background="{DynamicResource BgBrush}"
+                    Padding="15,7">
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" Style="{StaticResource LinkButton}" Click="OnQuit">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Style="{StaticResource Glyph}" Text="&#xE7E8;" FontSize="12" Margin="0,1,7,0"/>
+                            <TextBlock Text="{app:T 'Quit DBDMap', 'Quitter'}"/>
+                        </StackPanel>
+                    </Button>
+                    <StackPanel Orientation="Horizontal">
+                        <Button Style="{StaticResource LinkButton}" Click="OnGuide">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Style="{StaticResource Glyph}" Text="&#xE9CE;" FontSize="13" Margin="0,1,7,0"/>
+                                <TextBlock Text="{app:T 'How it works', 'Comment ça marche'}"/>
+                            </StackPanel>
+                        </Button>
+                        <Button Style="{StaticResource LinkButton}" Click="OnFeedback" Margin="4,0,0,0">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Style="{StaticResource Glyph}" Text="&#xE8BD;" FontSize="13" Margin="0,1,7,0"/>
+                                <TextBlock Text="{app:T 'Send feedback', 'Mon avis'}"/>
+                            </StackPanel>
+                        </Button>
+                        <Button x:Name="StatsButton" Style="{StaticResource LinkButton}" Click="OnStats" Margin="4,0,0,0">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Style="{StaticResource Glyph}" Text="&#xE9D2;" FontSize="13" Margin="0,1,7,0"/>
+                                <TextBlock Text="{app:T Stats, Statistiques}"/>
+                            </StackPanel>
+                        </Button>
+                        <Button x:Name="ThemeButton" Style="{StaticResource LinkButton}" Click="OnThemeButton" Margin="4,0,0,0"
+                                AutomationProperties.Name="{app:T 'DBDMap theme', 'Thème de DBDMap'}">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Style="{StaticResource Glyph}" Text="&#xE790;" FontSize="13" Margin="0,1,7,0"/>
+                                <TextBlock Text="{app:T Theme, Thème}"/>
+                            </StackPanel>
+                        </Button>
+                        <!-- Background and accent, applied as soon as they're clicked -->
+                        <Popup x:Name="ThemePopup" PlacementTarget="{Binding ElementName=ThemeButton}" Placement="Top"
+                               VerticalOffset="2" HorizontalOffset="-14" StaysOpen="False" AllowsTransparency="True"
+                               PopupAnimation="Fade" Closed="OnThemePopupClosed" KeyDown="OnThemePopupKey">
+                            <Border x:Name="ThemePanel" Margin="14" CornerRadius="12" Padding="16,14,16,16"
+                                    Background="{DynamicResource ToastBrush}" BorderBrush="{DynamicResource EdgeBrush}" BorderThickness="1"
+                                    Effect="{DynamicResource SoftShadow}" TextElement.FontFamily="{StaticResource UiFont}">
+                                <StackPanel>
+                                    <TextBlock Text="{app:T 'DBDMap theme', 'Thème de DBDMap'}" Style="{StaticResource RowTitle}" FontSize="15"/>
+                                    <TextBlock Text="{app:T Background, Fond}" Foreground="{DynamicResource MutedBrush}" FontSize="12"
+                                               Margin="0,12,0,7"/>
+                                    <UniformGrid x:Name="BackgroundChoices" Columns="3" Margin="-2,0,0,0" HorizontalAlignment="Left"/>
+                                    <DockPanel Margin="0,14,0,5">
+                                        <TextBlock x:Name="AccentName" DockPanel.Dock="Right" Foreground="{DynamicResource TextBrush}"
+                                                   FontSize="12" FontWeight="SemiBold"/>
+                                        <TextBlock Text="{app:T Color, Couleur}" Foreground="{DynamicResource MutedBrush}" FontSize="12"/>
+                                    </DockPanel>
+                                    <StackPanel x:Name="AccentChoices" Orientation="Horizontal" Margin="-4,0,0,0"/>
+                                    <!-- The reserved theme opens with a code -->
+                                    <StackPanel x:Name="UnlockPanel" Visibility="Collapsed" Margin="0,14,0,0">
+                                        <TextBlock Text="{app:T 'Reserved theme', 'Thème réservé'}" FontSize="12.5" FontWeight="SemiBold"
+                                                   Foreground="{DynamicResource TextBrush}"/>
+                                        <TextBlock Style="{StaticResource MutedText}" FontSize="12" Margin="0,2,0,0" TextWrapping="Wrap"
+                                                   Text="{app:T 'Type the code you were given to unlock the reserved themes.', 'Entre le code qu\'on t\'a donné pour débloquer les thèmes réservés.'}"/>
+                                        <DockPanel Margin="0,8,0,0">
+                                            <Button DockPanel.Dock="Right" Style="{StaticResource PrimaryButton}" Margin="8,0,0,0" Padding="14,0"
+                                                    Content="{app:T Unlock, Débloquer}" Click="OnUnlock"/>
+                                            <TextBox x:Name="CodeBox" Style="{StaticResource DarkTextBox}" CharacterCasing="Upper"
+                                                     AutomationProperties.Name="{app:T Code, Code}" KeyDown="OnCodeKey"/>
+                                        </DockPanel>
+                                        <TextBlock x:Name="UnlockError" Foreground="{DynamicResource AccentHotBrush}" FontSize="12" Margin="1,6,0,0"
+                                                   Visibility="Collapsed" Text="{app:T 'This code doesn\'t work.', 'Ce code ne marche pas.'}"/>
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+                        </Popup>
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+        </Grid>
+    </Border>
+</Window>

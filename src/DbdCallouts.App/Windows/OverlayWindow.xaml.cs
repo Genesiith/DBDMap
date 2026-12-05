@@ -218,7 +218,8 @@ public partial class OverlayWindow : Window
 
     private RevealWindow? _stage;
 
-    private static readonly Color RevealRed = Color.FromRgb(0xE3, 0x26, 0x1E);
+    // The light that sweeps over the map when it appears: the accent colour of the theme.
+    private static Color RevealRed => Services.ThemeService.AccentHotColor;
 
     private static void SetStops(GradientBrush brush, params double[] offsets)
     {
@@ -385,22 +386,31 @@ public partial class OverlayWindow : Window
 
     public void ApplyGeometry()
     {
-        Width = Math.Max(MinWidth, _settings.Width);
-        Height = Math.Max(MinHeight, _settings.Height);
+        var target = TargetBounds();
+        Width = target.Width;
+        Height = target.Height;
+        Left = target.Left;
+        Top = target.Top;
+    }
+
+    /// <summary>Where the map goes on screen (DIPs), from the settings: the saved spot, or the top right corner.</summary>
+    public Rect TargetBounds()
+    {
+        var width = Math.Max(MinWidth, _settings.Width);
+        var height = Math.Max(MinHeight, _settings.Height);
 
         var screen = new Rect(SystemParameters.VirtualScreenLeft, SystemParameters.VirtualScreenTop,
                               SystemParameters.VirtualScreenWidth, SystemParameters.VirtualScreenHeight);
         var work = SystemParameters.WorkArea;
-        var left = _settings.Left ?? work.Right - Width - 24;
+        var left = _settings.Left ?? work.Right - width - 24;
         var top = _settings.Top ?? work.Top + 90;
 
-        if (!screen.IntersectsWith(new Rect(left, top, Width, Height)) || left + 60 > screen.Right || top + 40 > screen.Bottom)
+        if (!screen.IntersectsWith(new Rect(left, top, width, height)) || left + 60 > screen.Right || top + 40 > screen.Bottom)
         {
-            left = work.Right - Width - 24;
+            left = work.Right - width - 24;
             top = work.Top + 90;
         }
-        Left = left;
-        Top = top;
+        return new Rect(left, top, width, height);
     }
 
     public void ApplyOpacity()

@@ -10,9 +10,10 @@ powershell -File tools\publish.ps1     # crée dist\DBDMap\DBDMap.exe (autonome,
 powershell -File tools\make-icon.ps1   # régénère le logo (Assets\DBDMap.ico / .png / -light.png) depuis tools\logo
 ```
 
-Réglages et logs : `%AppData%\DBDMap` (repris automatiquement de l'ancien dossier `DbdCallouts`).
+Réglages (`settings.json`), statistiques (`stats.json`) et logs : `%AppData%\DBDMap` (repris automatiquement de
+l'ancien dossier `DbdCallouts`). Une mise à jour ne remplace que l'exe et `maps`, ce dossier reste.
 Outils de test de l'exe : `DBDMap.exe --selftest <capture>` (OCR complet, résultat dans le log),
-`--render-ui <dossier> [--lang fr]` (captures des fenêtres), `--demo-reveal <id>` (animation), `--welcome`.
+`--render-ui <dossier> [--lang fr] [--theme fond:couleur]` (captures des fenêtres, par ex. `--theme christmas:red`), `--demo-reveal <id>` (animation), `--welcome`.
 
 ## Publier une version (GitHub Actions)
 
@@ -50,8 +51,9 @@ Le jeu doit être en **Fenêtré sans bordure** (impossible de dessiner par-dess
 maps/
   maps.json          base des royaumes et maps (noms EN/FR, alias, fileAliases)
   packs/<Auteur>/... images de callouts, rangées librement (Royaume/Map.ext)
-src/DbdCallouts.Core  matching flou, recherche, packs, réglages (sans dépendance Windows)
-src/DbdCallouts.App   appli WPF : overlay, recherche, réglages, icône de notification
+src/DbdCallouts.Core  matching flou, recherche, packs, réglages, statistiques (sans dépendance Windows)
+src/DbdCallouts.App   appli WPF : overlay, fenêtre DBDMap (accueil, recherche, et les pages Réglages,
+                      Comment ça marche, Statistiques, Bienvenue, Désinstaller), thèmes, messages, icône
 tools/DbdCallouts.Cli outil de test en ligne de commande
 tests/                tests xUnit
 samples/captures      captures d'écran du jeu pour valider la détection
@@ -66,9 +68,23 @@ samples/captures      captures d'écran du jeu pour valider la détection
 | Variante suivante (étage, version) | Alt+V |
 | Mode édition (déplacer, redimensionner, molette = opacité) | Alt+E |
 | Forcer une nouvelle détection | Alt+D |
-| Changer de rôle (Survivant / Tueur) | Alt+K |
 
-Modifiables dans Réglages (clic gauche sur l'icône près de l'horloge = recherche, double-clic = réglages).
+Modifiables dans Réglages. DBDMap s'ouvre dans sa fenêtre (barre des tâches) ; la fermer le laisse lancé près de
+l'horloge (clic sur l'icône = rouvrir la fenêtre, clic droit = menu). Lancé avec Windows (`--startup`), il démarre
+sans fenêtre. Relancer l'exe alors qu'il tourne déjà rouvre la fenêtre.
+
+## Thèmes et statistiques
+
+- Thèmes : `Services/ThemeService.cs` (fonds, couleurs, palettes). Le verre (`glass`) demande Windows 11 22H2.
+  Noël (`christmas`) est ouvert à tous du 1er décembre au 6 janvier ; hors saison, un thème Noël enregistré
+  s'affiche en Noir et revient tout seul en décembre.
+- Thèmes réservés (`glass-gradient`, Noël hors saison) : débloqués par un code. Le code n'est jamais dans le dépôt,
+  seule son empreinte SHA-256 est dans `Services/ThemeUnlock.cs` (`"dbdmap-theme:" + code` en majuscules, lettres et
+  chiffres seulement). Les codes sont dans `theme-codes.local.txt`, ignoré par git (`*.local.txt`).
+- Statistiques : `DbdCallouts.Core/Stats/MapStats.cs`, enregistrées dans `stats.json`. Une partie compte quand la
+  détection lit le nom de la map au début (même avec la map coupée). Une nouvelle lecture dans la même partie
+  (`Alt+D`, ou moins de 4 minutes après) remplace la première au lieu de s'ajouter. Les maps choisies dans la
+  recherche sont comptées à part. Rien n'est compté quand la détection est désactivée.
 
 ## Ajouter une map (nouveau chapitre)
 
@@ -122,5 +138,5 @@ Réglages et logs : `%AppData%\DBDMap\` (settings.json, logs\app.log).
 - Mode debug (Réglages ou menu de l'icône) : `%AppData%\DBDMap\logs\debug\<date>\` contient les zones lues (PNG),
   le texte reconnu, la map choisie et son score.
 - Rôle : il n'est plus deviné à l'écran. « TAB MATCH DETAILS » (zone `roleCue`) s'affiche aussi chez le Survivant
-  depuis l'écran Match Details, et cachait la map à tort (1.1.4). La map s'affiche à chaque partie ; Alt+K active
-  le mode Tueur (la map ne s'affiche plus toute seule). La zone reste lisible avec l'outil `detect` en ligne de commande.
+  depuis l'écran Match Details, et cachait la map à tort (1.1.4). La map s'affiche à chaque partie ; le rôle Tueur
+  (Alt+K) a été retiré, Alt+M ou « Map à l'écran » coupe la map. La zone reste lisible avec l'outil `detect` en ligne de commande.

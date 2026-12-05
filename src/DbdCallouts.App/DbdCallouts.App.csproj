@@ -33,6 +33,7 @@
   <ItemGroup>
     <Resource Include="Assets\DBDMap.ico" />
     <Resource Include="Assets\DBDMap-light.png" />
+    <Resource Include="Assets\DBDMap.png" />
   </ItemGroup>
 
 </Project>

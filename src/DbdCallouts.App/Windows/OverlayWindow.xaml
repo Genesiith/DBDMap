@@ -12,19 +12,19 @@
 
         <Border x:Name="MessageBox" Visibility="Collapsed" HorizontalAlignment="Center" VerticalAlignment="Center"
                 Margin="12" Padding="16,12" CornerRadius="10" Background="#E60D0D0F"
-                BorderBrush="{StaticResource BorderBrush}" BorderThickness="1">
-            <TextBlock x:Name="MessageText" Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap"
+                BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1">
+            <TextBlock x:Name="MessageText" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap"
                        TextAlignment="Center" FontSize="13"/>
         </Border>
 
-        <Border x:Name="EditLayer" CornerRadius="10" BorderThickness="2" BorderBrush="{StaticResource AccentHotBrush}"
+        <Border x:Name="EditLayer" CornerRadius="10" BorderThickness="2" BorderBrush="{DynamicResource AccentHotBrush}"
                 Background="#33000000" Visibility="Collapsed" Cursor="SizeAll">
             <Border VerticalAlignment="Bottom" HorizontalAlignment="Center" Margin="12,0,12,14"
                     Background="#E60D0D0F" CornerRadius="8" Padding="12,7" IsHitTestVisible="False">
                 <StackPanel>
-                    <TextBlock Foreground="{StaticResource TextBrush}" FontWeight="SemiBold" FontSize="12" HorizontalAlignment="Center"
+                    <TextBlock Foreground="{DynamicResource TextBrush}" FontWeight="SemiBold" FontSize="12" HorizontalAlignment="Center"
                                Text="{app:T 'Edit mode', 'Mode édition'}"/>
-                    <TextBlock x:Name="EditHint" Foreground="{StaticResource MutedBrush}" FontSize="11" TextAlignment="Center"
+                    <TextBlock x:Name="EditHint" Foreground="{DynamicResource MutedBrush}" FontSize="11" TextAlignment="Center"
                                TextWrapping="Wrap"/>
                 </StackPanel>
             </Border>
@@ -34,7 +34,7 @@
             <Thumb.Template>
                 <ControlTemplate TargetType="Thumb">
                     <Grid Background="Transparent">
-                        <Path Data="M 18,4 L 4,18 M 18,10 L 10,18 M 18,16 L 16,18" Stroke="{StaticResource AccentHotBrush}"
+                        <Path Data="M 18,4 L 4,18 M 18,10 L 10,18 M 18,16 L 16,18" Stroke="{DynamicResource AccentHotBrush}"
                               StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
                     </Grid>
                 </ControlTemplate>

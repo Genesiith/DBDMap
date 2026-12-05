@@ -6,14 +6,53 @@
         Topmost="True" ShowInTaskbar="False" ShowActivated="False" Focusable="False"
         ResizeMode="NoResize" SizeToContent="WidthAndHeight"
         FontFamily="{StaticResource UiFont}">
-    <Border x:Name="Pill" Opacity="0" Margin="20" CornerRadius="10" Padding="16,9"
-            Background="#F0121215" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1"
-            Effect="{StaticResource SoftShadow}">
-        <StackPanel Orientation="Horizontal">
-            <Image Source="{StaticResource LogoImage}" Width="18" Height="18" VerticalAlignment="Center" Margin="0,0,10,0"
-                   RenderOptions.BitmapScalingMode="HighQuality"/>
-            <TextBlock x:Name="MessageText" Foreground="{StaticResource TextBrush}" FontSize="13" MaxWidth="560"
-                       TextWrapping="Wrap"/>
-        </StackPanel>
-    </Border>
+    <!-- The room around the card is for its shadow and its slide in -->
+    <Grid x:Name="Root">
+        <!-- DBDMap and its logo, what happened (title) and what to do (detail), an icon whose colour says if it's good news or a problem,
+             and a thin line that runs out until the message goes away -->
+        <Border x:Name="Pill" Opacity="0" Margin="22,14,22,26" CornerRadius="12" MinWidth="300"
+                Background="{DynamicResource ToastBrush}" BorderBrush="{DynamicResource EdgeBrush}" BorderThickness="1"
+                Effect="{DynamicResource SoftShadow}" RenderTransformOrigin="0.5,0">
+            <Border.RenderTransform>
+                <TransformGroup>
+                    <ScaleTransform x:Name="PillScale"/>
+                    <TranslateTransform x:Name="PillSlide"/>
+                </TransformGroup>
+            </Border.RenderTransform>
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+                <Grid Margin="13,12,20,10">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <Border x:Name="IconTile" Width="38" Height="38" CornerRadius="10" VerticalAlignment="Top" Margin="0,1,13,0"
+                            BorderThickness="1">
+                        <TextBlock x:Name="IconText" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="17"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,2">
+                            <Image Source="{DynamicResource LogoImage}" Width="12" Height="12" VerticalAlignment="Center" Margin="0,0,6,0"
+                                   RenderOptions.BitmapScalingMode="HighQuality"/>
+                            <TextBlock Text="DBDMap" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource FaintBrush}"
+                                       VerticalAlignment="Center"/>
+                        </StackPanel>
+                        <TextBlock x:Name="TitleText" Foreground="{DynamicResource TextBrush}" FontFamily="{StaticResource TitleFont}"
+                                   FontSize="14.5" FontWeight="SemiBold" MaxWidth="440" TextWrapping="Wrap"/>
+                        <TextBlock x:Name="DetailText" Foreground="{DynamicResource MutedBrush}" FontSize="12.5" MaxWidth="440"
+                                   TextWrapping="Wrap" Margin="0,2,0,0"/>
+                    </StackPanel>
+                </Grid>
+                <Border x:Name="TimeLine" Grid.Row="1" Height="2" CornerRadius="1" Margin="14,0,14,6" RenderTransformOrigin="0,0.5" Opacity="0.75">
+                    <Border.RenderTransform>
+                        <ScaleTransform x:Name="TimeLeft"/>
+                    </Border.RenderTransform>
+                </Border>
+            </Grid>
+        </Border>
+    </Grid>
 </Window>

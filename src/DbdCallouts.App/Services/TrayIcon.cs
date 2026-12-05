@@ -8,7 +8,7 @@ namespace DbdCallouts.App.Services;
 public sealed class TrayIcon : IDisposable
 {
     private readonly Forms.NotifyIcon _icon;
-    private readonly Icon _image;
+    private Icon _image;
 
     public TrayIcon(AppController app)
     {
@@ -18,8 +18,8 @@ public sealed class TrayIcon : IDisposable
         {
             ShowImageMargin = true,
             ShowCheckMargin = false,
-            BackColor = Color.FromArgb(21, 21, 24),
-            ForeColor = Color.FromArgb(236, 232, 228),
+            BackColor = C("SurfaceColor"),
+            ForeColor = C("TextColor"),
             Font = new Font("Segoe UI", 9.5f),
             Padding = new Forms.Padding(0, 4, 0, 4),
             Renderer = new DarkRenderer(),
@@ -30,7 +30,7 @@ public sealed class TrayIcon : IDisposable
         var header = new Forms.ToolStripLabel(AppInfo.Name)
         {
             Font = new Font("Segoe UI Semibold", 10f),
-            ForeColor = Color.FromArgb(215, 32, 44),
+            ForeColor = C("AccentHotColor"),
             Padding = new Forms.Padding(2, 4, 0, 5),
             Image = LoadLogo((int)Math.Round(iconSize * 1.4)),
             ImageScaling = Forms.ToolStripItemImageScaling.None,
@@ -39,44 +39,31 @@ public sealed class TrayIcon : IDisposable
         menu.Items.Add(header);
         menu.Items.Add(new Forms.ToolStripSeparator());
 
-        var update = new Forms.ToolStripMenuItem { ForeColor = Color.FromArgb(240, 90, 96), Padding = new Forms.Padding(0, 3, 0, 3), Visible = false };
+        var update = new Forms.ToolStripMenuItem { ForeColor = C("AccentHotColor"), Padding = new Forms.Padding(0, 3, 0, 3), Visible = false };
         update.Click += (_, _) => { if (app.AvailableUpdate is { } release) AppController.OpenUrl(release.Url); };
         var updateSeparator = new Forms.ToolStripSeparator { Visible = false };
         menu.Items.Add(update);
         menu.Items.Add(updateSeparator);
 
-        Item(ActionLabels.Search, hotkeys.Search, app.OpenSearch);
-        var mapOn = Check(Loc.T("Show the map", "Afficher la map"), hotkeys.ToggleOverlay);
-        mapOn.Click += (_, _) => app.ToggleOverlay();
-        Item(ActionLabels.EditMode, hotkeys.EditMode, app.ToggleEditMode);
-        Item(ActionLabels.Redetect, hotkeys.Redetect, app.Redetect);
+        var open = Item(Loc.T("Open DBDMap", "Ouvrir DBDMap"), null, app.OpenHome);
+        open.Font = new Font("Segoe UI Semibold", 9.5f);
         menu.Items.Add(new Forms.ToolStripSeparator());
 
-        var detection = Check(Loc.T("Automatic detection", "Détection automatique"), null);
-        detection.Click += (_, _) => app.SetDetectionEnabled(detection.Checked);
-        var killer = Check(Loc.T("Killer mode", "Mode Tueur"), hotkeys.ToggleRole);
-        killer.Click += (_, _) => app.ToggleRole();
-        var debug = Check(Loc.T("Debug mode", "Mode debug"), null);
-        debug.Click += (_, _) => app.SetDebugMode(debug.Checked);
+        Item(ActionLabels.Search, hotkeys.Search, app.OpenSearch);
+        var mapOn = Check(ActionLabels.MapOnScreen, hotkeys.ToggleOverlay);
+        mapOn.Click += (_, _) => app.SetMapOn(!app.MapOn);
+
         menu.Opening += (_, _) =>
         {
             var release = app.AvailableUpdate;
             update.Visible = updateSeparator.Visible = release is not null;
             if (release is not null) update.Text = Loc.T($"Download DBDMap {release.Version.ToString(3)}", $"Télécharger DBDMap {release.Version.ToString(3)}");
             mapOn.Checked = app.MapOn;
-            detection.Checked = app.Settings.Detection.Enabled;
-            killer.Checked = app.Settings.Role == Core.Settings.PlayerRole.Killer;
-            debug.Checked = app.Settings.DebugMode;
         };
 
         menu.Items.Add(new Forms.ToolStripSeparator());
-        Item(Loc.T("Settings", "Réglages"), null, app.OpenSettings).Image = Glyph('', iconSize);
-        Item(Loc.T("How it works", "Comment ça marche"), null, app.OpenGuide).Image = Glyph('', iconSize);
-        Item(Loc.T("Send feedback", "Donner mon avis"), null, () => AppController.OpenUrl(AppInfo.FeedbackUrl)).Image = Glyph('', iconSize);
-        Item(Loc.T("Open logs folder", "Ouvrir le dossier des logs"), null, app.OpenLogsFolder);
-        Item(Loc.T("Uninstall DBDMap", "Désinstaller DBDMap"), null, app.Uninstall);
-        menu.Items.Add(new Forms.ToolStripSeparator());
-        Item(Loc.T("Quit", "Quitter"), null, app.Quit);
+        Item(Loc.T("Settings", "Réglages"), null, app.OpenSettings);
+        Item(Loc.T("Quit DBDMap", "Quitter DBDMap"), null, app.Quit);
 
         _icon = new Forms.NotifyIcon
         {
@@ -85,8 +72,20 @@ public sealed class TrayIcon : IDisposable
             ContextMenuStrip = menu,
             Visible = true,
         };
-        _icon.MouseClick += (_, e) => { if (e.Button == Forms.MouseButtons.Left) app.OpenSearch(); };
-        _icon.MouseDoubleClick += (_, e) => { if (e.Button == Forms.MouseButtons.Left) app.OpenSettings(); };
+        ThemeService.Changed += () =>
+        {
+            menu.BackColor = C("SurfaceColor");
+            menu.ForeColor = C("TextColor");
+            header.ForeColor = update.ForeColor = C("AccentHotColor");
+            header.Image = LoadLogo((int)Math.Round(iconSize * 1.4));
+            var old = _image;
+            _image = LoadIcon(Forms.SystemInformation.SmallIconSize);
+            _icon.Icon = _image;
+            old.Dispose();
+        };
+        _icon.MouseClick += (_, e) => { if (e.Button == Forms.MouseButtons.Left) app.OpenHome(); };
+        // Hovering the icon says what DBDMap is doing, without opening anything.
+        _icon.MouseMove += (_, _) => _icon.Text = StatusText(app);
         _icon.BalloonTipClicked += (_, _) => _balloonClick?.Invoke();
         _icon.BalloonTipClosed += (_, _) => _balloonClick = null;
 
@@ -135,37 +134,45 @@ public sealed class TrayIcon : IDisposable
         menu.Close();
     }
 
+    // The icon and the menu logo take the accent colour of the theme.
     public static Icon LoadIcon(Size size)
     {
         var resource = System.Windows.Application.GetResourceStream(new Uri("pack://application:,,,/Assets/DBDMap.ico"));
         using var stream = resource!.Stream;
-        return new Icon(stream, size);
+        var icon = new Icon(stream, size);
+        if (ThemeService.AccentId == "red") return icon;
+        using (icon)
+        using (var bitmap = icon.ToBitmap())
+        using (var recolored = ThemeService.Recolor(bitmap))
+        {
+            var handle = recolored.GetHicon();
+            var result = (Icon)Icon.FromHandle(handle).Clone();
+            DestroyIcon(handle);
+            return result;
+        }
+    }
+
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    private static extern bool DestroyIcon(IntPtr handle);
+
+    private static Color C(string key)
+    {
+        var c = ThemeService.Solid(key);
+        return Color.FromArgb(c.A, c.R, c.G, c.B);
     }
 
     private static Bitmap LoadLogo(int size)
     {
-        var resource = System.Windows.Application.GetResourceStream(new Uri("pack://application:,,,/Assets/DBDMap-light.png"));
+        var file = ThemeService.IsLight ? "DBDMap.png" : "DBDMap-light.png";
+        var resource = System.Windows.Application.GetResourceStream(new Uri($"pack://application:,,,/Assets/{file}"));
         using var stream = resource!.Stream;
-        using var source = new Bitmap(stream);
+        using var original = new Bitmap(stream);
+        using var source = ThemeService.Recolor(original);
         var bitmap = new Bitmap(size, size);
         using var g = Graphics.FromImage(bitmap);
         g.InterpolationMode = InterpolationMode.HighQualityBicubic;
         g.PixelOffsetMode = PixelOffsetMode.HighQuality;
         g.DrawImage(source, 0, 0, size, size);
-        return bitmap;
-    }
-
-    private static Bitmap Glyph(char glyph, int size)
-    {
-        var family = new System.Drawing.Text.InstalledFontCollection().Families.Any(f => f.Name == "Segoe Fluent Icons")
-            ? "Segoe Fluent Icons" : "Segoe MDL2 Assets";
-        var bitmap = new Bitmap(size, size);
-        using var g = Graphics.FromImage(bitmap);
-        g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.AntiAliasGridFit;
-        using var font = new Font(family, size * 0.85f, GraphicsUnit.Pixel);
-        using var brush = new SolidBrush(Color.FromArgb(240, 90, 96));
-        using var format = new StringFormat(StringFormat.GenericTypographic) { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center };
-        g.DrawString(glyph.ToString(), font, brush, new RectangleF(0, 0, size, size), format);
         return bitmap;
     }
 
@@ -184,7 +191,7 @@ public sealed class TrayIcon : IDisposable
         {
             var isShortcut = e.Item is Forms.ToolStripMenuItem item && item.ShortcutKeyDisplayString == e.Text && e.Text != item.Text;
             if (e.Item is not Forms.ToolStripLabel)
-                e.TextColor = isShortcut ? Color.FromArgb(142, 140, 147) : Color.FromArgb(236, 232, 228);
+                e.TextColor = isShortcut ? C("MutedColor") : C("TextColor");
             base.OnRenderItemText(e);
         }
 
@@ -193,7 +200,7 @@ public sealed class TrayIcon : IDisposable
             if (!e.Item.Selected || !e.Item.Enabled) return;
             var r = new Rectangle(4, 1, e.Item.Width - 8, e.Item.Height - 2);
             using var path = Rounded(r, 5);
-            using var brush = new SolidBrush(Color.FromArgb(59, 14, 18));
+            using var brush = new SolidBrush(C("AccentSoftColor"));
             e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
             e.Graphics.FillPath(brush, path);
         }
@@ -201,7 +208,7 @@ public sealed class TrayIcon : IDisposable
         protected override void OnRenderItemCheck(Forms.ToolStripItemImageRenderEventArgs e)
         {
             var r = e.ImageRectangle;
-            using var pen = new Pen(Color.FromArgb(215, 32, 44), 2f) { StartCap = LineCap.Round, EndCap = LineCap.Round };
+            using var pen = new Pen(C("AccentHotColor"), 2f) { StartCap = LineCap.Round, EndCap = LineCap.Round };
             e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
             e.Graphics.DrawLines(pen, new[]
             {
@@ -226,14 +233,25 @@ public sealed class TrayIcon : IDisposable
 
     private sealed class DarkColors : Forms.ProfessionalColorTable
     {
-        public override Color MenuItemSelected => Color.FromArgb(59, 14, 18);
+        public override Color MenuItemSelected => C("AccentSoftColor");
         public override Color MenuItemBorder => Color.Transparent;
-        public override Color MenuBorder => Color.FromArgb(42, 42, 48);
-        public override Color ToolStripDropDownBackground => Color.FromArgb(21, 21, 24);
-        public override Color SeparatorDark => Color.FromArgb(42, 42, 48);
-        public override Color SeparatorLight => Color.FromArgb(21, 21, 24);
-        public override Color ImageMarginGradientBegin => Color.FromArgb(21, 21, 24);
-        public override Color ImageMarginGradientMiddle => Color.FromArgb(21, 21, 24);
-        public override Color ImageMarginGradientEnd => Color.FromArgb(21, 21, 24);
+        public override Color MenuBorder => C("BorderColor");
+        public override Color ToolStripDropDownBackground => C("SurfaceColor");
+        public override Color SeparatorDark => C("BorderColor");
+        public override Color SeparatorLight => C("SurfaceColor");
+        public override Color ImageMarginGradientBegin => C("SurfaceColor");
+        public override Color ImageMarginGradientMiddle => C("SurfaceColor");
+        public override Color ImageMarginGradientEnd => C("SurfaceColor");
+    }
+
+    // Windows cuts the text of this tooltip at 127 characters.
+    private static string StatusText(AppController app)
+    {
+        var status = AppStatus.Of(app);
+        var text = $"DBDMap : {status.Badge}";
+        if (status.MapName is { } map) text += $" ({map})";
+        else if (status.Headline != status.Badge) text += $"{Environment.NewLine}{status.Headline}";
+        if (!app.MapOn) text += Environment.NewLine + Core.Loc.T("Map off", "Map désactivée");
+        return text.Length > 127 ? text[..127] : text;
     }
 }

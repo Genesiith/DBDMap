@@ -8,21 +8,23 @@ using DbdCallouts.Core.Settings;
 
 namespace DbdCallouts.App.Windows;
 
-public partial class SettingsWindow : Window
+/// <summary>The settings, shown in the DBDMap window in place of the home view.</summary>
+public partial class SettingsPage : UserControl
 {
+    public event Action? BackRequested;
+
     private readonly AppController _app;
     private readonly AppSettings _settings;
     private readonly Dictionary<string, TextBox> _hotkeyBoxes = new();
     private bool _loading = true;
 
-    public SettingsWindow(AppController app)
+    public SettingsPage(AppController app)
     {
         InitializeComponent();
         _app = app;
         _settings = app.Settings;
 
         NavGame.IsChecked = true;
-        VersionText.Text = $"Version {typeof(SettingsWindow).Assembly.GetName().Version?.ToString(3)}";
         BuildPackPills();
         MapsFolderText.Text = _app.MapsFolderPath ?? Loc.T("No folder chosen.", "Aucun dossier choisi.");
         var editKey = _settings.Hotkeys.EditMode.Replace("+", "⁠+⁠");
@@ -40,12 +42,6 @@ public partial class SettingsWindow : Window
         DetectionBox.IsChecked = _settings.Detection.Enabled;
         DebugBox.IsChecked = _settings.DebugMode;
         BuildMonitorChoices();
-        (_settings.Role switch
-        {
-            PlayerRole.Killer => RoleKiller,
-            _ => RoleSurvivor,
-        }).IsChecked = true;
-        UpdateRoleHint();
         StartWithWindowsBox.IsChecked = StartupRegistration.IsEnabled();
         StartMenuBox.IsChecked = _settings.StartMenuShortcut;
         CheckUpdatesBox.IsChecked = _settings.CheckForUpdates;
@@ -53,37 +49,35 @@ public partial class SettingsWindow : Window
         BuildHotkeyRows();
         ShowHotkeyErrors(_app.HotkeyErrors);
 
-        var statusTimer = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
-        statusTimer.Tick += (_, _) => UpdateStatus();
-        statusTimer.Start();
-        UpdateStatus();
-
         _loading = false;
-        Closed += (_, _) =>
-        {
-            statusTimer.Stop();
-            _app.Hotkeys.Resume();
-        };
     }
+
+    /// <summary>Called when the page is left: the shortcuts work again if one was being changed.</summary>
+    public void Leave() => _app.Hotkeys.Resume();
+
+    /// <summary>For the screenshots of the interface: the whole section, without scrolling.</summary>
+    public void ShowWhole() => ContentScroll.Height = double.NaN;
+
+    /// <summary>True while a shortcut box waits for keys: Esc and typing belong to it.</summary>
+    public bool IsEditingHotkey => _hotkeyBoxes.Values.Any(b => b.IsKeyboardFocused);
 
     public static readonly string[] SectionNames = { "PanelGame", "PanelMap", "PanelHotkeys", "PanelApp" };
 
-    private static Dictionary<string, (string Title, string Description)> Sections => new()
+    private static Dictionary<string, string> Descriptions => new()
     {
-        ["PanelGame"] = (Loc.T("In game", "En partie"), ""),
-        ["PanelMap"] = (Loc.T("The map", "La map"), ""),
-        ["PanelHotkeys"] = (Loc.T("Shortcuts", "Raccourcis"),
-                            Loc.T("Click a box, then press the key combination. Backspace turns it off.",
-                                  "Clique dans une case puis appuie sur la combinaison. Retour arrière pour le désactiver.")),
-        ["PanelApp"] = (Loc.T("Application", "Application"), ""),
+        ["PanelGame"] = "",
+        ["PanelMap"] = "",
+        ["PanelHotkeys"] = Loc.T("Click a box, then press the key combination. Backspace turns it off.",
+                                 "Clique dans une case puis appuie sur la combinaison. Retour arrière pour le désactiver."),
+        ["PanelApp"] = "",
     };
 
     private void OnNav(object sender, RoutedEventArgs e)
     {
         var target = (string)((FrameworkElement)sender).Tag;
-        foreach (var name in Sections.Keys)
+        foreach (var name in Descriptions.Keys)
             ((FrameworkElement)FindName(name)).Visibility = name == target ? Visibility.Visible : Visibility.Collapsed;
-        (SectionTitle.Text, SectionDescription.Text) = Sections[target];
+        SectionDescription.Text = Descriptions[target];
         SectionDescription.Visibility = SectionDescription.Text.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
         ContentScroll?.ScrollToTop();
     }
@@ -92,50 +86,6 @@ public partial class SettingsWindow : Window
     {
         foreach (var nav in new[] { NavGame, NavMap, NavHotkeys, NavApp })
             if ((string)nav.Tag == panel) nav.IsChecked = true;
-    }
-
-    private void UpdateStatus()
-    {
-        var status = _app.DetectionStatus;
-        var (color, title, detail) = status switch
-        {
-            _ when !_settings.Detection.Enabled => ("#6E6C73", Loc.T("Detection turned off", "Détection désactivée"),
-                Loc.T($"Use the manual search ({_settings.Hotkeys.Search}).", $"Utilise la recherche manuelle ({_settings.Hotkeys.Search}).")),
-            _ when status.StartsWith("en partie") => ("#3FB950", Loc.T("In a match: ", "En partie : ") + status["en partie : ".Length..],
-                Loc.T("The map stays on screen until the end screen.", "La map restera affichée jusqu'à l'écran de fin.")),
-            "recherche de la map" => ("#E3A008", Loc.T("Game found, waiting for a match", "Jeu détecté, en attente d'une partie"),
-                Loc.T("The map will show up during the next match intro.", "La map s'affichera à l'intro de la prochaine partie.")),
-            "jeu en arrière-plan" => ("#E3A008", Loc.T("Game running in the background", "Jeu lancé, en arrière-plan"),
-                Loc.T("Detection resumes as soon as you're back in the game (nothing is read meanwhile).",
-                      "La détection reprend dès que tu reviens dans le jeu (rien n'est lu en attendant).")),
-            "en attente du jeu" => ("#6E6C73", Loc.T("Waiting for the game", "En attente du jeu"),
-                Loc.T("Nothing is captured until Dead by Daylight is running.", "Rien n'est capturé tant que Dead by Daylight n'est pas lancé.")),
-            _ when status.StartsWith("erreur") => ("#D7202C", Loc.T("Detection error", "Erreur de détection"), status),
-            "arrêtée" => ("#6E6C73", Loc.T("Stopped", "Arrêtée"),
-                Loc.T("Restart DBDMap to start it again.", "Relance DBDMap pour la redémarrer.")),
-            _ => ("#6E6C73", Loc.T("Starting...", "Démarrage..."), ""),
-        };
-        var brush = (System.Windows.Media.SolidColorBrush)new System.Windows.Media.BrushConverter().ConvertFromString(color)!;
-        StatusDot.Fill = brush;
-        DetectionStatusText.Text = title;
-        DetectionStatusDetail.Text = detail;
-        DetectionStatusDetail.Visibility = detail.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
-        UpdatePreview(inMatch: status.StartsWith("en partie"));
-    }
-
-    private string? _previewPath;
-
-    private async void UpdatePreview(bool inMatch)
-    {
-        var map = _app.CurrentMap;
-        var path = map is null ? null : _app.ImagePathFor(map);
-        PreviewCaption.Text = map is null || inMatch ? ""
-            : Loc.T($"Last map: {map.DisplayName(_settings.MapNameLanguage)}", $"Dernière map : {map.DisplayName(_settings.MapNameLanguage)}");
-        PreviewCaption.Visibility = PreviewCaption.Text.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
-        PreviewEmpty.Visibility = path is null ? Visibility.Visible : Visibility.Collapsed;
-        if (path == _previewPath) return;
-        _previewPath = path;
-        PreviewImage.Source = path is null ? null : await _app.Thumbnails.GetAsync(path, 300);
     }
 
     private void BuildMonitorChoices()
@@ -171,15 +121,6 @@ public partial class SettingsWindow : Window
 
     private void OnUninstall(object sender, RoutedEventArgs e) => _app.Uninstall();
 
-    private void UpdateRoleHint() =>
-        RoleHint.Text = _settings.Role switch
-        {
-            PlayerRole.Killer => Loc.T($"The map never shows up by itself ({_settings.Hotkeys.ToggleOverlay} still shows it). {_settings.Hotkeys.ToggleRole} to switch back to Survivor. DBDMap starts in Survivor mode every time.",
-                                       $"La map ne s'affiche jamais toute seule ({_settings.Hotkeys.ToggleOverlay} la montre quand même). {_settings.Hotkeys.ToggleRole} pour repasser en Survivant. DBDMap démarre toujours en mode Survivant."),
-            _ => Loc.T($"The map shows up in every match. Playing Killer? {_settings.Hotkeys.ToggleRole} switches to Killer mode.",
-                       $"La map s'affiche à chaque partie. Tu joues Tueur ? {_settings.Hotkeys.ToggleRole} passe en mode Tueur."),
-        };
-
     private void BuildPackPills()
     {
         PackPanel.Children.Clear();
@@ -198,23 +139,25 @@ public partial class SettingsWindow : Window
             if (path is not null) LoadThumb(thumb, path);
 
             var count = _app.Packs.MapCount(pack);
-            var card = new StackPanel { Width = 150 };
-            card.Children.Add(new Border
+            var card = new StackPanel { Width = 136 };
+            var frame = new Border
             {
-                Height = 96,
+                Height = 86,
                 CornerRadius = new CornerRadius(6),
-                Background = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(0x0B, 0x0B, 0x0D)),
                 ClipToBounds = true,
                 Child = thumb,
-            });
+            };
+            frame.SetResourceReference(Border.BackgroundProperty, "SunkenBrush");
+            card.Children.Add(frame);
             card.Children.Add(new TextBlock { Text = pack, FontSize = 13, FontWeight = FontWeights.SemiBold, Margin = new Thickness(4, 8, 4, 0) });
-            card.Children.Add(new TextBlock
+            var countText = new TextBlock
             {
                 Text = $"{count}/{total} maps",
                 FontSize = 11.5,
-                Foreground = (System.Windows.Media.Brush)FindResource(count == total ? "TextBrush" : "MutedBrush"),
                 Margin = new Thickness(4, 1, 4, 4),
-            });
+            };
+            countText.SetResourceReference(TextBlock.ForegroundProperty, count == total ? "TextBrush" : "MutedBrush");
+            card.Children.Add(countText);
 
             var pill = new RadioButton
             {
@@ -264,11 +207,11 @@ public partial class SettingsWindow : Window
             Title = Loc.T("Choose the \"maps\" folder (the one with maps.json)", "Choisis le dossier « maps » (celui qui contient maps.json)"),
             InitialDirectory = _app.MapsFolderPath ?? "",
         };
-        if (dialog.ShowDialog(this) != true) return;
+        if (dialog.ShowDialog(Window.GetWindow(this)) != true) return;
 
         if (!_app.TrySetMapsFolder(dialog.FolderName, out var error))
         {
-            _app.Toast(error);
+            _app.Notify(Note.Error, Loc.T("This folder can't be used", "Ce dossier ne peut pas être utilisé"), error);
             return;
         }
         _loading = true;
@@ -282,7 +225,7 @@ public partial class SettingsWindow : Window
         _loading = true;
         BuildPackPills();
         _loading = false;
-        _app.Toast(Loc.T($"{_app.Packs.Packs.Count} pack(s) found.", $"{_app.Packs.Packs.Count} pack(s) trouvé(s)."));
+        _app.Notify(Note.Done, Loc.T($"{_app.Packs.Packs.Count} pack(s) found", $"{_app.Packs.Packs.Count} pack(s) trouvé(s)"));
     }
 
     private void OnLanguageChanged(object sender, RoutedEventArgs e)
@@ -330,7 +273,7 @@ public partial class SettingsWindow : Window
 
     private void OnEditPosition(object sender, RoutedEventArgs e)
     {
-        Close();
+        BackRequested?.Invoke();
         _app.ToggleEditMode();
     }
 
@@ -346,14 +289,6 @@ public partial class SettingsWindow : Window
         _app.SettingsChanged();
     }
 
-    private void OnRoleChanged(object sender, RoutedEventArgs e)
-    {
-        if (_loading) return;
-        _settings.Role = RoleKiller.IsChecked == true ? PlayerRole.Killer : PlayerRole.Survivor;
-        UpdateRoleHint();
-        _app.SettingsChanged();
-    }
-
     private static (string Key, string Label)[] HotkeyLabels => new[]
     {
         (nameof(HotkeySettings.ToggleOverlay), ActionLabels.ToggleOverlay),
@@ -361,7 +296,6 @@ public partial class SettingsWindow : Window
         (nameof(HotkeySettings.NextVariant), ActionLabels.NextVariant),
         (nameof(HotkeySettings.EditMode), ActionLabels.EditMode),
         (nameof(HotkeySettings.Redetect), ActionLabels.Redetect),
-        (nameof(HotkeySettings.ToggleRole), ActionLabels.ToggleRole),
     };
 
     private void BuildHotkeyRows()
@@ -511,10 +445,5 @@ public partial class SettingsWindow : Window
         _app.SettingsChanged();
     }
 
-    private void OnTitleBarDrag(object sender, MouseButtonEventArgs e)
-    {
-        if (e.ButtonState == MouseButtonState.Pressed) DragMove();
-    }
-
-    private void OnClose(object sender, RoutedEventArgs e) => Close();
+    private void OnClose(object sender, RoutedEventArgs e) => BackRequested?.Invoke();
 }

@@ -11,7 +11,8 @@ public static class Uninstaller
 
     public sealed record Step(string Label, Action Run);
 
-    public static IReadOnlyList<Step> Steps(bool removeSettings)
+    /// <param name="inApp">Run from the DBDMap window itself: there is no other DBDMap to close.</param>
+    public static IReadOnlyList<Step> Steps(bool removeSettings, bool inApp = false)
     {
         var steps = new List<Step>
         {
@@ -22,8 +23,9 @@ public static class Uninstaller
             new(Loc.T("Delete the image cache", "Supprimer le cache des images"),
                 () => DeleteFolder(Path.GetDirectoryName(AppInfo.CacheDirectory)!)),
         };
+        if (inApp) steps.RemoveAt(0);
         if (removeSettings)
-            steps.Add(new(Loc.T("Delete your settings and logs", "Supprimer tes réglages et les logs"), () => DeleteFolder(AppInfo.DataDirectory)));
+            steps.Add(new(Loc.T("Delete your settings, stats and logs", "Supprimer tes réglages, statistiques et logs"), () => DeleteFolder(AppInfo.DataDirectory)));
         return steps;
     }
 

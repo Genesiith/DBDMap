@@ -14,3 +14,6 @@ maps/packs/*/
 
 # Captures d'écran personnelles utilisées pour les tests de détection
 samples/
+
+# Codes de déblocage du thème réservé : jamais dans le dépôt
+*.local.txt

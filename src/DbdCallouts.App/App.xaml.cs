@@ -10,6 +10,8 @@ namespace DbdCallouts.App;
 public partial class App : Application
 {
     private const string MutexName = @"Local\DBDMap.SingleInstance";
+    private const string ShowEventName = @"Local\DBDMap.ShowWindow";
+    private const string UninstallEventName = @"Local\DBDMap.ShowUninstall";
 
     private Mutex? _singleInstance;
     private AppController? _controller;
@@ -36,10 +38,27 @@ public partial class App : Application
 
         Log.Init(Path.Combine(SettingsStore.DefaultDirectory, "logs"));
         _controller = new AppController();
-        Loc.Language = _controller.Settings.UiLanguage ?? Loc.English;
+        // First launch: the window opens in the language of Windows, the welcome page lets the player change it.
+        Loc.Language = _controller.Settings.UiLanguage
+                       ?? (System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "fr" ? Loc.French : Loc.English);
         var langIndex = Array.IndexOf(e.Args, "--lang");
         if (langIndex >= 0 && langIndex + 1 < e.Args.Length) Loc.Language = e.Args[langIndex + 1];
 
+        // Colours before any window opens. "--theme light:violet" tries a theme for the screenshots, without saving it.
+        var themeIndex = Array.IndexOf(e.Args, "--theme");
+        var theme = themeIndex >= 0 && themeIndex + 1 < e.Args.Length ? e.Args[themeIndex + 1].Split(':') : null;
+        Services.ThemeService.ReservedUnlocked = theme?[0] == "glass-gradient" || Services.ThemeUnlock.IsValid(_controller.Settings.ThemeCode);
+        Services.ThemeService.Apply(theme?[0] ?? _controller.Settings.ThemeBackground,
+                                    theme?.ElementAtOrDefault(1) ?? _controller.Settings.ThemeAccent);
+
+        if (!isFirst && EventWaitHandle.TryOpenExisting(ShowEventName, out var showEvent))
+        {
+            showEvent.Set();
+            showEvent.Dispose();
+            _controller = null;
+            Shutdown();
+            return;
+        }
         if (!isFirst)
         {
             MessageBox.Show(Loc.T($"{AppInfo.Name} is already running (icon in the notification area, near the clock).",
@@ -70,19 +89,7 @@ public partial class App : Application
         var welcome = e.Args.Contains("--welcome");
 
         var showGuide = e.Args.Contains("--guide");
-        if ((_controller.Settings.UiLanguage is null || welcome) && renderIndex < 0 && demoIndex < 0)
-        {
-            var window = new WelcomeWindow(_controller.Settings);
-            if (window.ShowDialog() != true)
-            {
-                Shutdown();
-                return;
-            }
-            Loc.Language = _controller.Settings.UiLanguage ?? Loc.English;
-            _controller.SettingsChanged();
-            showGuide = true;
-        }
-        if (langIndex >= 0 && langIndex + 1 < e.Args.Length) Loc.Language = e.Args[langIndex + 1];
+        var firstRun = (_controller.Settings.UiLanguage is null || welcome) && renderIndex < 0 && demoIndex < 0;
 
         StartupRegistration.Refresh(_controller.Settings.StartWithWindows);
         if (renderIndex < 0 && demoIndex < 0)
@@ -90,13 +97,20 @@ public partial class App : Application
             StartMenuShortcut.Refresh(_controller.Settings.StartMenuShortcut);
             if (UninstallRegistration.Refresh()) showGuide = true;
             ListenForQuit();
+            ListenForShow();
+            ListenForUninstall();
         }
         if (!_controller.Start(startDetection: renderIndex < 0 && demoIndex < 0))
         {
             Shutdown();
             return;
         }
-        if (showGuide) _controller.OpenGuide();
+        if (firstRun) _controller.OpenWelcome();
+        else
+        {
+            if (renderIndex < 0 && demoIndex < 0 && !e.Args.Contains("--startup")) _controller.OpenHome();
+            if (showGuide) _controller.OpenGuide();
+        }
         if (renderIndex >= 0 && renderIndex + 1 < e.Args.Length)
             _ = RenderAndQuit(e.Args[renderIndex + 1]);
         if (demoIndex >= 0 && demoIndex + 1 < e.Args.Length)
@@ -114,18 +128,48 @@ public partial class App : Application
         }) { IsBackground = true, Name = "QuitListener" }.Start();
     }
 
+    private void ListenForShow()
+    {
+        var show = new EventWaitHandle(false, EventResetMode.AutoReset, ShowEventName);
+        new Thread(() =>
+        {
+            while (true)
+            {
+                show.WaitOne();
+                Dispatcher.BeginInvoke(() => _controller?.OpenHome());
+            }
+        }) { IsBackground = true, Name = "ShowListener" }.Start();
+    }
+
+    // "Uninstall" in the Windows app list while DBDMap is running: its own window shows the uninstall page.
+    private void ListenForUninstall()
+    {
+        var request = new EventWaitHandle(false, EventResetMode.AutoReset, UninstallEventName);
+        new Thread(() =>
+        {
+            while (true)
+            {
+                request.WaitOne();
+                Dispatcher.BeginInvoke(() => _controller?.Uninstall());
+            }
+        }) { IsBackground = true, Name = "UninstallListener" }.Start();
+    }
+
     private void Uninstall()
     {
+        if (EventWaitHandle.TryOpenExisting(UninstallEventName, out var running))
+        {
+            using (running) running.Set();
+            Shutdown();
+            return;
+        }
         Log.Init(Path.Combine(SettingsStore.DefaultDirectory, "logs"));
-        try
-        {
-            var language = new SettingsStore(Path.Combine(SettingsStore.DefaultDirectory, "settings.json")).Load().UiLanguage;
-            Loc.Language = language ?? (System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "fr" ? "fr" : Loc.English);
-        }
-        catch
-        {
-            Loc.Language = Loc.English;
-        }
+        var settings = new AppSettings();
+        try { settings = new SettingsStore(Path.Combine(SettingsStore.DefaultDirectory, "settings.json")).Load(); }
+        catch { }
+        Loc.Language = settings.UiLanguage ?? (System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "fr" ? "fr" : Loc.English);
+        Services.ThemeService.ReservedUnlocked = Services.ThemeUnlock.IsValid(settings.ThemeCode);
+        Services.ThemeService.Apply(settings.ThemeBackground, settings.ThemeAccent);
         Log.Info("Désinstallation demandée.");
         new UninstallWindow().ShowDialog();
         Shutdown();

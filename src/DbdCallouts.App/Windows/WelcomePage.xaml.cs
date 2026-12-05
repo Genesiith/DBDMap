@@ -1,26 +1,32 @@
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Input;
 using DbdCallouts.Core;
 using DbdCallouts.Core.Settings;
 
 namespace DbdCallouts.App.Windows;
 
-public partial class WelcomeWindow : Window
+/// <summary>First launch, shown in the DBDMap window: interface and game languages, start with Windows.</summary>
+public partial class WelcomePage : UserControl
 {
     private const int GameOther = 2;
 
     private readonly AppSettings _settings;
 
-    public WelcomeWindow(AppSettings settings)
+    /// <summary>"Continue": the choices are in the settings. True if the interface language changed.</summary>
+    public event Action<bool>? Continued;
+    public event Action? QuitRequested;
+
+    private readonly string _startLanguage;
+
+    public WelcomePage(AppSettings settings)
     {
         InitializeComponent();
         _settings = settings;
+        _startLanguage = Loc.Language;
 
-        UiLanguageBox.SelectedIndex = settings.UiLanguage == Loc.French ? 1 : 0;
+        UiLanguageBox.SelectedIndex = Loc.IsFrench ? 1 : 0;
         GameLanguageBox.SelectedIndex = settings.MapNameLanguage == "fr" ? 1 : 0;
         StartWithWindowsBox.IsChecked = settings.StartWithWindows;
-        VersionText.Text = $"Version {typeof(WelcomeWindow).Assembly.GetName().Version?.ToString(3)}";
         UpdateTexts();
     }
 
@@ -28,15 +34,15 @@ public partial class WelcomeWindow : Window
 
     private void OnGameLanguage(object sender, SelectionChangedEventArgs e) => UpdateTexts();
 
+    // The texts follow the language picked, right away.
     private void UpdateTexts()
     {
         if (Heading is null || GameHint is null || StartWithWindowsBox is null) return;
         Loc.Language = UiLanguageBox.SelectedIndex == 1 ? Loc.French : Loc.English;
 
-        WindowTitle.Text = Loc.T("DBDMap setup", "Configuration de DBDMap");
+        Heading.Text = Loc.T("Welcome to DBDMap", "Bienvenue dans DBDMap");
         SideText.Text = Loc.T("Callout / clock maps for Dead by Daylight, shown at the start of each match.",
                               "Les callouts / clock maps de Dead by Daylight, affichées au début de chaque partie.");
-        Heading.Text = Loc.T("Before you start", "Avant de commencer");
         LanguageLabel.Text = Loc.T("Language", "Langue");
         GameLabel.Text = Loc.T("Game language", "Langue du jeu");
         GameOtherItem.Content = Loc.T("Other", "Autre");
@@ -46,6 +52,8 @@ public partial class WelcomeWindow : Window
             : Loc.T("DBDMap reads the map name on screen in this language.",
                     "DBDMap lit le nom de la map à l'écran dans cette langue.");
         StartLabel.Text = Loc.T("Start with Windows", "Lancer avec Windows");
+        StartHint.Text = Loc.T("DBDMap waits near the clock and does nothing until the game is running.",
+                               "DBDMap attend près de l'horloge et ne fait rien tant que le jeu n'est pas lancé.");
         Tip.Text = Loc.T("In the game, set Display mode to Borderless windowed so the map can appear over it.",
                          "Dans le jeu, mets le mode d'affichage en Fenêtré sans bordure pour que la map s'affiche par-dessus.");
         QuitButton.Content = Loc.T("Quit", "Quitter");
@@ -58,13 +66,12 @@ public partial class WelcomeWindow : Window
         _settings.MapNameLanguage = GameLanguageBox.SelectedIndex == 1 ? "fr" : "en";
         _settings.Detection.Enabled = GameLanguageBox.SelectedIndex != GameOther;
         _settings.StartWithWindows = StartWithWindowsBox.IsChecked == true;
-        DialogResult = true;
+        Continued?.Invoke(_settings.UiLanguage != _startLanguage);
     }
 
-    private void OnCancel(object sender, RoutedEventArgs e) => DialogResult = false;
-
-    private void OnDrag(object sender, MouseButtonEventArgs e)
+    private void OnQuit(object sender, RoutedEventArgs e)
     {
-        if (e.ButtonState == MouseButtonState.Pressed) DragMove();
+        Loc.Language = _startLanguage;
+        QuitRequested?.Invoke();
     }
 }

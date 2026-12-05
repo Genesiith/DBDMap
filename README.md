@@ -36,7 +36,7 @@
 1. **Queue up as usual.** DBDMap waits in the notification area and does nothing while the game is closed or in the background.
 2. **It reads the map name.** When the match intro (or the Tab menu) shows the map name, DBDMap reads it with the OCR built into Windows.
 3. **The callout map appears.** The matching map slides into a corner of your screen, in the style you picked.
-4. **It goes away on its own.** The map hides at the end of the match. Playing Killer? Press `Alt+K` and it stays out of your way.
+4. **It goes away on its own.** The map hides at the end of the match. Don't want it this match? `Alt+M` turns it off.
 
 ## Six callout styles
 
@@ -53,13 +53,15 @@ If a map is missing from your pack, DBDMap falls back to the most complete pack 
 | Feature | What it does |
 |---|---|
 | **Automatic detection** | Shows the right map at the start of each match, hides it at the end. |
-| **Search** | `Alt+S` opens a search bar for any map, by map or realm name. |
+| **Search** | `Alt+S` brings up the search in the DBDMap window: type a map or realm name, press Enter. |
 | **Floors and variants** | `Alt+V` cycles through floors and versions (Hawkins, RPD, Badham...). |
 | **Your layout** | Size, position and opacity are yours: `Alt+E`, then drag, resize, and use the mouse wheel for opacity. |
-| **Killer mode** | `Alt+K` stops the map from showing up by itself. `Alt+K` again to go back. DBDMap always starts in Survivor mode. |
+| **On or off in one key** | `Alt+M`, or Map on screen in the DBDMap window: the map stops showing up by itself until you turn it back on. |
 | **Honest about new maps** | A new chapter it doesn't know yet? It tells you which map instead of staying silent, and lets you know when an update is out. |
 | **Lightweight** | Nothing runs while the game is closed or in the background. |
 | **Two languages** | English and French interface. |
+| **Your colours** | Black, white, gradient or glass background (Windows 11), six accent colours, and a Christmas theme with falling snow in December. |
+| **Your stats** | The maps you played most, counted on your PC only. They stay when you update DBDMap. |
 
 <p align="center">
   <img src="docs/images/app.png" width="820" alt="DBDMap settings and map search"><br>
@@ -70,29 +72,32 @@ If a map is missing from your pack, DBDMap falls back to the most complete pack 
 
 1. Download `DBDMap-vX.Y.Z-win-x64.zip` from the [latest release](https://github.com/Genesiith/DBDMap/releases/latest).
 2. Unzip it anywhere, for example in `Documents\DBDMap`. Keep `DBDMap.exe` and the `maps` folder together.
-3. Run `DBDMap.exe`, then choose your language and the language of your game.
+3. Run `DBDMap.exe`. The welcome page asks for your language and the language of your game.
 4. In Dead by Daylight, set Display mode to **Borderless windowed**.
 
 Requirements: Windows 10 (version 2004 or later) or Windows 11, 64-bit. Nothing else to install.
 Works with the Steam, Epic Games and Microsoft Store / Xbox versions of the game.
 
-To uninstall, right click the DBDMap icon next to the clock, then **Uninstall DBDMap** (also in Settings >
-Application). It is also listed in Windows' installed apps. DBDMap removes its shortcut, Start with Windows and its
-files, and asks whether to keep your settings.
+To uninstall, open Settings > Application > **Uninstall DBDMap**, or uninstall it from Windows' installed apps.
+It happens inside the DBDMap window: DBDMap removes its shortcut, Start with Windows and its files, and asks whether
+to keep your settings and stats.
+
+To update, replace `DBDMap.exe` and the `maps` folder with the new ones. Your settings and stats are in
+`%AppData%\DBDMap` and are kept.
 
 ## Shortcuts
 
 | Action | Default |
 |---|---|
-| Map on / off | `Alt+M` |
+| Map on screen (show / hide) | `Alt+M` |
 | Search a map | `Alt+S` |
 | Next floor / version | `Alt+V` |
 | Move / resize the map (mouse wheel for opacity) | `Alt+E` |
 | Detect again | `Alt+D` |
-| Killer mode (no map) on / off | `Alt+K` |
 
-Every shortcut can be changed in Settings > Shortcuts. The icon next to the clock does the rest:
-left click opens the search, double click opens the settings, right click opens the menu.
+Every shortcut can be changed in Settings > Shortcuts. DBDMap opens in its own window, with the map status, the
+Map on screen switch and the search. Closing that window keeps DBDMap running near the clock: click its icon to open the
+window again, right click for the menu.
 
 ## Fair play and anti-cheat
 
@@ -141,9 +146,9 @@ Settings, and open maps with the search (`Alt+S`).
 <summary><b>I play Killer too.</b></summary>
 <br>
 
-Press `Alt+K` before your Killer games: the map stops showing up by itself, and `Alt+S` still works if you want
-one. Press `Alt+K` again when you go back to Survivor. Killer mode lasts until you close DBDMap: it always starts
-in Survivor mode, with the map on.
+Press `Alt+M` before your Killer games (or turn off Map on screen in the DBDMap window): the map stops showing up
+by itself, and `Alt+S` still works if you want one. Press `Alt+M` again when you go back to Survivor. DBDMap always
+starts with the map on.
 </details>
 
 <details>
@@ -170,12 +175,13 @@ Release builds are made by GitHub Actions from this repository. Code signing is 
 ## Français
 
 DBDMap affiche la carte de callouts de ta partie de Dead by Daylight, pour la compétition et les squads
-expérimentés. La map s'affiche toute seule au début de la partie (en Survivant) et disparaît à la fin.
+expérimentés. La map s'affiche toute seule au début de la partie et disparaît à la fin.
 Télécharge le zip de la [dernière version](https://github.com/Genesiith/DBDMap/releases/latest), dézippe-le et lance
 `DBDMap.exe`, puis choisis « Français ». Mets le jeu en Fenêtré sans bordure. La détection automatique marche si le
 jeu est en anglais ou en français ; pour une autre langue, utilise la recherche (Alt+S). Si Windows SmartScreen
 bloque l'exe, clique sur « Informations complémentaires » puis « Exécuter quand même ». Ton avis m'aide beaucoup :
-[donne-le ici](https://forms.gle/2hYk7VDLAe6ffroH6) (une minute, sans compte), ou depuis le menu de l'icône, « Donner mon avis ».
+[donne-le ici](https://forms.gle/2hYk7VDLAe6ffroH6) (une minute, sans compte), ou depuis la fenêtre de DBDMap, « Mon avis ».
+Pour mettre à jour, remplace `DBDMap.exe` et le dossier `maps` : tes réglages, ton thème et tes statistiques sont gardés.
 
 ## Build from source
 
