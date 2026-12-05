@@ -36,8 +36,6 @@ public partial class ToastWindow : Window
         if (Services.Notes.IsNeutral(kind)) color = Services.ThemeService.AccentHotColor;
         IconText.Text = glyph;
         IconText.Foreground = new SolidColorBrush(color);
-        IconTile.Background = new SolidColorBrush(Color.FromArgb(0x2A, color.R, color.G, color.B));
-        IconTile.BorderBrush = new SolidColorBrush(Color.FromArgb(0x40, color.R, color.G, color.B));
         TimeLine.Background = new SolidColorBrush(color);
         TitleText.Text = title;
         DetailText.Text = detail ?? "";

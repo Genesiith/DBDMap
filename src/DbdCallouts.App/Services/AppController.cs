@@ -90,8 +90,7 @@ public sealed class AppController : IDisposable
 
         Log.Info($"Démarrage : {Catalog.Maps.Count} maps, packs = {string.Join(", ", Packs.Packs)}, dossier = {MapsFolderPath}");
         Notify(Note.Done, Loc.T($"{AppInfo.Name} is ready", $"{AppInfo.Name} est prêt"),
-               Loc.T($"The map will show up by itself in your matches. {HotkeyText(Settings.Hotkeys.Search)} to search a map.",
-                     $"La map s'affichera toute seule en partie. {HotkeyText(Settings.Hotkeys.Search)} pour chercher une map."), 4);
+               Loc.T("The map shows up by itself in matches.", "La map s'affiche toute seule en partie."), 3.5);
         if (HotkeyErrors.Count > 0)
             _tray.ShowBalloon(Loc.T("Shortcuts unavailable", "Raccourcis indisponibles"), string.Join("\n", HotkeyErrors));
         if (startDetection && Settings.CheckForUpdates) _ = CheckForUpdatesAsync(TimeSpan.FromSeconds(8));
@@ -136,7 +135,7 @@ public sealed class AppController : IDisposable
 
         var version = release.Version.ToString(3);
         Notify(Note.Update, Loc.T($"DBDMap {version} is available", $"DBDMap {version} est disponible"),
-               Loc.T("Open DBDMap to download it. Your settings are kept.", "Ouvre DBDMap pour la télécharger. Tes réglages sont gardés."), 8);
+               Loc.T("Open DBDMap to download it.", "Ouvre DBDMap pour la télécharger."), 6);
         _tray?.ShowBalloon(
             Loc.T($"DBDMap {version} is available", $"DBDMap {version} est disponible"),
             Loc.T("Click here to open the download page.", "Clique ici pour ouvrir la page de téléchargement."),
@@ -245,7 +244,7 @@ public sealed class AppController : IDisposable
                     Log.Info("Map coupée : map détectée mais non affichée.");
                     if (Settings.DebugMode)
                         Notify(Note.MapOff, Loc.T($"Map off: {e.Map.DisplayName(Settings.MapNameLanguage)} not shown", $"Map désactivée : {e.Map.DisplayName(Settings.MapNameLanguage)} non affichée"),
-                               Loc.T($"{HotkeyText(Settings.Hotkeys.ToggleOverlay)} to show it.", $"{HotkeyText(Settings.Hotkeys.ToggleOverlay)} pour l'afficher."));
+                               Loc.T($"{HotkeyText(Settings.Hotkeys.ToggleOverlay)} to turn it on.", $"{HotkeyText(Settings.Hotkeys.ToggleOverlay)} pour la réactiver."));
                     return;
                 }
                 ShowMap(e.Map, auto: true, $"détection auto ({e.Score:0.00})");
@@ -256,11 +255,10 @@ public sealed class AppController : IDisposable
             case DetectionEventKind.UnknownMap:
                 Log.Info("Map inconnue lue à l'écran : " + e.Detail);
                 var update = _updates?.Available is { } available
-                    ? Loc.T($" DBDMap {available.Version} is available.", $" DBDMap {available.Version} est disponible.")
+                    ? Loc.T($" Update {available.Version} is out.", $" Mise à jour {available.Version} dispo.")
                     : "";
                 Notify(Note.Warning, Loc.T($"{e.Detail} isn't in DBDMap yet", $"{e.Detail} n'est pas encore dans DBDMap"),
-                       Loc.T($"An update will add it.{update} Meanwhile, {HotkeyText(Settings.Hotkeys.Search)} to search a map.",
-                             $"Une mise à jour l'ajoutera.{update} En attendant, {HotkeyText(Settings.Hotkeys.Search)} pour chercher une map."), 8);
+                       Loc.T($"{HotkeyText(Settings.Hotkeys.Search)} to search it.{update}", $"{HotkeyText(Settings.Hotkeys.Search)} pour la chercher.{update}"), 6);
                 break;
 
             case DetectionEventKind.MatchEnded:
@@ -306,15 +304,13 @@ public sealed class AppController : IDisposable
         if (_detection is null || !Settings.Detection.Enabled)
         {
             Notify(Note.Warning, Loc.T("Automatic detection is off", "La détection automatique est désactivée"),
-                   Loc.T($"Turn it on in Settings, or {HotkeyText(Settings.Hotkeys.Search)} to search the map.",
-                         $"Réactive-la dans les Réglages, ou {HotkeyText(Settings.Hotkeys.Search)} pour chercher la map."));
+                   Loc.T($"{HotkeyText(Settings.Hotkeys.Search)} to search the map.", $"{HotkeyText(Settings.Hotkeys.Search)} pour chercher la map."));
             return;
         }
         _detection.Redetect();
         Stats.ExpectRedetection();
         if (_currentIsAuto && _overlay.IsShown) _overlay.FadeOut();
-        Notify(Note.Info, Loc.T("Detecting again", "Détection relancée"),
-               Loc.T("The map name will be read again on screen.", "Le nom de la map va être relu à l'écran."));
+        Notify(Note.Info, Loc.T("Detecting again", "Détection relancée"));
     }
 
     public void SetDetectionEnabled(bool enabled)
@@ -323,8 +319,7 @@ public sealed class AppController : IDisposable
         SettingsChanged();
         Notify(enabled ? Note.Done : Note.Info,
                enabled ? Loc.T("Automatic detection on", "Détection automatique activée") : Loc.T("Automatic detection off", "Détection automatique désactivée"),
-               enabled ? Loc.T("The map will show up by itself in your matches.", "La map s'affichera toute seule en partie.")
-                       : Loc.T($"{HotkeyText(Settings.Hotkeys.Search)} to show a map yourself.", $"{HotkeyText(Settings.Hotkeys.Search)} pour afficher une map toi-même."));
+               enabled ? null : Loc.T($"{HotkeyText(Settings.Hotkeys.Search)} to search a map.", $"{HotkeyText(Settings.Hotkeys.Search)} pour chercher une map."));
     }
 
     public void SetDebugMode(bool enabled)
@@ -333,7 +328,7 @@ public sealed class AppController : IDisposable
         _detection?.DebugModeChanged();
         SettingsChanged();
         Notify(Note.Info, enabled ? Loc.T("Debug mode on", "Mode debug activé") : Loc.T("Debug mode off", "Mode debug désactivé"),
-               enabled ? Loc.T("Captures and the text read are saved in the logs.", "Les captures et le texte lu sont enregistrés dans les logs.") : null);
+               enabled ? Loc.T("Captures saved in the logs.", "Captures enregistrées dans les logs.") : null);
     }
 
     public void ShowMap(MapEntry map, bool auto, string source)
@@ -357,12 +352,11 @@ public sealed class AppController : IDisposable
 
         if (!sameMap && _mapImages.Count > 1)
             Notify(Note.Floors, Loc.T($"{map.DisplayName(Settings.MapNameLanguage)}: {CurrentVariantLabel()}", $"{map.DisplayName(Settings.MapNameLanguage)} : {CurrentVariantLabel()}"),
-                   Loc.T($"{HotkeyText(Settings.Hotkeys.NextVariant)} for the next floor or version.", $"{HotkeyText(Settings.Hotkeys.NextVariant)} pour l'étage ou la version suivante."), 3.5);
+                   Loc.T($"{HotkeyText(Settings.Hotkeys.NextVariant)}: next floor", $"{HotkeyText(Settings.Hotkeys.NextVariant)} : étage suivant"), 3);
 
         if (NativeMethods.IsExclusiveFullscreenRunning())
-            Notify(Note.Warning, Loc.T("The map can't show over the game", "La map ne peut pas s'afficher par-dessus le jeu"),
-                   Loc.T("The game is in exclusive fullscreen. Set it to Borderless windowed (Graphics, Display mode).",
-                         "Le jeu est en plein écran exclusif. Mets-le en Fenêtré sans bordure (Graphismes, Mode d'affichage)."), 7);
+            Notify(Note.Warning, Loc.T("The map can't show over the game", "La map ne peut pas s'afficher sur le jeu"),
+                   Loc.T("Set the game to Borderless windowed.", "Mets le jeu en Fenêtré sans bordure."), 5);
     }
 
     public void RefreshCurrentMap()
@@ -442,7 +436,7 @@ public sealed class AppController : IDisposable
         if (_overlay.IsShown) _overlay.FadeOut();
         Log.Info("Map désactivée.");
         Notify(Note.MapOff, Loc.T("Map off", "Map désactivée"),
-               Loc.T($"It won't show up in your matches. {key} to turn it back on.", $"Elle ne s'affichera plus en partie. {key} pour la réactiver."), 3.5);
+               Loc.T($"{key} to turn it back on.", $"{key} pour la réactiver."), 2.5);
         _homeWindow?.Refresh();
     }
 
@@ -465,7 +459,7 @@ public sealed class AppController : IDisposable
         else
         {
             Notify(Note.MapOn, Loc.T("Map on", "Map activée"),
-                   Loc.T("It will show up by itself in the next match.", "Elle s'affichera toute seule à la prochaine partie."), 3);
+                   Loc.T("Shows up in your next match.", "Elle s'affichera à la prochaine partie."), 2.5);
         }
     }
 
@@ -474,14 +468,13 @@ public sealed class AppController : IDisposable
         if (_currentMap is null)
         {
             Notify(Note.Info, Loc.T("No map on screen", "Aucune map à l'écran"),
-                   Loc.T($"{HotkeyText(Settings.Hotkeys.Search)} to search one.", $"{HotkeyText(Settings.Hotkeys.Search)} pour en chercher une."));
+                   Loc.T($"{HotkeyText(Settings.Hotkeys.Search)} to search one.", $"{HotkeyText(Settings.Hotkeys.Search)} pour en chercher une."), 2.5);
             return;
         }
         if (_mapImages.Count <= 1)
         {
             var name = _currentMap.DisplayName(Settings.MapNameLanguage);
-            Notify(Note.Floors, Loc.T($"{name} has a single map", $"{name} n'a qu'un seul plan"),
-                   Loc.T("This pack has no other floor or version for it.", "Ce pack n'a pas d'autre étage ni version pour cette map."));
+            Notify(Note.Floors, Loc.T($"{name} has a single floor", $"{name} n'a qu'un seul étage"), null, 2.5);
             return;
         }
 
@@ -502,8 +495,8 @@ public sealed class AppController : IDisposable
             _overlay.SetEditMode(true);
             _overlay.FadeIn();
             Notify(Note.Edit, Loc.T("Edit mode", "Mode édition"),
-                   Loc.T($"Drag the map to move it, its bottom right corner to resize it, mouse wheel for opacity. {HotkeyText(Settings.Hotkeys.EditMode)} when done.",
-                         $"Glisse la map pour la déplacer, son coin en bas à droite pour la redimensionner, molette pour l'opacité. {HotkeyText(Settings.Hotkeys.EditMode)} pour terminer."), 6);
+                   Loc.T($"Drag, resize from the corner, wheel for opacity. {HotkeyText(Settings.Hotkeys.EditMode)} when done.",
+                         $"Glisse, coin pour la taille, molette pour l'opacité. {HotkeyText(Settings.Hotkeys.EditMode)} pour finir."), 5);
         }
         else
         {
@@ -579,8 +572,7 @@ public sealed class AppController : IDisposable
                 if (_toldAboutTray) return;
                 _toldAboutTray = true;
                 Notify(Note.Info, Loc.T("DBDMap is still running", "DBDMap reste lancé"),
-                       Loc.T("Its icon is near the clock (^ arrow). The map will show up in your matches.",
-                             "Son icône est près de l'horloge (flèche ^). La map s'affichera en partie."), 5);
+                       Loc.T("Its icon is near the clock.", "Son icône est près de l'horloge."), 3.5);
             };
         }
         return _homeWindow;
@@ -850,17 +842,17 @@ public sealed class AppController : IDisposable
         uninstall.Close();
 
         _toast.ShowMessage(Note.Edit, Loc.T("Edit mode", "Mode édition"),
-            Loc.T("Drag the map to move it, its bottom right corner to resize it, mouse wheel for opacity. Alt+E when done.",
-                  "Glisse la map pour la déplacer, son coin en bas à droite pour la redimensionner, molette pour l'opacité. Alt+E pour terminer."), 5);
+            Loc.T("Drag, resize from the corner, wheel for opacity. Alt+E when done.",
+                  "Glisse, coin pour la taille, molette pour l'opacité. Alt+E pour finir."), 5);
         _toast.Left = -8000;
         await Task.Delay(400);
         Snapshot((FrameworkElement)_toast.Content, Path.Combine(folder, "message.png"));
         _toast.ShowMessage(Note.Done, Loc.T($"{AppInfo.Name} is ready", $"{AppInfo.Name} est prêt"),
-            Loc.T("The map will show up by itself in your matches. Alt+S to search a map.", "La map s'affichera toute seule en partie. Alt+S pour chercher une map."), 5);
+            Loc.T("The map shows up by itself in matches.", "La map s'affiche toute seule en partie."), 5);
         await Task.Delay(400);
         Snapshot((FrameworkElement)_toast.Content, Path.Combine(folder, "message-pret.png"));
         _toast.ShowMessage(Note.Warning, Loc.T("Midwich isn't in DBDMap yet", "Midwich n'est pas encore dans DBDMap"),
-            Loc.T("An update will add it. Meanwhile, Alt+S to search a map.", "Une mise à jour l'ajoutera. En attendant, Alt+S pour chercher une map."), 5);
+            Loc.T("Alt+S to search it.", "Alt+S pour la chercher."), 5);
         await Task.Delay(400);
         Snapshot((FrameworkElement)_toast.Content, Path.Combine(folder, "message-alerte.png"));
         await (_tray?.SnapshotMenuAsync(Path.Combine(folder, "menu.png")) ?? Task.CompletedTask);
