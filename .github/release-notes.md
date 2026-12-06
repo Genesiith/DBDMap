@@ -9,7 +9,8 @@ Callout / clock maps for Dead by Daylight, for competitive play and experienced 
 3. Run `DBDMap.exe`. The welcome page asks for your language and your game's language.
 4. In the game, set Display mode to Borderless windowed.
 
-Updating? Close DBDMap, then replace your DBDMap folder with this one (your settings, theme and stats are kept).
+Already on 1.3.0 or later? DBDMap updates itself, nothing to do.
+On an older version? Close DBDMap, then replace your DBDMap folder with this one once (your settings, theme and stats are kept).
 
 Automatic detection works when the game is in English or French. With another game language, use the search (Alt+S).
 Playing Killer? Alt+M turns the map off until you turn it back on.

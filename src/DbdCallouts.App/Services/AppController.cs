@@ -50,7 +50,14 @@ public sealed class AppController : IDisposable
     private string? _renderStatus; // only set by --render-ui, to capture the window in each state
     public ThumbnailCache Thumbnails { get; } = new();
     private UpdateChecker? _updates;
-    public UpdateChecker.Release? AvailableUpdate => _updates?.Available;
+    /// <summary>A new version to download by hand (automatic updates off, or not possible for this copy).</summary>
+    public UpdateChecker.Release? AvailableUpdate => _autoUpdating ? null : _updates?.Available;
+    /// <summary>A new version downloaded and checked, installed as soon as the game is closed and the window hidden.</summary>
+    public Version? UpdateReady { get; private set; }
+    private bool _autoUpdating;
+    private bool _preparingUpdate;
+    private DispatcherTimer? _installTimer;
+    private DispatcherTimer? _updateCheckTimer;
 
     /// <summary>Where the map shows up on screen (DIPs), for the preview of the DBDMap window.</summary>
     public Rect OverlayBounds => _overlay.TargetBounds();
@@ -64,6 +71,8 @@ public sealed class AppController : IDisposable
         Stats = _statsStore.Load();
         // The Killer role is gone: an old settings file that still says Killer must not hide the map.
         Settings.Role = PlayerRole.Survivor;
+        // Whoever turned off the update check before automatic updates existed keeps it off.
+        if (!Settings.CheckForUpdates) Settings.AutoUpdate = false;
         _saveTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(600) };
         _saveTimer.Tick += (_, _) => { _saveTimer.Stop(); SaveNow(); };
     }
@@ -93,7 +102,14 @@ public sealed class AppController : IDisposable
                Loc.T("The map shows up by itself in matches.", "La map s'affiche toute seule en partie."), 3.5);
         if (HotkeyErrors.Count > 0)
             _tray.ShowBalloon(Loc.T("Shortcuts unavailable", "Raccourcis indisponibles"), string.Join("\n", HotkeyErrors));
-        if (startDetection && Settings.CheckForUpdates) _ = CheckForUpdatesAsync(TimeSpan.FromSeconds(8));
+        if (startDetection)
+        {
+            if (Settings.CheckForUpdates) _ = CheckForUpdatesAsync(TimeSpan.FromSeconds(8));
+            // Left running for days: a look every 6 hours.
+            _updateCheckTimer = new DispatcherTimer { Interval = TimeSpan.FromHours(6) };
+            _updateCheckTimer.Tick += (_, _) => { if (Settings.CheckForUpdates && UpdateReady is null) _ = CheckForUpdatesAsync(TimeSpan.Zero); };
+            _updateCheckTimer.Start();
+        }
         return true;
     }
 
@@ -133,6 +149,28 @@ public sealed class AppController : IDisposable
         var release = await _updates.CheckAsync();
         if (release is null) return;
 
+        if (Settings.AutoUpdate && AutoUpdater.CanInstall)
+        {
+            if (_preparingUpdate || UpdateReady == release.Version) return;
+            _autoUpdating = true;
+            _preparingUpdate = true;
+            try
+            {
+                if (await AutoUpdater.PrepareAsync(release))
+                {
+                    UpdateReady = release.Version;
+                    _homeWindow?.Refresh();
+                    WatchForInstall();
+                    return;
+                }
+            }
+            catch (Exception ex) { Log.Error("Téléchargement de la mise à jour impossible", ex); }
+            finally { _preparingUpdate = false; }
+            // Not possible this time: the notice to download it by hand, as before.
+            _autoUpdating = false;
+            _homeWindow?.Refresh();
+        }
+
         var version = release.Version.ToString(3);
         Notify(Note.Update, Loc.T($"DBDMap {version} is available", $"DBDMap {version} est disponible"),
                Loc.T("Open DBDMap to download it.", "Ouvre DBDMap pour la télécharger."), 6);
@@ -140,6 +178,39 @@ public sealed class AppController : IDisposable
             Loc.T($"DBDMap {version} is available", $"DBDMap {version} est disponible"),
             Loc.T("Click here to open the download page.", "Clique ici pour ouvrir la page de téléchargement."),
             () => OpenUrl(release.Url));
+    }
+
+    // The update goes in once nobody needs DBDMap: game closed, no map on screen, window hidden.
+    private void WatchForInstall()
+    {
+        if (_installTimer is null)
+        {
+            _installTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(30) };
+            _installTimer.Tick += (_, _) => { if (CanInstallNow()) InstallUpdateNow(); };
+        }
+        _installTimer.Start();
+        if (CanInstallNow()) InstallUpdateNow();
+    }
+
+    private bool CanInstallNow() =>
+        UpdateReady is not null && !_uninstalling && _homeWindow is not { IsVisible: true }
+        && !_overlay.IsShown && !_overlay.IsEditMode && DbdCallouts.Detection.GameProcess.Find() is null;
+
+    /// <summary>Restarts DBDMap now on the downloaded version (it is put in place as it starts).</summary>
+    public void InstallUpdateNow()
+    {
+        if (UpdateReady is null || _uninstalling) return;
+        _installTimer?.Stop();
+        Log.Info($"Installation de la mise à jour {UpdateReady.ToString(3)}.");
+        Restart(_homeWindow is { IsVisible: true } ? "" : "--startup");
+    }
+
+    /// <summary>Just after an update: says so, in place of "DBDMap is ready".</summary>
+    public void ShowUpdated(string? from)
+    {
+        var version = UpdateChecker.CurrentVersion.ToString(3);
+        Log.Info($"Démarré après la mise à jour {from} -> {version}.");
+        Notify(Note.Done, Loc.T("DBDMap updated", "DBDMap mis à jour"), Loc.T($"Version {version}", $"Version {version}"), 4);
     }
 
     public static void OpenUrl(string url) => Process.Start(new ProcessStartInfo(url) { UseShellExecute = true });
@@ -671,6 +742,8 @@ public sealed class AppController : IDisposable
     {
         _uninstalling = true;
         _saveTimer.Stop();
+        _installTimer?.Stop();
+        _updateCheckTimer?.Stop();
         _detection?.Dispose();
         _detection = null;
         Hotkeys.Suspend();

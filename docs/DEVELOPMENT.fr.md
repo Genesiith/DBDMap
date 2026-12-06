@@ -21,6 +21,8 @@ Outils de test de l'exe : `DBDMap.exe --selftest <capture>` (OCR complet, résul
 2. `.github/workflows/release.yml` compile l'exe sur les serveurs de GitHub, le signe avec SignPath (si configuré),
    reprend les images de callouts de la dernière release publiée, et crée une release **brouillon** avec le zip.
    Le texte du brouillon vient de `.github/release-notes.md` : il reste à remplir « Changes in », puis à publier.
+   La release contient aussi `DBDMap.exe`, `DBDMap-maps.zip` et `update.json` (taille et SHA-256 de chacun, et de
+   chaque fichier de maps, produit par `DbdCallouts.Cli manifest`) : c'est ce que lit la mise à jour automatique.
 3. « Run workflow » depuis l'onglet Actions : même build, le zip est seulement gardé comme artefact téléchargeable.
 
 Signature SignPath : elle est ignorée tant que ces valeurs ne sont pas définies dans le dépôt
@@ -72,6 +74,20 @@ samples/captures      captures d'écran du jeu pour valider la détection
 Modifiables dans Réglages. DBDMap s'ouvre dans sa fenêtre (barre des tâches) ; la fermer le laisse lancé près de
 l'horloge (clic sur l'icône = rouvrir la fenêtre, clic droit = menu). Lancé avec Windows (`--startup`), il démarre
 sans fenêtre. Relancer l'exe alors qu'il tourne déjà rouvre la fenêtre.
+
+## Mises à jour automatiques
+
+`Services/AutoUpdater.cs`. Au lancement puis toutes les 6 h, DBDMap lit la dernière release. Si elle est plus récente,
+il télécharge `update.json`, l'exe (vérifié par taille et SHA-256) et, seulement si un fichier de maps a changé, le zip
+des maps dont il n'extrait que ces fichiers, dans `%LocalAppData%\DBDMap\update`. L'installation se fait au démarrage
+(au suivant, ou en redémarrant tout seul quand le jeu est fermé, la fenêtre cachée et aucune map à l'écran) : l'exe
+lancé est renommé en `DBDMap.exe.old` (Windows le permet), le nouveau prend sa place, les fichiers de maps sont copiés,
+puis la nouvelle version démarre avec `--updated`. Pas de mise à jour automatique pour un build lancé depuis les
+sources ni pour un dossier protégé en écriture : ils gardent l'avis « Télécharger ».
+
+Tester sans publier : `DBDMAP_UPDATE_FEED=<dossier>` (un `release.json` au format de GitHub, adresses en chemins
+locaux) et `DBDMAP_INSTANCE=<nom>` pour lancer une copie à côté de DBDMap sans toucher au raccourci, au lancement
+avec Windows ni à la liste des applications.
 
 ## Thèmes et statistiques
 

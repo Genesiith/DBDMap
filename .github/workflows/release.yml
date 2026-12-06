@@ -98,6 +98,17 @@ jobs:
           Copy-Item THIRD-PARTY-NOTICES.md $dir
           Compress-Archive -Path $dir -DestinationPath "out/DBDMap-v${{ steps.version.outputs.version }}-win-x64.zip"
 
+      # For the automatic updates: the exe on its own, the maps folder as a zip, and update.json that describes them
+      # (sizes, SHA-256 and every maps file, so DBDMap downloads the images only when one of them changed).
+      - name: Update files
+        shell: pwsh
+        run: |
+          $dir = "out/DBDMap"
+          Copy-Item "$dir/DBDMap.exe" out/DBDMap.exe
+          Compress-Archive -Path "$dir/maps/*" -DestinationPath out/DBDMap-maps.zip
+          dotnet run --project tools/DbdCallouts.Cli -c Release -- manifest "${{ steps.version.outputs.version }}" out/DBDMap.exe out/DBDMap-maps.zip "$dir/maps" out/update.json
+          if ($LASTEXITCODE -ne 0) { throw "update.json not built" }
+
       - name: Upload release zip
         uses: actions/upload-artifact@v4
         with:
@@ -113,4 +124,5 @@ jobs:
         run: |
           (Get-Content .github/release-notes.md -Raw).Replace('VERSION', '${{ steps.version.outputs.version }}') | Set-Content out/release-notes.md -Encoding utf8
           gh release create $env:GITHUB_REF_NAME "out/DBDMap-v${{ steps.version.outputs.version }}-win-x64.zip" `
+            out/DBDMap.exe out/DBDMap-maps.zip out/update.json `
             --repo $env:GITHUB_REPOSITORY --draft --title "DBDMap ${{ steps.version.outputs.version }}" --notes-file out/release-notes.md

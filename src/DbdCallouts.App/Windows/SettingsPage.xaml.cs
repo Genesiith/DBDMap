@@ -44,7 +44,7 @@ public partial class SettingsPage : UserControl
         BuildMonitorChoices();
         StartWithWindowsBox.IsChecked = StartupRegistration.IsEnabled();
         StartMenuBox.IsChecked = _settings.StartMenuShortcut;
-        CheckUpdatesBox.IsChecked = _settings.CheckForUpdates;
+        CheckUpdatesBox.IsChecked = _settings.AutoUpdate;
         UpdateUpdateStatus();
         BuildHotkeyRows();
         ShowHotkeyErrors(_app.HotkeyErrors);
@@ -404,11 +404,16 @@ public partial class SettingsPage : UserControl
     {
         var current = UpdateChecker.CurrentVersion.ToString(3);
         var update = _app.AvailableUpdate;
-        UpdateStatusText.Text = update is null
-            ? Loc.T($"Installed version: {current}.", $"Version installée : {current}.")
-            : Loc.T($"Installed version: {current}. Version {update.Version} is available.",
-                    $"Version installée : {current}. La version {update.Version} est disponible.");
-        DownloadUpdateButton.Visibility = update is null ? Visibility.Collapsed : Visibility.Visible;
+        var ready = _app.UpdateReady;
+        UpdateStatusText.Text = ready is not null
+            ? Loc.T($"Installed version: {current}. Version {ready.ToString(3)} is ready, it installs by itself, never during a match.",
+                    $"Version installée : {current}. La version {ready.ToString(3)} est prête, elle s'installe toute seule, jamais en partie.")
+            : update is null
+                ? Loc.T($"Installed version: {current}.", $"Version installée : {current}.")
+                : Loc.T($"Installed version: {current}. Version {update.Version.ToString(3)} is available.",
+                        $"Version installée : {current}. La version {update.Version.ToString(3)} est disponible.");
+        DownloadUpdateButton.Visibility = update is null && ready is null ? Visibility.Collapsed : Visibility.Visible;
+        DownloadUpdateButton.Content = ready is not null ? Loc.T("Install now", "Installer") : Loc.T("Download", "Télécharger");
     }
 
     private void OnStartMenuChanged(object sender, RoutedEventArgs e)
@@ -420,7 +425,9 @@ public partial class SettingsPage : UserControl
 
     private void OnCheckUpdatesChanged(object sender, RoutedEventArgs e)
     {
-        _settings.CheckForUpdates = CheckUpdatesBox.IsChecked == true;
+        _settings.AutoUpdate = CheckUpdatesBox.IsChecked == true;
+        // Off: DBDMap still says when a new version is out. On: it also looks again (in case it was off from before).
+        if (_settings.AutoUpdate) _settings.CheckForUpdates = true;
         _app.SettingsChanged();
     }
 
@@ -429,12 +436,13 @@ public partial class SettingsPage : UserControl
         UpdateStatusText.Text = Loc.T("Checking...", "Vérification...");
         await _app.CheckForUpdatesAsync(TimeSpan.Zero);
         UpdateUpdateStatus();
-        if (_app.AvailableUpdate is null) UpdateStatusText.Text += Loc.T(" You're up to date.", " Tu as la dernière version.");
+        if (_app.AvailableUpdate is null && _app.UpdateReady is null) UpdateStatusText.Text += Loc.T(" You're up to date.", " Tu as la dernière version.");
     }
 
     private void OnDownloadUpdate(object sender, RoutedEventArgs e)
     {
-        if (_app.AvailableUpdate is { } update) AppController.OpenUrl(update.Url);
+        if (_app.UpdateReady is not null) _app.InstallUpdateNow();
+        else if (_app.AvailableUpdate is { } update) AppController.OpenUrl(update.Url);
     }
 
     private void OnStartWithWindowsChanged(object sender, RoutedEventArgs e)

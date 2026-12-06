@@ -60,6 +60,8 @@ public sealed class AppSettings
     public bool StartWithWindows { get; set; }
     public bool StartMenuShortcut { get; set; } = true;
     public bool CheckForUpdates { get; set; } = true;
+    /// <summary>New versions download in the background and install when the game is closed. Off: a notice only.</summary>
+    public bool AutoUpdate { get; set; } = true;
     public bool DebugMode { get; set; }
     public bool FirstRunCompleted { get; set; }
 

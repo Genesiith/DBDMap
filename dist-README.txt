@@ -21,7 +21,7 @@ It only reads small areas of the screen, like OBS, and checks the game process n
 
 Settings, stats and logs: %AppData%\DBDMap
 DBDMap adds itself to the Start menu: press the Windows key and type DBDMap to launch it.
-Update: replace DBDMap.exe and the maps folder with the new ones. Your settings and stats are kept.
+Updates: DBDMap updates itself, never during a match (Settings > Application). Your settings and stats are kept.
 Uninstall: Settings > Application > Uninstall DBDMap (or Windows' installed apps). DBDMap removes its shortcut,
 Start with Windows and its files, and asks whether to keep your settings and stats.
 
@@ -48,7 +48,7 @@ pas de touches envoyées). Il lit seulement de petites zones de l'écran, comme 
 
 Réglages, statistiques et logs : %AppData%\DBDMap
 DBDMap s'ajoute au menu Démarrer : appuie sur la touche Windows et tape DBDMap pour le lancer.
-Mettre à jour : remplace DBDMap.exe et le dossier maps par les nouveaux. Tes réglages et statistiques sont gardés.
+Mises à jour : DBDMap se met à jour tout seul, jamais en partie (Réglages > Application). Tes réglages et statistiques sont gardés.
 Désinstaller : Réglages > Application > Désinstaller DBDMap (ou la liste des applications de Windows). DBDMap retire
 son raccourci, le lancement avec Windows et ses fichiers, et te demande si tu veux garder tes réglages et statistiques.
 

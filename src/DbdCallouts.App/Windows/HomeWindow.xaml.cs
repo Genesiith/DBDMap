@@ -110,10 +110,20 @@ public partial class HomeWindow : Window
         if (_searching) SearchKey.Visibility = Visibility.Collapsed;
 
         var update = _app.AvailableUpdate;
-        UpdateBanner.Visibility = update is null ? Visibility.Collapsed : Visibility.Visible;
-        if (update is not null)
+        var ready = _app.UpdateReady;
+        UpdateBanner.Visibility = update is null && ready is null ? Visibility.Collapsed : Visibility.Visible;
+        if (ready is not null)
+        {
+            UpdateText.Text = Loc.T($"DBDMap {ready.ToString(3)} is ready. It installs by itself, never during a match.",
+                                    $"DBDMap {ready.ToString(3)} est prête. Elle s'installe toute seule, jamais en partie.");
+            UpdateButton.Content = Loc.T("Install now", "Installer");
+        }
+        else if (update is not null)
+        {
             UpdateText.Text = Loc.T($"DBDMap {update.Version.ToString(3)} is out. Your settings are kept.",
                                     $"DBDMap {update.Version.ToString(3)} est sortie. Tes réglages sont gardés.");
+            UpdateButton.Content = Loc.T("Download", "Télécharger");
+        }
     }
 
     private bool _glowing;
@@ -332,7 +342,8 @@ public partial class HomeWindow : Window
 
     private void OnDownloadUpdate(object sender, RoutedEventArgs e)
     {
-        if (_app.AvailableUpdate is { } release) AppController.OpenUrl(release.Url);
+        if (_app.UpdateReady is not null) _app.InstallUpdateNow();
+        else if (_app.AvailableUpdate is { } release) AppController.OpenUrl(release.Url);
     }
 
     private void OnMinimize(object sender, RoutedEventArgs e) => WindowState = WindowState.Minimized;

@@ -9,9 +9,12 @@ namespace DbdCallouts.App;
 
 public partial class App : Application
 {
-    private const string MutexName = @"Local\DBDMap.SingleInstance";
-    private const string ShowEventName = @"Local\DBDMap.ShowWindow";
-    private const string UninstallEventName = @"Local\DBDMap.ShowUninstall";
+    // DBDMAP_INSTANCE (tests only) runs a second copy next to the usual one, without sending it anything.
+    private static readonly string Instance =
+        Environment.GetEnvironmentVariable("DBDMAP_INSTANCE") is { Length: > 0 } name ? "." + name : "";
+    private static readonly string MutexName = @"Local\DBDMap.SingleInstance" + Instance;
+    private static readonly string ShowEventName = @"Local\DBDMap.ShowWindow" + Instance;
+    private static readonly string UninstallEventName = @"Local\DBDMap.ShowUninstall" + Instance;
 
     private Mutex? _singleInstance;
     private AppController? _controller;
@@ -37,6 +40,12 @@ public partial class App : Application
         if (e.Args.Any(a => a is "--render-ui" or "--demo-reveal" or "--selftest")) isFirst = true;
 
         Log.Init(Path.Combine(SettingsStore.DefaultDirectory, "logs"));
+        // A new version downloaded earlier goes in place now, before anything is loaded, and starts instead of this one.
+        if (isFirst && !e.Args.Any(a => a is "--render-ui" or "--demo-reveal" or "--selftest") && AutoUpdater.TryApplyAtStartup(e.Args))
+        {
+            Shutdown();
+            return;
+        }
         _controller = new AppController();
         // First launch: the window opens in the language of Windows, the welcome page lets the player change it.
         Loc.Language = _controller.Settings.UiLanguage
@@ -91,11 +100,13 @@ public partial class App : Application
         var showGuide = e.Args.Contains("--guide");
         var firstRun = (_controller.Settings.UiLanguage is null || welcome) && renderIndex < 0 && demoIndex < 0;
 
-        StartupRegistration.Refresh(_controller.Settings.StartWithWindows);
+        // A test copy (DBDMAP_INSTANCE) leaves the shortcut, Start with Windows and the app list to the real one.
+        var registers = renderIndex < 0 && demoIndex < 0 && Instance.Length == 0;
+        if (registers) StartupRegistration.Refresh(_controller.Settings.StartWithWindows);
         if (renderIndex < 0 && demoIndex < 0)
         {
-            StartMenuShortcut.Refresh(_controller.Settings.StartMenuShortcut);
-            if (UninstallRegistration.Refresh()) showGuide = true;
+            if (registers) StartMenuShortcut.Refresh(_controller.Settings.StartMenuShortcut);
+            if (registers && UninstallRegistration.Refresh()) showGuide = true;
             ListenForQuit();
             ListenForShow();
             ListenForUninstall();
@@ -104,6 +115,12 @@ public partial class App : Application
         {
             Shutdown();
             return;
+        }
+        if (renderIndex < 0 && demoIndex < 0)
+        {
+            Task.Run(AutoUpdater.DeleteOldExe);
+            var updatedIndex = Array.IndexOf(e.Args, "--updated");
+            if (updatedIndex >= 0) _controller.ShowUpdated(updatedIndex + 1 < e.Args.Length ? e.Args[updatedIndex + 1] : null);
         }
         if (firstRun) _controller.OpenWelcome();
         else

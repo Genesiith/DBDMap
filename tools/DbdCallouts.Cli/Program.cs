@@ -14,6 +14,20 @@ if (args.Length == 0)
     return 1;
 }
 
+// manifest <version> <exe> <maps zip> <maps folder> <output>: the update.json of a release (used by the release workflow).
+if (args[0] == "manifest")
+{
+    if (args.Length < 6)
+    {
+        Console.Error.WriteLine("Usage : manifest <version> <exe> <maps zip> <dossier maps> <update.json>");
+        return 1;
+    }
+    var manifest = DbdCallouts.Core.Updates.UpdateManifest.Build(args[1], args[2], args[3], args[4]);
+    File.WriteAllText(args[5], manifest.ToJson());
+    Console.WriteLine($"update.json : {manifest.Version}, exe {manifest.Exe.Size:N0} octets, {manifest.MapsFiles.Count} fichiers de maps");
+    return 0;
+}
+
 var mapsFolder = MapsFolder.Locate(args[0] == "scan" && args.Length > 1 ? args[1] : null, AppContext.BaseDirectory)
                  ?? MapsFolder.Locate(null, Environment.CurrentDirectory);
 if (mapsFolder is null)

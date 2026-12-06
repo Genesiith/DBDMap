@@ -40,7 +40,11 @@ public sealed class TrayIcon : IDisposable
         menu.Items.Add(new Forms.ToolStripSeparator());
 
         var update = new Forms.ToolStripMenuItem { ForeColor = C("AccentHotColor"), Padding = new Forms.Padding(0, 3, 0, 3), Visible = false };
-        update.Click += (_, _) => { if (app.AvailableUpdate is { } release) AppController.OpenUrl(release.Url); };
+        update.Click += (_, _) =>
+        {
+            if (app.UpdateReady is not null) app.InstallUpdateNow();
+            else if (app.AvailableUpdate is { } release) AppController.OpenUrl(release.Url);
+        };
         var updateSeparator = new Forms.ToolStripSeparator { Visible = false };
         menu.Items.Add(update);
         menu.Items.Add(updateSeparator);
@@ -56,8 +60,10 @@ public sealed class TrayIcon : IDisposable
         menu.Opening += (_, _) =>
         {
             var release = app.AvailableUpdate;
-            update.Visible = updateSeparator.Visible = release is not null;
-            if (release is not null) update.Text = Loc.T($"Download DBDMap {release.Version.ToString(3)}", $"Télécharger DBDMap {release.Version.ToString(3)}");
+            var ready = app.UpdateReady;
+            update.Visible = updateSeparator.Visible = release is not null || ready is not null;
+            if (ready is not null) update.Text = Loc.T($"Install DBDMap {ready.ToString(3)}", $"Installer DBDMap {ready.ToString(3)}");
+            else if (release is not null) update.Text = Loc.T($"Download DBDMap {release.Version.ToString(3)}", $"Télécharger DBDMap {release.Version.ToString(3)}");
             mapOn.Checked = app.MapOn;
         };
 

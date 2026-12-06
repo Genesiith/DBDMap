@@ -33,7 +33,8 @@ public static class Uninstaller
     {
         if (Environment.ProcessPath is not { } exe) return;
         var folder = Path.GetDirectoryName(exe)!;
-        var files = new[] { exe }.Concat(BundledFiles.Select(f => Path.Combine(folder, f))).Where(File.Exists);
+        var files = new[] { exe }.Concat(BundledFiles.Select(f => Path.Combine(folder, f)))
+            .Concat(Directory.EnumerateFiles(folder, "DBDMap.exe*.old")).Where(File.Exists);
         var commands = new List<string> { "ping -n 4 127.0.0.1 >nul", $"del /f /q {string.Join(" ", files.Select(Quote))}" };
 
         var maps = Path.Combine(folder, BundledMapsFolder);

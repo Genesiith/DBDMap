@@ -258,9 +258,9 @@
                             <Border Style="{StaticResource RowFirst}">
                                 <CheckBox x:Name="CheckUpdatesBox" Style="{StaticResource ToggleSwitch}" Click="OnCheckUpdatesChanged">
                                     <StackPanel>
-                                        <TextBlock Style="{StaticResource SettingLabel}" Text="{app:T 'Check for updates at startup', 'Vérifier les mises à jour au lancement'}"/>
+                                        <TextBlock Style="{StaticResource SettingLabel}" Text="{app:T 'Update automatically', 'Mettre à jour automatiquement'}"/>
                                         <TextBlock Style="{StaticResource RowHint}"
-                                                   Text="{app:T 'Asks GitHub for the latest version number. No personal data is sent.', 'Demande à GitHub le numéro de la dernière version. Aucune donnée personnelle n\'est envoyée.'}"/>
+                                                   Text="{app:T 'New versions download in the background and install by themselves, never during a match. No personal data is sent.', 'Les nouvelles versions se téléchargent en arrière-plan et s\'installent toutes seules, jamais en partie. Aucune donnée personnelle n\'est envoyée.'}"/>
                                     </StackPanel>
                                 </CheckBox>
                             </Border>

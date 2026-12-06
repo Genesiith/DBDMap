@@ -82,8 +82,10 @@ To uninstall, open Settings > Application > **Uninstall DBDMap**, or uninstall i
 It happens inside the DBDMap window: DBDMap removes its shortcut, Start with Windows and its files, and asks whether
 to keep your settings and stats.
 
-To update, replace `DBDMap.exe` and the `maps` folder with the new ones. Your settings and stats are in
-`%AppData%\DBDMap` and are kept.
+DBDMap updates itself: new versions download in the background and install by themselves, never during a match
+(Settings > Application > Update automatically). Only what changed is downloaded. Your settings and stats are in
+`%AppData%\DBDMap` and are kept. Versions before 1.3.0 have to be replaced by hand once: replace `DBDMap.exe` and the
+`maps` folder with the new ones.
 
 ## Shortcuts
 
@@ -181,7 +183,8 @@ Télécharge le zip de la [dernière version](https://github.com/Genesiith/DBDMa
 jeu est en anglais ou en français ; pour une autre langue, utilise la recherche (Alt+S). Si Windows SmartScreen
 bloque l'exe, clique sur « Informations complémentaires » puis « Exécuter quand même ». Ton avis m'aide beaucoup :
 [donne-le ici](https://forms.gle/2hYk7VDLAe6ffroH6) (une minute, sans compte), ou depuis la fenêtre de DBDMap, « Mon avis ».
-Pour mettre à jour, remplace `DBDMap.exe` et le dossier `maps` : tes réglages, ton thème et tes statistiques sont gardés.
+DBDMap se met à jour tout seul, jamais en partie ; tes réglages, ton thème et tes statistiques sont gardés. Avant la 1.3.0,
+il faut remplacer une fois `DBDMap.exe` et le dossier `maps` à la main.
 
 ## Build from source
 
